@@ -1,0 +1,66 @@
+window.NCT_ROUTES = window.NCT_ROUTES || [];
+window.NCT_ROUTES.push({
+  "route": "26A",
+  "operators": ["NCT","KST"],
+  "circular": true,
+  "full_fare": "$5.8",
+  "via_zh": "八水醫院、樂和、八水站、翠田",
+  "via_en": "Pak Shui Hospital, Lok Wo, Pak Shui Station, Tsui Tin",
+  "termini": {"y":{"short_zh":"新聯灣碼頭","full_en":"San Luen Bay Pier B/T","short_en":"San Luen Bay Pier","full_zh":"新聯灣碼頭總站"},"z":{"short_zh":"東灣庭","full_en":"Eastern Bay Gardens B/T","short_en":"Eastern Bay Gardens","full_zh":"東灣庭總站"}},
+  "notes": {"zh":[],"en":[]},
+  "y": {
+    "dest": {"short_zh":"東灣庭","full_en":"Eastern Bay Gardens B/T","short_en":"Eastern Bay Gardens","full_zh":"東灣庭總站"},
+    "headways": {
+      "Mon-Fri": ["06:30-09:00: 10-15","09:00-16:00: 20-25","16:00-18:30: 10-12","18:30-23:30: 20-25"],
+      "Sat": ["06:30-09:00: 12-15","09:00-16:00: 20-25","16:00-18:30: 15","18:30-23:30: 25"],
+      "Sun & PH": ["06:30-09:00: 15-20","09:00-16:00: 20-25","16:00-18:30: 15-20","18:30-23:30: 25"]
+    },
+    "departures": {
+      "Mon-Fri": {"NCT":["09:00","09:23","09:47","10:12","10:32","10:53","13:00","13:22","13:43","14:03","14:28","14:48","16:00","16:11","16:23","16:35","16:45","16:57","17:07","17:17","17:28","17:38","17:49","18:00","18:10","18:22","20:30","20:54","21:17","21:39","22:00","22:22"],"KST":["06:30","06:40","06:55","07:07","07:18","07:30","07:41","07:55","08:08","08:20","08:31","08:46","08:56","11:00","11:24","11:47","12:09","12:30","12:52","15:00","15:25","15:45","18:30","18:55","19:15","19:38","20:02","20:23","22:30","22:50","23:10","23:30"]},
+      "Sat": {"NCT":["09:25","09:45","10:06","10:28","10:51","13:00","13:20","13:45","14:09","14:32","14:56","16:00","16:15","16:30","16:45","17:00","17:15","17:30","17:45","18:00","18:15","18:30","20:30","20:55","21:20","21:45","22:10"],"KST":["06:30","06:44","06:57","07:09","07:24","07:38","07:51","08:03","08:18","08:32","08:45","09:00","11:00","11:20","11:45","12:09","12:32","12:56","15:00","15:25","15:45","18:55","19:20","19:45","20:10","22:30","22:55","23:20","23:30"]},
+      "Sun & PH": {"NCT":["09:00","09:21","09:43","10:08","10:28","10:51","13:00","13:24","13:47","14:07","14:32","14:52","16:00","16:18","16:37","16:57","17:12","17:28","17:45","18:03","18:22","20:30","20:55","21:20","21:45","22:10"],"KST":["06:30","06:45","07:05","07:24","07:42","08:01","08:19","08:36","08:52","11:00","11:22","11:43","12:07","12:30","12:54","15:00","15:23","15:47","18:30","18:55","19:20","19:45","20:10","22:30","22:55","23:20","23:30"]}
+    },
+    "stops": [
+      {"seq":1,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8"},
+      {"seq":2,"name_zh":"新聯灣十九座","name_en":"San Luen Bay Block 19","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
+      {"seq":3,"name_zh":"新聯灣二十五座","name_en":"San Luen Bay Block 25","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
+      {"seq":4,"name_zh":"新聯灣公園","name_en":"San Luen Bay Park","road":"聯新路","road_en":"Luen San Road","fare":"$5.8","dt":-0.5},
+      {"seq":5,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$5.8","dt":-0.5},
+      {"seq":6,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":7,"name_zh":"八水醫院南門","name_en":"Pak Shui Hospital South Entrance","road":"灝和路","road_en":"Ho Wo Road","fare":"$5.8"},
+      {"seq":8,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
+      {"seq":9,"name_zh":"八水匯","name_en":"Pak Shui Mall","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
+      {"seq":10,"name_zh":"東映灣","name_en":"PARK 8","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
+      {"seq":11,"name_zh":"樂和邨樂群樓","name_en":"Lok Kwun House, Lok Wo Estate","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
+      {"seq":12,"name_zh":"樂和邨樂謙樓","name_en":"Lok Him House, Lok Wo Estate","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
+      {"seq":13,"name_zh":"灝峰路八水站","name_en":"Pak Shui Station, Ho Fung Road","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
+      {"seq":14,"name_zh":"翠田邨翠逸樓","name_en":"Tsui Yat House, Tsui Tin Estate","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
+      {"seq":15,"name_zh":"翠田邨翠雲樓","name_en":"Tsui Wun House, Tsui Tin Estate","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
+      {"seq":16,"name_zh":"八水中央公園","name_en":"Pak Shui Central Park","road":"灝民街","road_en":"Ho Man Street","fare":"$5.8"},
+      {"seq":17,"name_zh":"八水體育館","name_en":"Pak Shui Sports Centre","road":"灝德路","road_en":"Ho Tak Road","fare":"$5.8"},
+      {"seq":18,"name_zh":"八水消防局","name_en":"Pak Shui Fire Station","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":19,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":20,"name_zh":"八水灣畔","name_en":"Grand Vertsea","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":21,"name_zh":"東灣庭總站","name_en":"Eastern Bay Gardens B/T","fare":"$5.8"},
+      {"seq":22,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":23,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":24,"name_zh":"八水海灣酒店","name_en":"Bashuihaiwanjiudian","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":25,"name_zh":"八水新城臨海","name_en":"Acqua Park III","road":"灝民街","road_en":"Ho Man Street","fare":"$5.8"},
+      {"seq":26,"name_zh":"翠田邨翠晴樓","name_en":"Tsui Ching House, Tsui Tin Estate","road":"翠田里","road_en":"Tsui Tin Lane","fare":"$5.8"},
+      {"seq":27,"name_zh":"聖愛堂聖育強紀念中學","name_en":"St. Holy Love Yuk Keung Memorial College","road":"迎海路","road_en":"Ying Hoi Road","fare":"$5.8"},
+      {"seq":28,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2},
+      {"seq":29,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8","dt":2},
+      {"seq":30,"name_zh":"樂和邨樂群樓","name_en":"Lok Kwun House, Lok Wo Estate","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
+      {"seq":31,"name_zh":"樂和里","name_en":"Lok Wo Lane","road":"樂和里","road_en":"Lok Wo Lane","fare":"$5.8"},
+      {"seq":32,"name_zh":"八水市政大廈","name_en":"Pak Shui Municipal Services Building","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":33,"name_zh":"八水新城碧海","name_en":"Acqua Park II","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":34,"name_zh":"八水醫院西門","name_en":"Pak Shui Hospital West Entrance","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":35,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":36,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$5.8"},
+      {"seq":37,"name_zh":"聯城路遊樂場","name_en":"Luen Shing Road Playground","road":"聯城路","road_en":"Luen Shing Road","fare":"$5.8"},
+      {"seq":38,"name_zh":"新聯灣六座","name_en":"San Luen Bay Block 6","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
+      {"seq":39,"name_zh":"新聯灣碼頭（落客站）","name_en":"San Luen Bay Pier (Alighting Stop)","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
+      {"seq":40,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8","dt":-0.5}
+    ]
+  }
+});
