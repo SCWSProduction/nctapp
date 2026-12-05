@@ -4,7 +4,7 @@ window.NCT_ROUTES.push({
   "operators": ["NCT","PIB"],
   "full_fare": "$13.0",
   "via_zh": "北涌圍、東湖、中木、八水灣",
-  "via_en": "Pak Chung Wai, Tung Wu, Chung Muk, Pak Shui Wan",
+  "via_en": "Pak Chung Wai, Tung Wu, Chung Muk, Pak Shui Bay",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"新聯灣碼頭","short_en":"San Luen Bay Pier","full_zh":"新聯灣碼頭","full_en":"San Luen Bay Pier"}},
   "notes": {"zh":[],"en":[]},
   "y": {

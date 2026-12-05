@@ -31,7 +31,7 @@ window.NCT_ROUTES.push({
       {"seq":12,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5","dt":2},
       {"seq":13,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
       {"seq":14,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$11.5"},
-      {"seq":15,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","tags":["中木公園"],"tags_en":["Chung Muk Park"],"fare":"$11.5"},
+      {"seq":15,"name_zh":"中木公園東門","name_en":"Chung Muk Park East Gate","road":"中木路南","road_en":"Chung Muk Road South","tags":["金都會大廈"],"tags_en":["Metropolis Mansion"],"fare":"$11.5"},
       {"seq":16,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","tags":["中木碼頭","豐堤海灣"],"tags_en":["Chung Muk Ferry","Midwood Heights"],"fare":"$11.5","dt":2},
       {"seq":17,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$11.5","dt":2},
       {"seq":18,"name_zh":"富景轉車站","name_en":"Fu King BBI","fare":"$11.5","dt":1},

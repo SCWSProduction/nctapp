@@ -73,8 +73,8 @@ window.NCT_ROUTES.push({
       {"seq":17,"name_zh":"東湖邨湖靜樓","name_en":"Wu Ching House, Tung Wu Estate","road":"東晴路","road_en":"Tung Ching Road","fare":"$5.4"},
       {"seq":18,"name_zh":"東湖邨湖水樓","name_en":"Wu Shui House, Tung Wu Estate","road":"東晴路","road_en":"Tung Ching Road","fare":"$5.4","dt":-0.5},
       {"seq":19,"name_zh":"東湖邨湖濱樓","name_en":"Wu Bun House, Tung Wu Estate","road":"東影路","road_en":"Tung Ying Road","fare":"$5.4","dt":-0.5},
-      {"seq":20,"name_zh":"東湖巴士總站","name_en":"Tung Wu Bus Terminus","road":"東影路","road_en":"Tung Ying Road","fare":"$5.4"},
-      {"seq":20,"name_zh":"東湖巴士總站","name_en":"Tung Wu Bus Terminus","fare":"$5.4"}
+      {"seq":20,"name_zh":"東湖巴士總站（落客站）","name_en":"Tung Wu Bus Terminus (Alighting Stop)","road":"東影路","road_en":"Tung Ying Road","fare":"$5.4"},
+      {"seq":21,"name_zh":"東湖巴士總站","name_en":"Tung Wu Bus Terminus","fare":"$5.4","dt":-1}
     ]
   }
 });

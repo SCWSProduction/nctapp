@@ -60,7 +60,7 @@ window.NCT_ROUTES.push({
       {"seq":37,"name_zh":"聯城路遊樂場","name_en":"Luen Shing Road Playground","road":"聯城路","road_en":"Luen Shing Road","fare":"$5.8"},
       {"seq":38,"name_zh":"新聯灣六座","name_en":"San Luen Bay Block 6","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
       {"seq":39,"name_zh":"新聯灣碼頭（落客站）","name_en":"San Luen Bay Pier (Alighting Stop)","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
-      {"seq":40,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8","dt":-0.5}
+      {"seq":40,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8","dt":-1.5}
     ]
   }
 });
