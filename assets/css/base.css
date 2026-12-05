@@ -256,7 +256,11 @@ html[data-theme="dark"] .top-status-scrim {
   position: sticky;
   top: calc(8px + env(safe-area-inset-top));
   z-index: 14;
-  padding: 6px 60px 2px;
+  padding: 6px 104px 2px 14px;
+}
+
+.app-shell:has(#detailView:not(.hidden)) .mock-time-banner {
+  padding: 6px 58px 2px 58px;
 }
 
 .mock-time-banner.hidden {

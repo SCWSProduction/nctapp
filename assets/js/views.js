@@ -765,6 +765,10 @@ function hideSearchDock() {
 let prevTabBeforeSearch = "home";
 
 function switchTab(tab, focusSearch = false) {
+  if (!currentRoute && activeTab === tab) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   if (typeof returnToNavPlan !== "undefined" && returnToNavPlan) {
     returnToNavPlan = null;
     const ndm = $("navDetailModal");
