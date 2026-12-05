@@ -28,8 +28,12 @@ function openLocModal() {
   $("locSuggestions").innerHTML = "";
   $("locModal").classList.remove("hidden");
   if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
-  // Focus synchronously inside user click gesture so iOS Safari opens the keyboard immediately
-  inp.focus();
+  // Focus synchronously inside user click gesture so iOS Safari opens the keyboard without jumping
+  try {
+    inp.focus({ preventScroll: true });
+  } catch (_) {
+    inp.focus();
+  }
   try { inp.setSelectionRange(0, inp.value.length); } catch (_) {}
 }
 
@@ -416,6 +420,9 @@ function openIosInstallModal() {
 
 function closeModal(modalEl) {
   if (modalEl.classList.contains("hidden") || modalEl.classList.contains("closing")) return;
+  if (document.activeElement && modalEl.contains(document.activeElement)) {
+    try { document.activeElement.blur(); } catch (_) {}
+  }
   modalEl.classList.add("closing");
   setTimeout(() => {
     modalEl.classList.add("hidden");

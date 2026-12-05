@@ -137,7 +137,35 @@
 
 /* Compact Location Modal */
 .modal-sheet-compact {
-  max-height: 62vh;
+  height: auto;
+  max-height: 75dvh;
+}
+
+#locModal {
+  transition: padding-bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#locModal .modal-sheet {
+  animation: locSheetIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes locSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.keyboard-open #locModal {
+  padding-bottom: var(--kb-offset, 0px);
+}
+
+html.keyboard-open #locModal .modal-sheet-compact {
+  max-height: calc(var(--vv-height, 100dvh) - 16px);
 }
 
 .loc-modal-body {
@@ -145,7 +173,12 @@
   flex-direction: column;
   gap: 10px;
   padding-top: 14px;
-  padding-bottom: 20px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  overflow: visible;
+}
+
+html.keyboard-open .loc-modal-body {
+  padding-bottom: 14px;
 }
 
 .fav-group-label {
@@ -179,7 +212,7 @@
 
 .has-bottom-search {
   padding-top: 8px;
-  padding-bottom: calc(278px + max(0px, env(safe-area-inset-bottom) - 10px));
+  padding-bottom: calc(372px + max(0px, env(safe-area-inset-bottom) - 10px));
 }
 
 .empty-state {
@@ -448,9 +481,9 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
 .route-keypad {
   display: grid;
   grid-template-columns: 3fr 1.65fr;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 24px;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 26px;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(28px) saturate(200%);
   -webkit-backdrop-filter: blur(28px) saturate(200%);
@@ -463,28 +496,28 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
 .kp-num-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 .kp-alpha-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   align-content: start;
-  gap: 6px;
-  max-height: 178px;
+  gap: 8px;
+  max-height: 264px;
   overflow-y: auto;
-  padding-left: 6px;
+  padding-left: 8px;
   border-left: 1px solid var(--border);
 }
 
 .kp-key {
-  height: 40px;
-  border-radius: 13px;
+  height: 60px;
+  border-radius: 16px;
   border: 1px solid var(--glass-border);
   background: var(--surface-solid);
   color: var(--text);
   font-family: "Roboto", "Noto Sans TC", sans-serif;
-  font-size: 17px;
+  font-size: 24px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -511,9 +544,14 @@ html[data-theme="dark"] .kp-key {
 }
 
 .kp-key.kp-fn {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--text-muted);
   background: var(--surface-alt);
+}
+
+.kp-key.kp-fn svg {
+  width: 22px;
+  height: 22px;
 }
 
 .kp-key.kp-alpha {
@@ -521,7 +559,7 @@ html[data-theme="dark"] .kp-key {
   background: var(--blue-soft);
   color: var(--blue);
   border-color: rgba(0, 102, 204, 0.22);
-  font-size: 15.5px;
+  font-size: 20px;
 }
 
 html[data-theme="dark"] .kp-key.kp-alpha {
@@ -1038,8 +1076,8 @@ html.keyboard-open .liquid-nav-wrap {
 .opt-loc-input-wrap {
   flex: 1;
   min-width: 0;
-  height: 36px;
-  padding: 0 6px 0 12px;
+  height: 40px;
+  padding: 0 8px 0 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -1059,7 +1097,7 @@ html.keyboard-open .liquid-nav-wrap {
   border: none;
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: 16px;
   font-family: inherit;
   outline: none;
 }
@@ -1068,8 +1106,8 @@ html.keyboard-open .liquid-nav-wrap {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 180px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .loc-sug-item {

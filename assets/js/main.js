@@ -685,6 +685,7 @@ let syncPwaBarVisibility = () => {};
     const isKbOpen = kbHeight > 100 && document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
     document.documentElement.classList.toggle("keyboard-open", Boolean(isKbOpen));
     document.documentElement.style.setProperty("--kb-offset", `${Math.round(kbHeight)}px`);
+    document.documentElement.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
     // Only reset scroll ONCE when keyboard first opens; never fight manual user scrolling
     if (isKbOpen && !wasKbOpen && activeTab === "search" && document.activeElement === searchInput) {
       window.scrollTo(0, 0);
@@ -692,6 +693,9 @@ let syncPwaBarVisibility = () => {};
     wasKbOpen = Boolean(isKbOpen);
   };
   vv.addEventListener("resize", syncViewport);
+  vv.addEventListener("scroll", syncViewport);
+  document.addEventListener("focusin", () => setTimeout(syncViewport, 50));
+  document.addEventListener("focusout", () => setTimeout(syncViewport, 80));
 })();
 
 // iOS Safari PWA / Standalone Cache Auto-Update Guard (avoids stale HTML + new CSS/JS mismatch)
