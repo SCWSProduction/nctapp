@@ -124,6 +124,13 @@ function getProgressBase(elapsed, cond) {
   return cond.switchAt / cond.speedMult + (elapsed - cond.switchAt) / cond.speedMult2;
 }
 
+function getElapsedForBase(targetBase, cond) {
+  if (targetBase <= 0) return 0;
+  const firstLegBase = cond.switchAt / cond.speedMult;
+  if (targetBase <= firstLegBase) return targetBase * cond.speedMult;
+  return cond.switchAt + (targetBase - firstLegBase) * cond.speedMult2;
+}
+
 function computeRouteState(route, dirKey, dirObj) {
   const now = getNowGMT8();
   const dateStamp = getDateStampGMT8(now);
@@ -198,7 +205,7 @@ function computeRouteState(route, dirKey, dirObj) {
         if (variantMode === "11K" && hasDagger) variant = "cph";
         else if (variantMode === "regularOnly") variant = "reg";
 
-        allTrips.push({ depMins, hasDeparted, op, cond, variant, stopCumMap, partnerCumBase, partnerToMainIdx });
+        allTrips.push({ depMins, effectiveDepMins: depMins, depDelay: 0, hasDeparted, op, cond, variant, stopCumMap, partnerCumBase, partnerToMainIdx });
       });
     });
   }
@@ -244,10 +251,84 @@ function computeRouteState(route, dirKey, dirObj) {
 
   const demandProfile = typeof getRouteDemandProfile === "function"
     ? getRouteDemandProfile(route)
-    : { type: "常", hubs: [] };
+    : { type: "normal", hubs: [] };
   const isWeekendOrPH = now.getDay() === 0 || now.getDay() === 6 || isPublicHolidayGMT8(now);
 
   allTrips.sort((a, b) => a.depMins - b.depMins);
+
+  // Inbound knock-on delay / ghost / bunching model (headway-scaled, last bus never cancelled)
+  const inbDirKey = route.z ? (dirKey === "y" ? "z" : "y") : dirKey;
+  const inbDirObj = route[inbDirKey];
+  if (inbDirObj && Array.isArray(inbDirObj.stops) && inbDirObj.stops.length > 1) {
+    const inbDayKey = pickDayKey(inbDirObj.departures, now);
+    const inbDepGroup = inbDayKey && inbDirObj.departures?.[inbDayKey];
+    if (inbDepGroup) {
+      const inbCumTotal = buildCumBase(inbDirObj.stops)[inbDirObj.stops.length - 1] || 0;
+      const inbStopsCount = inbDirObj.stops.length;
+      const inbTrips = [];
+      Object.keys(inbDepGroup).forEach((op) => {
+        (inbDepGroup[op] || []).forEach((tStr) => {
+          const clean = String(tStr).replace(/†/g, "");
+          const dm = parseHHMMToMins(clean, isNight);
+          if (dm === null) return;
+          const ic = getTripCondition(routeId(route), inbDirKey, dateStamp, clean, dm, op, inbStopsCount);
+          const driveMins = ic.kind === "breakdown" ? 999 : getElapsedForBase(inbCumTotal, ic);
+          inbTrips.push({
+            depMins: dm,
+            op,
+            cond: ic,
+            schedArr: dm + inbCumTotal,
+            actualArr: dm + driveMins,
+            lateMins: driveMins - inbCumTotal
+          });
+        });
+      });
+
+      const maxRawDep = allTrips.reduce((mx, t) => Math.max(mx, t.depMins), -Infinity);
+      for (let i = 0; i < allTrips.length; i++) {
+        const cur = allTrips[i];
+        if (cur.stopCumMap || cur.cond.kind === "ghost" || cur.cond.kind === "breakdown") continue;
+        const isLast = cur.depMins === maxRawDep;
+        const hw = (i + 1 < allTrips.length)
+          ? Math.max(4, allTrips[i + 1].depMins - cur.depMins)
+          : (i > 0 ? Math.max(4, cur.depMins - allTrips[i - 1].depMins) : 15);
+        const minLayover = Math.max(4, Math.min(10, Math.round(hw * 0.35)));
+        const maxDelay = Math.min(Math.max(4, Math.round(hw * 0.6)), 20);
+
+        let bestInb = null;
+        let bestDist = Infinity;
+        for (const inb of inbTrips) {
+          if (cur.op !== "ALL" && inb.op !== "ALL" && inb.op !== cur.op) continue;
+          const idealArr = cur.depMins - minLayover;
+          if (inb.schedArr > cur.depMins - 2 || inb.schedArr < cur.depMins - Math.max(22, hw + 8)) continue;
+          const dist = Math.abs(inb.schedArr - idealArr);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestInb = inb;
+          }
+        }
+
+        if (bestInb && bestInb.lateMins >= 3) {
+          const neededDelay = Math.round(bestInb.actualArr + minLayover - cur.depMins);
+          if (neededDelay > 0) {
+            if (bestInb.cond.kind === "breakdown" || neededDelay > maxDelay) {
+              if (!isLast) {
+                cur.cond = { kind: "ghost", speedMult: 1.0, speedMult2: 1.0, switchAt: 999 };
+              } else {
+                cur.depDelay = Math.min(neededDelay, Math.max(maxDelay, 15));
+              }
+            } else {
+              cur.depDelay = neededDelay;
+            }
+            cur.effectiveDepMins = cur.depMins + cur.depDelay;
+            cur.hasDeparted = nowMins >= cur.effectiveDepMins;
+          }
+        }
+      }
+    }
+  }
+
+  allTrips.sort((a, b) => a.effectiveDepMins - b.effectiveDepMins);
   // Compute real headway gap from previous non-ghost, non-broken-down trip (includes joint-op partners!)
   for (let i = 0; i < allTrips.length; i++) {
     const cur = allTrips[i];
@@ -258,7 +339,7 @@ function computeRouteState(route, dirKey, dirObj) {
         break;
       }
     }
-    cur.gapAhead = prevReal ? Math.max(1, cur.depMins - prevReal.depMins) : 15;
+    cur.gapAhead = prevReal ? Math.max(1, cur.effectiveDepMins - prevReal.effectiveDepMins) : 15;
 
     if (cur.cond.kind === "turtle" || cur.cond.kind === "jam") {
       const rExtra = tripRand(`ss|${dateStamp}|${route.route}|${cur.depMins}`);
@@ -275,7 +356,7 @@ function computeRouteState(route, dirKey, dirObj) {
   // Heavy passenger load (starved / huge gap) slightly slows boarding so trailing lighter bus / partner can overtake
   for (let i = 0; i < allTrips.length; i++) {
     const cur = allTrips[i];
-    if (cur.cond.kind === "normal" && (demandProfile.type === "陰" || cur.gapAhead >= 22)) {
+    if (cur.cond.kind === "normal" && (demandProfile.type === "starved" || cur.gapAhead >= 22)) {
       cur.cond = {
         kind: "normal",
         speedMult: 1.1,
@@ -287,7 +368,7 @@ function computeRouteState(route, dirKey, dirObj) {
   for (let i = 1; i < allTrips.length; i++) {
     const prev = allTrips[i - 1];
     const cur = allTrips[i];
-    const gap = cur.depMins - prev.depMins;
+    const gap = cur.effectiveDepMins - prev.effectiveDepMins;
     if (
       (prev.cond.kind === "turtle" || prev.cond.kind === "superSlow" || prev.cond.kind === "jam" || prev.cond.kind === "jamHeavy") &&
       gap <= 20 &&
@@ -300,31 +381,30 @@ function computeRouteState(route, dirKey, dirObj) {
   function computeTripLoad(trip, stopIdx) {
     const hr = Math.floor(trip.depMins / 60) % 24;
     const isPeak = (hr >= 7 && hr < 10) || (hr >= 17 && hr < 20);
+    const isEvening = hr >= 20 && hr < 23;
     const isOffNight = hr < 6 || hr >= 23;
     const frac = totalStops > 1 ? stopIdx / (totalStops - 1) : 0.5;
-    const dtype = demandProfile.type || "常";
+    const dtype = demandProfile.type || "normal";
 
-    // Base demand rate per minute by route personality
-    let rate = 0.085;
-    if (dtype === "陰") rate = 0.16;
-    else if (dtype === "面") rate = 0.032;
-    else if (dtype === "頹") rate = 0.025;
-    else if (dtype === "假") rate = isWeekendOrPH ? 0.145 : 0.04;
-    else if (dtype === "散") rate = 0.18;
-    else if (dtype === "聚") rate = 0.11;
+    // Base load factor by route personality
+    let base = 0.72;
+    if (dtype === "starved") base = 1.25;
+    else if (dtype === "vanity") base = 0.35;
+    else if (dtype === "dead") base = 0.28;
+    else if (dtype === "holiday") base = isWeekendOrPH ? 1.15 : 0.42;
+    else if (dtype === "dispersal") base = 1.35;
+    else if (dtype === "hub") base = 0.9;
 
-    // Time-of-day multiplier
-    const timeMult = dtype === "假"
-      ? (isWeekendOrPH ? (hr >= 10 && hr < 20 ? 1.35 : 0.85) : 0.7)
-      : (isPeak ? 1.45 : (isOffNight ? 0.55 : 1.0));
+    // Time-of-day multiplier (20:00-23:00 evening is noticeably lighter than daytime/peak)
+    const timeMult = dtype === "holiday"
+      ? (isWeekendOrPH ? (hr >= 10 && hr < 20 ? 1.3 : 0.75) : 0.65)
+      : (isPeak ? 1.45 : (isOffNight ? 0.48 : (isEvening ? 0.76 : 0.92)));
 
     // Stop-position curve
     let posMult = 1.0;
-    if (dtype === "散") {
-      // Dispersal: packed from stop 0, gradually empties
-      posMult = Math.max(0.25, 1.45 - frac * 1.15);
-    } else if (dtype === "聚") {
-      // Hub-concentrated: jumps sharply after hub stops
+    if (dtype === "dispersal") {
+      posMult = Math.max(0.25, 1.35 - frac * 1.05);
+    } else if (dtype === "hub") {
       const hubs = demandProfile.hubs || [];
       let passedHub = false;
       for (let k = 0; k <= stopIdx && k < dirObj.stops.length; k++) {
@@ -333,33 +413,34 @@ function computeRouteState(route, dirKey, dirObj) {
           if (k > 0 && k < totalStops - 1) passedHub = true;
         }
       }
-      posMult = passedHub ? (frac > 0.85 ? 0.65 : 1.35) : (frac < 0.2 ? 0.55 : 0.85);
+      posMult = passedHub ? (frac > 0.85 ? 0.6 : 1.25) : (frac < 0.2 ? 0.5 : 0.8);
     } else {
-      // Bell curve: low at first/last stops, highest across middle 30%–75%
-      posMult = 0.45 + 0.95 * Math.sin(Math.min(1, Math.max(0, frac)) * Math.PI);
+      // Bell curve: low at first/last stops, moderate-high across middle
+      posMult = 0.45 + 0.8 * Math.sin(Math.min(1, Math.max(0, frac)) * Math.PI);
     }
 
-    // Gap-ahead & bus-bunching physics (joint-op partners already factored into trip.gapAhead!)
-    const effGap = Math.min(26, Math.max(2, trip.gapAhead || 12));
-    let score = rate * effGap * timeMult * posMult;
+    // Sub-linear headway gap factor (prevents 15-20 min off-peak routes from auto-maxing to Lv3)
+    const effGap = Math.min(26, Math.max(3, trip.gapAhead || 12));
+    const gapFactor = Math.pow(effGap / 12, 0.55);
+    let score = base * gapFactor * timeMult * posMult;
 
     // Couple with speed condition (slow buses scooped passengers; trailing superFast is empty)
-    if (trip.cond.kind === "superSlow" || trip.cond.kind === "jamHeavy") score += 0.4;
+    if (trip.cond.kind === "superSlow" || trip.cond.kind === "jamHeavy") score += 0.38;
     else if (trip.cond.kind === "turtle" || trip.cond.kind === "jam") score += 0.2;
     else if (trip.cond.kind === "superFast") score *= 0.5;
 
     // Deterministic slight per-trip jitter
-    const jitter = (tripRand(`ld|${dateStamp}|${route.route}|${dirKey}|${trip.depMins}`) - 0.5) * 0.22;
+    const jitter = (tripRand(`ld|${dateStamp}|${route.route}|${dirKey}|${trip.depMins}`) - 0.5) * 0.2;
     score += jitter;
 
     if (score >= 1.85) return 3;
-    if (score >= 0.9) return 2;
+    if (score >= 0.95) return 2;
     return 1;
   }
 
   for (const trip of allTrips) {
     if (trip.hasDeparted && trip.cond.kind !== "ghost") {
-      const elapsed = nowMins - trip.depMins;
+      const elapsed = nowMins - trip.effectiveDepMins;
       const progressBase = getProgressBase(elapsed, trip.cond);
       const tripCum = trip.partnerCumBase || cumBase;
       const tripLen = tripCum.length;
@@ -387,6 +468,7 @@ function computeRouteState(route, dirKey, dirObj) {
       if (curIdx >= 0 && curIdx < tripLen && progressBase <= totalBase + 1.5) {
         const mappedIdx = trip.partnerToMainIdx ? trip.partnerToMainIdx.get(curIdx) : curIdx;
         if (mappedIdx !== undefined && mappedIdx >= 0) {
+          trip.curStopIdx = mappedIdx;
           busAtStop[mappedIdx] = (busAtStop[mappedIdx] || 0) + 1;
         }
       }
@@ -407,12 +489,19 @@ function computeRouteState(route, dirKey, dirObj) {
         if (!trip.stopCumMap.has(stopIdx)) continue;
         stopCum = trip.stopCumMap.get(stopIdx);
       }
+      const tripCum = trip.partnerCumBase || cumBase;
+      const isNctTrip = trip.op === "NCT" || (trip.op === "ALL" && hasOperator(route, "NCT"));
       const scheduledArrMins = trip.depMins + stopCum;
       let arrMins;
       if (!trip.hasDeparted) {
-        arrMins = scheduledArrMins;
+        if (!isNctTrip && trip.depDelay > 0) {
+          // Non-NCT keeps original scheduled time / holds at scheduled travel time until it actually departs
+          arrMins = nowMins >= trip.depMins ? (nowMins + stopCum) : scheduledArrMins;
+        } else {
+          arrMins = trip.effectiveDepMins + stopCum;
+        }
       } else {
-        const elapsed = nowMins - trip.depMins;
+        const elapsed = nowMins - trip.effectiveDepMins;
         const progressBase = getProgressBase(elapsed, trip.cond);
         const remainingBase = stopCum - progressBase;
         arrMins = nowMins + remainingBase;
@@ -422,17 +511,14 @@ function computeRouteState(route, dirKey, dirObj) {
       const delayMins = arrMins - scheduledArrMins;
       let diff = Math.round(arrMins - nowMins);
       let status = "live";
-
-      const tripCum = trip.partnerCumBase || cumBase;
-      const isNctTrip = trip.op === "NCT" || (trip.op === "ALL" && hasOperator(route, "NCT"));
       let breakStopZh = "";
       let breakStopEn = "";
       if (trip.cond.kind === "breakdown" && stopCum >= (tripCum[trip.cond.breakIdx] || 0)) {
-        const breakTime = trip.depMins + (tripCum[trip.cond.breakIdx] || 0);
+        const breakTime = trip.effectiveDepMins + (tripCum[trip.cond.breakIdx] || 0);
         if (nowMins > breakTime + 20) continue;
         if (!trip.hasDeparted) {
           if (diff < 0 || diff > 60) continue;
-          status = "scheduled";
+          status = (isNctTrip && trip.depDelay > 0) ? "delayed" : "scheduled";
         } else if (!isNctTrip) {
           // Non-NCT breakdown (including non-NCT operator on joint routes): stalls at break stop for 20 mins then disappears
           if (stopCum === (tripCum[trip.cond.breakIdx] || 0)) {
@@ -458,7 +544,7 @@ function computeRouteState(route, dirKey, dirObj) {
         if (diff > 60 && (!trip.hasDeparted || trip.cond.kind === "ghost")) continue;
 
         if (!trip.hasDeparted) {
-          status = "scheduled";
+          status = (isNctTrip && trip.depDelay > 0) ? "delayed" : "scheduled";
         } else if (trip.cond.kind === "ghost") {
           status = "scheduled";
         } else if (isNctTrip && delayMins >= 5) {
@@ -466,8 +552,9 @@ function computeRouteState(route, dirKey, dirObj) {
         }
       }
 
-      const load = (isNctTrip && trip.hasDeparted && status !== "scheduled" && status !== "interrupted")
-        ? computeTripLoad(trip, stopIdx)
+      const livePosIdx = (typeof trip.curStopIdx === "number" && trip.curStopIdx >= 0) ? trip.curStopIdx : 0;
+      const load = (isNctTrip && trip.hasDeparted && status !== "scheduled" && status !== "delayed" && status !== "interrupted")
+        ? computeTripLoad(trip, livePosIdx)
         : 0;
 
       results.push({

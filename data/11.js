@@ -88,7 +88,7 @@ window.NCT_ROUTES.push({
       {"seq":23,"name_zh":"鹿湖邨興湖樓","name_en":"Hing Wu House, Luk Wu Estate","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
       {"seq":24,"name_zh":"鹿湖邨景湖樓","name_en":"King Wu House, Luk Wu Estate","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
       {"seq":25,"name_zh":"鹿湖警署","name_en":"Deer Lake Police Station","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
-      {"seq":26,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"}
+      {"seq":26,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4"}
     ]
   }
 });

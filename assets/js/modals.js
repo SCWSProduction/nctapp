@@ -132,14 +132,83 @@ function renderTimetableBody(keys) {
 
   const originTerminus = (currentDir === "y" ? currentRoute.termini?.y : currentRoute.termini?.z) || {};
   const originName = (lang === "zh"
-    ? (originTerminus.full_zh || originTerminus.short_zh)
-    : (originTerminus.full_en || originTerminus.short_en)) ||
+    ? (originTerminus.short_zh || originTerminus.full_zh)
+    : (originTerminus.short_en || originTerminus.full_en)) ||
     (dirObj.stops?.[0] ? (lang === "zh" ? dirObj.stops[0].name_zh : dirObj.stops[0].name_en) : "");
   const depTitle = originName
-    ? (lang === "zh" ? `由 ${originName} 開出` : `Departing from ${originName}`)
-    : (lang === "zh" ? "由總站開出" : "Departing from Terminus");
+    ? (lang === "zh" ? `由${originName}開出` : `From ${originName}`)
+    : (lang === "zh" ? "由總站開出" : "From Terminus");
 
-  let html = `<div class="tt-section-title">${depTitle}</div>`;
+  const isNight = currentRoute.route.startsWith("N");
+  const merged = [];
+  if (dep) {
+    Object.keys(dep).forEach((op) => {
+      (dep[op] || []).forEach((t) => {
+        const clean = String(t).replace(/†/g, "");
+        const mins = parseHHMMToMins(clean, isNight);
+        merged.push({ t, clean, mins: mins !== null ? mins : 0, op });
+      });
+    });
+    merged.sort((a, b) => a.mins - b.mins);
+  }
+
+  let spanHtml = "";
+  if (merged.length > 0) {
+    // Detect a one-off >= 2-hour (120-min) service break (e.g. AM/PM split peaks),
+    // while ignoring regular ultra-sparse routes (e.g. 08:00, 11:00, 14:00, 17:00) where big gaps happen multiple times
+    const bigGapIndices = [];
+    for (let i = 0; i < merged.length - 1; i++) {
+      if (merged[i + 1].mins - merged[i].mins >= 120) {
+        bigGapIndices.push(i);
+      }
+    }
+
+    let firstStr = "";
+    let lastStr = "";
+    if (bigGapIndices.length === 1) {
+      const splitIdx = bigGapIndices[0];
+      firstStr = `${merged[0].clean}/${merged[splitIdx + 1].clean}`;
+      lastStr = `${merged[splitIdx].clean}/${merged[merged.length - 1].clean}`;
+    } else {
+      firstStr = merged[0].clean;
+      lastStr = merged[merged.length - 1].clean;
+    }
+
+    const spanLabel = lang === "zh"
+      ? `首 ${firstStr} · 末 ${lastStr}`
+      : (bigGapIndices.length === 1
+        ? `${merged[0].clean}–${merged[bigGapIndices[0]].clean} / ${merged[bigGapIndices[0] + 1].clean}–${merged[merged.length - 1].clean}`
+        : `${firstStr} – ${lastStr}`);
+    spanHtml = `<span class="tt-span-sep">|</span><span class="tt-span-times">${spanLabel}</span>`;
+  } else if (hw.length > 0) {
+    // Fallback if a route only defines headways without departures
+    const ranges = [];
+    hw.forEach((item) => {
+      const idx = item.lastIndexOf(":");
+      const range = idx >= 0 ? item.slice(0, idx).trim() : item.trim();
+      const m = range.match(/^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})$/);
+      if (m) {
+        ranges.push({
+          sStr: m[1],
+          eStr: m[2],
+          sMin: parseHHMMToMins(m[1], isNight) || 0,
+          eMin: parseHHMMToMins(m[2], isNight) || 0
+        });
+      }
+    });
+    if (ranges.length > 0) {
+      const bigGaps = [];
+      for (let i = 0; i < ranges.length - 1; i++) {
+        if (ranges[i + 1].sMin - ranges[i].eMin >= 120) bigGaps.push(i);
+      }
+      const firstStr = bigGaps.length === 1 ? `${ranges[0].sStr}/${ranges[bigGaps[0] + 1].sStr}` : ranges[0].sStr;
+      const lastStr = bigGaps.length === 1 ? `${ranges[bigGaps[0]].eStr}/${ranges[ranges.length - 1].eStr}` : ranges[ranges.length - 1].eStr;
+      const spanLabel = lang === "zh" ? `首 ${firstStr} · 末 ${lastStr}` : `${firstStr} – ${lastStr}`;
+      spanHtml = `<span class="tt-span-sep">|</span><span class="tt-span-times">${spanLabel}</span>`;
+    }
+  }
+
+  let html = `<div class="tt-section-title">${depTitle}${spanHtml}</div>`;
   if (hw.length > 0) {
     html += `<div class="tt-grid"><span class="tt-col-empty"></span><span class="tt-col-head">${lang === "zh" ? "班次（分鐘）" : "Headway (min)"}</span>` + hw.map((item) => {
       const idx = item.lastIndexOf(":");
@@ -150,20 +219,6 @@ function renderTimetableBody(keys) {
   }
 
   if (dep) {
-    const isNight = currentRoute.route.startsWith("N");
-    const merged = [];
-    Object.keys(dep).forEach((op) => {
-      (dep[op] || []).forEach((t) => merged.push({ t, op }));
-    });
-    merged.sort((a, b) => (parseHHMMToMins(a.t, isNight) || 0) - (parseHHMMToMins(b.t, isNight) || 0));
-
-    const firstTime = merged.length > 0 ? merged[0].t.replace(/†/g, "") : "-";
-    const lastTime = merged.length > 0 ? merged[merged.length - 1].t.replace(/†/g, "") : "-";
-    const summaryHtml = `<div class="tt-summary">
-      <span>${lang === "zh" ? "頭班車" : "First Bus"}: <strong>${firstTime}</strong></span>
-      <span>${lang === "zh" ? "尾班車" : "Last Bus"}: <strong>${lastTime}</strong></span>
-    </div>`;
-
     const hasDagger = merged.some((x) => x.t.includes("†"));
     const daggerNote = hasDagger
       ? `<div class="tt-note">${lang === "zh" ? "註：† 班次經青山醫院。" : "Note: Departures marked † observe via Castle Peak Hospital."}</div>`
@@ -175,7 +230,7 @@ function renderTimetableBody(keys) {
         : "Departure times are estimated from historical data for reference only. Actual services may vary; please arrive early."
     }</div>`;
 
-    html += summaryHtml + disclaimerHtml + `<div class="dep-group">
+    html += disclaimerHtml + `<div class="dep-group">
       <div class="dep-chips">
         ${merged.map((x) => `<span class="dep-chip ${x.op === "NCT" ? "nct" : ""}">${x.t}</span>`).join("")}
       </div>

@@ -473,7 +473,8 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
   border: 1px solid var(--border);
 }
 
-.status-pill.slow {
+.status-pill.slow,
+.status-pill.delayed {
   background: var(--amber-soft);
   color: var(--amber);
 }
@@ -639,10 +640,26 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
 }
 
 .tt-section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   font-weight: 800;
   font-size: 13px;
   color: var(--blue);
   margin: 10px 0 6px;
+}
+
+.tt-span-sep {
+  opacity: 0.45;
+  font-weight: 600;
+}
+
+.tt-span-times {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .tt-grid {

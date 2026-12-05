@@ -213,23 +213,43 @@ function buildNearbyEntryCard(e) {
   let etaMainHtml = "";
   let etaSubHtml = "";
   if (e.firstEta) {
+    const isNctCard = e.firstEta.op === "NCT" || (e.firstEta.op === "ALL" && hasOperator(r, "NCT"));
     const loadHtml = loadBadgeHtml(e.firstEta.load);
-    if (e.firstEta.status === "interrupted") {
+    const st = e.firstEta.status;
+    const opChip = (!isNctCard && e.firstEta.op && e.firstEta.op !== "ALL")
+      ? `<span class="eta-mini-op">${e.firstEta.op}</span>`
+      : "";
+    let statusChip = "";
+    if (st === "scheduled") {
+      statusChip = `<span class="eta-mini-status sched">${lang === "zh" ? "預定班次" : "Scheduled"}</span>`;
+    } else if (isNctCard) {
+      if (st === "delayed") statusChip = `<span class="eta-mini-status delayed">${lang === "zh" ? "延遲開出" : "Delayed"}</span>`;
+      else if (st === "slow") statusChip = `<span class="eta-mini-status slow">${lang === "zh" ? "行車緩慢" : "Slow"}</span>`;
+    }
+
+    if (st === "interrupted") {
       etaMainHtml = `<div class="nearby-eta-main interrupted">${lang === "zh" ? "服務中斷" : "Interrupted"}</div>`;
     } else if (e.firstEta.diff <= 1) {
       const isFirst = e.stopIdx === 0 || (e.stop && e.stop.seq === 1);
-      const isSched = e.firstEta.status === "scheduled";
-      if (isSched) {
+      if (st === "scheduled") {
         etaMainHtml = `<div class="nearby-eta-main scheduled-now">${formatEtaNowLabel(isFirst)}</div>`;
-        etaSubHtml = `<div class="nearby-eta-sub">${lang === "zh" ? "預定班次" : "Scheduled"}</div>`;
+        etaSubHtml = `<div class="nearby-eta-sub-row">${opChip}${statusChip}</div>`;
+      } else if (st === "delayed") {
+        etaMainHtml = `<div class="nearby-eta-main scheduled-now">${formatEtaNowLabel(isFirst)}</div>`;
+        etaSubHtml = `<div class="nearby-eta-sub-row">${statusChip}<span class="nearby-eta-sub">${e.firstEta.arrTime}</span></div>`;
       } else {
         etaMainHtml = `<div class="nearby-eta-main arriving"><span class="live-pulse-dot" aria-hidden="true"></span>${formatEtaNowLabel(isFirst)}</div>`;
-        etaSubHtml = `<div class="nearby-eta-sub-row">${loadHtml}<span class="nearby-eta-sub">${e.firstEta.arrTime}</span></div>`;
+        const leftPart = statusChip || loadHtml || opChip;
+        etaSubHtml = `<div class="nearby-eta-sub-row">${leftPart}<span class="nearby-eta-sub">${e.firstEta.arrTime}</span></div>`;
       }
     } else {
       etaMainHtml = `<div class="nearby-eta-main">${e.firstEta.diff} ${lang === "zh" ? "分鐘" : "min"}</div>`;
-      const subText = e.firstEta.status === "scheduled" ? (lang === "zh" ? "預定班次" : "Scheduled") : e.firstEta.arrTime;
-      etaSubHtml = `<div class="nearby-eta-sub-row">${loadHtml}<span class="nearby-eta-sub">${subText}</span></div>`;
+      if (st === "scheduled") {
+        etaSubHtml = `<div class="nearby-eta-sub-row">${opChip}${statusChip}</div>`;
+      } else {
+        const leftPart = statusChip || loadHtml || opChip;
+        etaSubHtml = `<div class="nearby-eta-sub-row">${leftPart}<span class="nearby-eta-sub">${e.firstEta.arrTime}</span></div>`;
+      }
     }
   } else {
     const noEtaTitle = e.lastBusPassed

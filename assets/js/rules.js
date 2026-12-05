@@ -273,34 +273,33 @@ function applyAllRouteRules(routeList) {
 }
 
 // -------------------------------------------------------------------------
-// 4. 路線載客量性格表（陰 / 面 / 頹 / 常 / 假 / 散 / 聚）
-//    未列明嘅路線預設為 "常"（X* 散場線自動預設為 "散"）
-//    - "陰"：陰乾線（爆人但疏車）
-//    - "面"：面子工程（少人但密車）
-//    - "頹"：頹線（無人又疏車）
-//    - "常"：正常路線（預設）
-//    - "假"：假日線（星期六、日及紅日先多人，平日偏少）
-//    - "散"：散場線（頭站即爆 Lv3，沿途只落唔上）
-//    - "聚"：樞紐集中上落（可寫成 { type: "聚", hubs: ["轉車站關鍵字", ...] }）
+// 4. 路線載客量性格表（English Keys）
+//    未列明嘅路線預設為 "normal"（X* 散場線自動預設為 "dispersal"）
+//    - "normal"    ：正常路線（常，預設）
+//    - "starved"   ：陰乾線（陰，爆人但疏車）
+//    - "vanity"    ：面子工程（面，少人但密車）
+//    - "dead"      ：頹線（頹，無人又疏車）
+//    - "holiday"   ：假日線（假，星期六、日及紅日先多人，平日偏少）
+//    - "dispersal" ：散場線（散，頭站即爆 Lv3，沿途只落唔上）
+//    - "hub"       ：樞紐線（聚，可寫成 { type: "hub", hubs: ["轉車站關鍵字", ...] }）
 // -------------------------------------------------------------------------
 const ROUTE_DEMAND = {
-  // 範例（你可以隨時喺度增刪改各條線嘅性格）：
-  // "11": "常",
-  // "11B": { type: "聚", hubs: ["老虎山隧道轉車站", "八水公路轉車站"] },
-  // "11K": "陰",
-  // "11S": "頹",
-  // "12X": "面",
-  // "37": "假",
-  // "X11": "散"
+  "11D": "holiday",
+  "11K": "holiday",
+  "11K*": "holiday",
+  "15K": "holiday",
+  "15K*": "holiday",
+  "26U": "dead",
+  "13A": "starved"
 };
 
 function getRouteDemandProfile(route) {
-  if (!route) return { type: "常", hubs: [] };
+  if (!route) return { type: "normal", hubs: [] };
   const raw = ROUTE_DEMAND[route.route] || ROUTE_DEMAND[route.id];
   if (!raw) {
-    if (String(route.route || "").startsWith("X")) return { type: "散", hubs: [] };
-    return { type: "常", hubs: [] };
+    if (String(route.route || "").startsWith("X")) return { type: "dispersal", hubs: [] };
+    return { type: "normal", hubs: [] };
   }
   if (typeof raw === "string") return { type: raw, hubs: [] };
-  return { type: raw.type || "常", hubs: Array.isArray(raw.hubs) ? raw.hubs : [] };
+  return { type: raw.type || "normal", hubs: Array.isArray(raw.hubs) ? raw.hubs : [] };
 }

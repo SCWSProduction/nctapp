@@ -309,6 +309,11 @@ function statusBadgeHtml(status, variant) {
       : (vText ? `Scheduled, ${vText}` : "Scheduled");
     return `<span class="status-pill sched">${label}</span>`;
   }
+  if (status === "delayed") {
+    const delayedPill = `<span class="status-pill delayed">${lang === "zh" ? "延遲開出" : "Delayed"}</span>`;
+    const varPill = vText ? `<span class="status-pill sched">（${vText}）</span>` : "";
+    return delayedPill + varPill;
+  }
   if (status === "slow") {
     const slowPill = `<span class="status-pill slow">${lang === "zh" ? "行車緩慢" : "Slow"}</span>`;
     const varPill = vText ? `<span class="status-pill sched">（${vText}）</span>` : "";
