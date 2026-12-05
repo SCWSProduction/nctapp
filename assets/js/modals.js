@@ -1,0 +1,334 @@
+// =========================================================================
+// Modals: Options, Timetable, Notes
+// =========================================================================
+function openOptionsPopover() {
+  $("optionsModal").classList.remove("hidden");
+  $("menuBtn").setAttribute("aria-expanded", "true");
+}
+
+function closeOptionsPopover() {
+  const opt = $("optionsModal");
+  if (opt.classList.contains("hidden") || opt.classList.contains("closing")) return;
+  $("menuBtn").setAttribute("aria-expanded", "false");
+  opt.classList.add("closing");
+  setTimeout(() => {
+    opt.classList.add("hidden");
+    opt.classList.remove("closing");
+  }, 160);
+}
+
+function openLocModal() {
+  $("locModalTitle").textContent = lang === "zh" ? "更改模擬位置" : "Change Location";
+  $("mockLocInput").value = mockLocation;
+  $("clearLocBtn").classList.toggle("hidden", !mockLocation);
+  $("locSuggestions").classList.add("hidden");
+  $("locSuggestions").innerHTML = "";
+  $("locModal").classList.remove("hidden");
+  setTimeout(() => {
+    const inp = $("mockLocInput");
+    if (inp) {
+      inp.focus();
+      inp.select();
+    }
+  }, 80);
+}
+
+let glassToastTimer = null;
+let glassToastHandler = null;
+
+function hideGlassToast() {
+  const toast = $("glassToast");
+  if (!toast || toast.classList.contains("hidden")) return;
+  if (glassToastTimer) {
+    clearTimeout(glassToastTimer);
+    glassToastTimer = null;
+  }
+  toast.classList.remove("is-visible");
+  setTimeout(() => {
+    if (!toast.classList.contains("is-visible")) {
+      toast.classList.add("hidden");
+    }
+  }, 220);
+}
+
+function showGlassToast(message, actionLabel = "", onAction = null, durationMs = 3600) {
+  const toast = $("glassToast");
+  const textEl = $("glassToastText");
+  const actionBtn = $("glassToastAction");
+  if (!toast || !textEl || !actionBtn) return;
+
+  if (glassToastTimer) {
+    clearTimeout(glassToastTimer);
+    glassToastTimer = null;
+  }
+
+  textEl.textContent = message;
+  glassToastHandler = typeof onAction === "function" ? onAction : null;
+  if (actionLabel && glassToastHandler) {
+    actionBtn.textContent = actionLabel;
+    actionBtn.classList.remove("hidden");
+  } else {
+    actionBtn.classList.add("hidden");
+  }
+
+  toast.classList.remove("hidden");
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  glassToastTimer = setTimeout(() => {
+    hideGlassToast();
+  }, durationMs);
+}
+
+function applyMockLocation() {
+  const val = $("mockLocInput").value.trim();
+  if (val) {
+    mockLocation = val;
+    localStorage.setItem("nct_mock_loc", mockLocation);
+    renderNearbyList();
+    if (activeTab === "fav") renderFavList();
+    updateNavOriginPlaceholder();
+    showGlassToast(
+      lang === "zh" ? `已切換位置：${mockLocation}` : `Location set to ${mockLocation}`,
+      "",
+      null,
+      2200
+    );
+  }
+  closeModal($("locModal"));
+}
+
+function openTimetableModal(preserveDay = false) {
+  if (!currentRoute) return;
+  const dirObj = currentRoute[currentDir];
+  $("swapBtn").classList.toggle("hidden", !currentRoute.z);
+  $("favBtn").classList.toggle("fav-on", favRoutes.has(routeId(currentRoute)));
+  $("ttModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "時間表" : "Timetable"}`;
+  const keys = Object.keys(dirObj.departures || dirObj.headways || {});
+  if (!preserveDay || !selectedDayKey || !keys.includes(selectedDayKey)) {
+    selectedDayKey = pickDayKey(dirObj.departures || dirObj.headways, getNowGMT8()) || keys[0];
+  }
+  renderTimetableBody(keys);
+  $("ttModal").classList.remove("hidden");
+  if (!preserveDay) $("ttBody").scrollTop = 0;
+}
+
+function renderTimetableBody(keys) {
+  const dirObj = currentRoute[currentDir];
+  $("swapBtn").classList.toggle("hidden", !currentRoute.z);
+  $("favBtn").classList.toggle("fav-on", favRoutes.has(routeId(currentRoute)));
+  $("ttDayTabs").innerHTML = keys.map((k) =>
+    `<button class="day-tab ${k === selectedDayKey ? "active" : ""}" data-day="${k}">${formatDayLabel(k)}</button>`
+  ).join("");
+
+  $("ttDayTabs").querySelectorAll(".day-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedDayKey = btn.dataset.day;
+      renderTimetableBody(keys);
+    });
+  });
+
+  const hw = (dirObj.headways && dirObj.headways[selectedDayKey]) || [];
+  const dep = (dirObj.departures && dirObj.departures[selectedDayKey]) || null;
+
+  let html = `<div class="tt-section-title">${lang === "zh" ? "由總站開出" : "Departing from Terminus"}</div>`;
+  if (hw.length > 0) {
+    html += `<div class="tt-grid">` + hw.map((item) => {
+      const idx = item.lastIndexOf(":");
+      const range = idx >= 0 ? item.slice(0, idx).trim() : item;
+      const freq = idx >= 0 ? item.slice(idx + 1).trim() : "";
+      return `<span>${range}</span><strong>${freq}</strong>`;
+    }).join("") + `</div>`;
+  }
+
+  if (dep) {
+    const isNight = currentRoute.route.startsWith("N");
+    const merged = [];
+    Object.keys(dep).forEach((op) => {
+      (dep[op] || []).forEach((t) => merged.push({ t, op }));
+    });
+    merged.sort((a, b) => (parseHHMMToMins(a.t, isNight) || 0) - (parseHHMMToMins(b.t, isNight) || 0));
+
+    const firstTime = merged.length > 0 ? merged[0].t.replace(/†/g, "") : "-";
+    const lastTime = merged.length > 0 ? merged[merged.length - 1].t.replace(/†/g, "") : "-";
+    const summaryHtml = `<div class="tt-summary">
+      <span>${lang === "zh" ? "頭班車" : "First Bus"}: <strong>${firstTime}</strong></span>
+      <span>${lang === "zh" ? "尾班車" : "Last Bus"}: <strong>${lastTime}</strong></span>
+    </div>`;
+
+    const hasDagger = merged.some((x) => x.t.includes("†"));
+    const daggerNote = hasDagger
+      ? `<div class="tt-note">${lang === "zh" ? "註：† 班次經青山醫院。" : "Note: Departures marked † observe via Castle Peak Hospital."}</div>`
+      : "";
+
+    const disclaimerHtml = `<div class="tt-disclaimer">${
+      lang === "zh"
+        ? "以上班次時間基於歷史數據推算，僅供參考；實際服務或受路面情況影響，請提早候車。"
+        : "Departure times are estimated from historical data for reference only. Actual services may vary; please arrive early."
+    }</div>`;
+
+    html += summaryHtml + disclaimerHtml + `<div class="dep-group">
+      <div class="dep-chips">
+        ${merged.map((x) => `<span class="dep-chip ${x.op === "NCT" ? "nct" : ""}">${x.t}</span>`).join("")}
+      </div>
+      ${daggerNote}
+    </div>`;
+  }
+
+  if (hw.length === 0 && !dep) {
+    const noteMsg = lang === "zh"
+      ? (dirObj.timetable_note_zh || "此路線沒有固定班次，只於指定活動或有需要時提供服務。")
+      : (dirObj.timetable_note_en || "No fixed timetable. Operates during designated events or on demand only.");
+    html += `<div class="tt-note">${noteMsg}</div>`;
+  }
+
+  $("ttBody").innerHTML = html;
+}
+
+function openNotesModal() {
+  if (!currentRoute) return;
+  $("notesModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "乘客通告" : "Service Notes"}`;
+  const arr = (currentRoute.notes && currentRoute.notes[lang]) || [];
+  $("notesBody").innerHTML = arr.map((n) => `<p>• ${n}</p>`).join("");
+  $("notesModal").classList.remove("hidden");
+}
+
+let activeJourneyIdx = null;
+let activeNearbyStop = null;
+
+function openJourneyModal(stopIdx, resetScroll = true) {
+  if (!currentRoute) return;
+  const dirObj = currentRoute[currentDir];
+  const stops = dirObj?.stops || [];
+  const boardStop = stops[stopIdx];
+  if (!boardStop) return;
+  activeJourneyIdx = stopIdx;
+
+  const state = computeRouteState(currentRoute, currentDir, dirObj);
+  const etaRes = state.getStopETAs(stopIdx);
+  const firstEta = etaRes.etas[0] || null;
+  $("journeyModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "預計車程" : "Est. Journey Time"}`;
+
+  const hasValidWait = firstEta && firstEta.status !== "interrupted";
+  const waitMins = hasValidWait ? firstEta.diff : 0;
+
+  let bannerHtml = "";
+  if (!hasValidWait) {
+    const bannerMsg = firstEta && firstEta.status === "interrupted"
+      ? (lang === "zh" ? "下班車服務中斷，以下僅供參考純行車時間。" : "Next bus is interrupted; showing pure ride time only.")
+      : (state.noServiceToday
+        ? (lang === "zh"
+          ? `${formatNoServiceTodayMsg(state.serviceDaysKeys)}，以下只顯示純行車時間。`
+          : `${formatNoServiceTodayMsg(state.serviceDaysKeys)}; showing pure ride time only.`)
+        : (lang === "zh" ? "暫時沒有預定班次，以下只顯示純行車時間。" : "No scheduled departures; showing pure ride time only."));
+    bannerHtml = `<div class="inline-note journey-banner">${bannerMsg}</div>`;
+  }
+
+  const isNctRoute = hasOperator(currentRoute, "NCT");
+  const rowsHtml = [];
+  for (let j = stopIdx; j < stops.length; j++) {
+    const s = stops[j];
+    const baseName = lang === "zh"
+      ? (s.name_zh || s.name_en || `#${s.seq}`)
+      : (s.name_en || s.name_zh || `#${s.seq}`);
+    const roadName = lang === "zh" ? s.road : (s.road_en || s.road);
+    const stopTitle = roadName && lang === "zh"
+      ? `${baseName}，${roadName}`
+      : (roadName && lang === "en" ? `${baseName}, ${roadName}` : baseName);
+
+    const tagList = !isNctRoute
+      ? []
+      : (lang === "zh"
+        ? (Array.isArray(s.tags) ? s.tags.slice(0, 3) : [])
+        : (Array.isArray(s.tags_en) ? s.tags_en.slice(0, 3) : []));
+    const tagsHtml = tagList.map((t) => `<span class="stop-tag">${t}</span>`).join("");
+
+    let rightColHtml = "";
+    if (j === stopIdx) {
+      const boardSub = hasValidWait
+        ? (firstEta.diff <= 1
+          ? `${formatEtaNowLabel(stopIdx === 0)} (${firstEta.arrTime})`
+          : (lang === "zh" ? `預計 ${firstEta.diff} 分鐘 (${firstEta.arrTime})` : `Est. ${firstEta.diff} min (${firstEta.arrTime})`))
+        : (lang === "zh" ? "暫無班次" : "No service");
+      rightColHtml = `
+        <div class="journey-time-col">
+          <div class="journey-board-tag">${lang === "zh" ? "上車站" : "Boarding"}</div>
+          <div class="journey-sub">${boardSub}</div>
+        </div>`;
+    } else {
+      const rideDiff = Math.max(1, Math.round(state.cumBase[j] - state.cumBase[stopIdx]));
+      const totalMins = hasValidWait ? (waitMins + rideDiff) : rideDiff;
+      const estArrTime = hasValidWait
+        ? minsToHHMM(Math.round(firstEta.arrMins + (state.cumBase[j] - state.cumBase[stopIdx])))
+        : "";
+      const mainText = `${totalMins} ${lang === "zh" ? "分鐘" : "min"}`;
+      rightColHtml = `
+        <div class="journey-time-col">
+          <div class="journey-total">${mainText}</div>
+          ${estArrTime ? `<div class="journey-sub">${estArrTime}</div>` : ""}
+        </div>`;
+    }
+
+    rowsHtml.push(`
+      <div class="stop-row ${j === stopIdx ? "journey-board" : ""}">
+        <div class="stop-rail">
+          <div class="rail-line-top"></div>
+          <div class="rail-dot"></div>
+          <div class="rail-line-bottom"></div>
+        </div>
+        <div class="stop-card">
+          <div class="stop-top">
+            <div class="journey-stop-left">
+              <div class="stop-name scroll-x"><span class="scroll-inner"><span class="scroll-copy">${s.seq}. ${stopTitle}</span></span></div>
+              ${tagsHtml ? `<div class="stop-tags">${tagsHtml}</div>` : ""}
+            </div>
+            ${rightColHtml}
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  const emptyNotice = stopIdx >= stops.length - 1
+    ? `<div class="empty-state">${lang === "zh" ? "此站為終點站，沒有後續車站。" : "This is the terminus; no subsequent stops."}</div>`
+    : "";
+
+  $("journeyBody").innerHTML = `${bannerHtml}<div class="stops-list journey-timeline">${rowsHtml.join("")}</div>${emptyNotice}`;
+  $("journeyModal").classList.remove("hidden");
+  if (resetScroll) $("journeyBody").scrollTop = 0;
+  setupOverflowScroll();
+}
+
+function openStopNearbyModal(stop, resetScroll = true) {
+  if (!stop) return;
+  activeNearbyStop = stop;
+  const stopName = lang === "zh" ? stop.name_zh : (stop.name_en || stop.name_zh);
+  $("stopNearbyModalTitle").textContent = `${lang === "zh" ? "鄰近路線" : "Nearby Routes"} — ${stopName}`;
+
+  const { entries } = collectNearbyEntries(stop.name_zh, onlyInService);
+  const body = $("stopNearbyBody");
+  if (entries.length === 0) {
+    body.innerHTML = `<div class="empty-state">${lang === "zh" ? "此站附近暫無符合條件的路線。" : "No nearby routes found for this stop."}</div>`;
+  } else {
+    body.innerHTML = `<div class="stop-nearby-list">${entries.map(buildNearbyEntryCard).join("")}</div>`;
+    body.querySelectorAll(".route-card").forEach((el) => {
+      el.addEventListener("click", () => {
+        const dir = el.dataset.dir || "y";
+        const seq = parseInt(el.dataset.seq, 10) || 1;
+        closeModal($("stopNearbyModal"));
+        openRoute(el.dataset.route, el, dir, seq);
+      });
+    });
+  }
+  $("stopNearbyModal").classList.remove("hidden");
+  if (resetScroll) body.scrollTop = 0;
+  setupOverflowScroll();
+}
+
+function closeModal(modalEl) {
+  if (modalEl.classList.contains("hidden") || modalEl.classList.contains("closing")) return;
+  modalEl.classList.add("closing");
+  setTimeout(() => {
+    modalEl.classList.add("hidden");
+    modalEl.classList.remove("closing");
+  }, 210);
+}

@@ -1,0 +1,522 @@
+// =========================================================================
+// Route Detail View: iOS Slide Push/Pop + Left-Edge Swipe-to-Back
+// =========================================================================
+function getActiveTabViewEl() {
+  const map = { home: $("homeView"), fav: $("favView"), nav: $("navView"), notices: $("noticesView"), search: $("searchView") };
+  return map[activeTab] || $("homeView");
+}
+
+function scrollToExpandedStop(smooth = false) {
+  const dv = $("detailView");
+  if (!expandedSeq || expandedSeq <= 1) {
+    dv.scrollTop = 0;
+    return;
+  }
+  requestAnimationFrame(() => {
+    const row = document.querySelector(`#stopsList .stop-row[data-seq="${expandedSeq}"]`);
+    if (row) row.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  });
+}
+
+let detailTransitionTimer = null;
+
+function openRoute(routeNum, fromCardEl, dirKey = "y", seq = 1) {
+  const hdr = document.querySelector(".top-header");
+  if (hdr) hdr.classList.remove("is-hidden");
+  currentRoute = routes.find((r) => routeId(r) === routeNum);
+  if (!currentRoute) return;
+  if (tabScrollY[activeTab] !== undefined) tabScrollY[activeTab] = window.scrollY;
+  currentDir = currentRoute[dirKey] ? dirKey : "y";
+  expandedSeq = seq || 1;
+
+  const dv = $("detailView");
+  clearTimeout(detailTransitionTimer);
+
+  $("backBtn").classList.remove("is-hidden");
+
+  renderDetail();
+  dv.scrollTop = 0;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    getActiveTabViewEl().classList.add("hidden");
+    dv.classList.remove("hidden");
+    dv.style.transition = "";
+    dv.style.transform = "translate3d(-50%, 0, 0)";
+    if (expandedSeq > 1) scrollToExpandedStop(false);
+    else dv.scrollTop = 0;
+    return;
+  }
+
+  dv.style.transition = "none";
+  dv.style.transform = "translate3d(calc(-50% + 100%), 0, 0)";
+  dv.classList.remove("hidden");
+  dv.scrollTop = 0;
+  if (expandedSeq > 1) scrollToExpandedStop(false);
+  else requestAnimationFrame(() => { if (expandedSeq <= 1) dv.scrollTop = 0; });
+  void dv.offsetWidth;
+
+  dv.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+  dv.style.transform = "translate3d(-50%, 0, 0)";
+
+  detailTransitionTimer = setTimeout(() => {
+    dv.style.transition = "";
+    if (currentRoute) getActiveTabViewEl().classList.add("hidden");
+  }, 290);
+}
+
+function finishGoHome() {
+  const dv = $("detailView");
+  currentRoute = null;
+  dv.classList.add("hidden");
+  dv.style.transition = "";
+  dv.style.transform = "";
+  $("backBtn").classList.add("is-hidden");
+  getActiveTabViewEl().classList.remove("hidden");
+  window.scrollTo(0, tabScrollY[activeTab] || 0);
+}
+
+function goHome(fromSwipe = false) {
+  if (!currentRoute) return;
+  const dv = $("detailView");
+  clearTimeout(detailTransitionTimer);
+  $("backBtn").classList.add("is-hidden");
+  getActiveTabViewEl().classList.remove("hidden");
+  window.scrollTo(0, tabScrollY[activeTab] || 0);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finishGoHome();
+    return;
+  }
+
+  dv.style.transition = fromSwipe
+    ? "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)"
+    : "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
+  dv.style.transform = "translate3d(calc(-50% + 100%), 0, 0)";
+
+  detailTransitionTimer = setTimeout(() => {
+    finishGoHome();
+  }, fromSwipe ? 225 : 265);
+}
+
+// Left-edge swipe right to return from detailView
+(function initEdgeSwipeBack() {
+  const dv = $("detailView");
+  let tracking = false;
+  let swiping = false;
+  let startX = 0;
+  let startY = 0;
+  let lastDx = 0;
+  let startTime = 0;
+
+  dv.addEventListener("touchstart", (e) => {
+    if (!currentRoute || e.touches.length !== 1) return;
+    if (!$("ttModal").classList.contains("hidden") ||
+        !$("notesModal").classList.contains("hidden") ||
+        !$("journeyModal").classList.contains("hidden") ||
+        !$("stopNearbyModal").classList.contains("hidden") ||
+        !$("navDetailModal").classList.contains("hidden") ||
+        !$("optionsModal").classList.contains("hidden")) return;
+    const t = e.touches[0];
+    tracking = true;
+    swiping = false;
+    startX = t.clientX;
+    startY = t.clientY;
+    lastDx = 0;
+    startTime = Date.now();
+  }, { passive: true });
+
+  dv.addEventListener("touchmove", (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (!swiping) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        tracking = false;
+        return;
+      }
+      if (dx > 10 && dx > Math.abs(dy) * 1.2) {
+        swiping = true;
+        clearTimeout(detailTransitionTimer);
+        getActiveTabViewEl().classList.remove("hidden");
+        window.scrollTo(0, tabScrollY[activeTab] || 0);
+        dv.style.transition = "none";
+      } else {
+        return;
+      }
+    }
+
+    if (swiping) {
+      e.preventDefault();
+      lastDx = Math.max(0, dx);
+      dv.style.transform = `translate3d(calc(-50% + ${lastDx}px), 0, 0)`;
+    }
+  }, { passive: false });
+
+  function endSwipe() {
+    if (!tracking) return;
+    tracking = false;
+    if (!swiping) return;
+    swiping = false;
+    const elapsed = Math.max(1, Date.now() - startTime);
+    const velocity = lastDx / elapsed;
+    if (lastDx > 95 || (lastDx > 40 && velocity > 0.35)) {
+      goHome(true);
+    } else {
+      dv.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+      dv.style.transform = "translate3d(-50%, 0, 0)";
+      detailTransitionTimer = setTimeout(() => {
+        dv.style.transition = "";
+        if (currentRoute) getActiveTabViewEl().classList.add("hidden");
+      }, 225);
+    }
+  }
+
+  dv.addEventListener("touchend", endSwipe, { passive: true });
+  dv.addEventListener("touchcancel", endSwipe, { passive: true });
+})();
+
+// Swipe down anywhere on bottom-sheet modals (at scroll top or header) to dismiss
+(function initModalSwipeClose() {
+  document.querySelectorAll(".modal").forEach((modal) => {
+    const sheet = modal.querySelector(".modal-sheet");
+    const backdrop = modal.querySelector(".modal-backdrop");
+    const body = modal.querySelector(".modal-body");
+    if (!sheet) return;
+
+    let tracking = false;
+    let swiping = false;
+    let startX = 0;
+    let startY = 0;
+    let lastDy = 0;
+    let startTime = 0;
+    let startedInBody = false;
+
+    sheet.addEventListener("touchstart", (e) => {
+      if (modal.classList.contains("hidden") || modal.classList.contains("closing") || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      startedInBody = !!(body && body.contains(e.target));
+      if (startedInBody && body.scrollTop > 0) return;
+      tracking = true;
+      swiping = false;
+      startX = t.clientX;
+      startY = t.clientY;
+      lastDy = 0;
+      startTime = Date.now();
+    }, { passive: true });
+
+    sheet.addEventListener("touchmove", (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      if (!swiping) {
+        if (dy < -6 || (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy))) {
+          tracking = false;
+          return;
+        }
+        if (dy > 10 && (!startedInBody || !body || body.scrollTop <= 0)) {
+          swiping = true;
+          sheet.style.transition = "none";
+          if (backdrop) backdrop.style.transition = "none";
+        } else {
+          return;
+        }
+      }
+
+      if (swiping) {
+        e.preventDefault();
+        lastDy = Math.max(0, dy);
+        sheet.style.transform = `translate3d(0, ${lastDy}px, 0)`;
+        if (backdrop) {
+          const ratio = Math.max(0, 1 - lastDy / Math.max(220, sheet.offsetHeight * 0.7));
+          backdrop.style.opacity = String(ratio);
+        }
+      }
+    }, { passive: false });
+
+    function endModalSwipe() {
+      if (!tracking) return;
+      tracking = false;
+      if (!swiping) return;
+      swiping = false;
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = lastDy / elapsed;
+      if (lastDy > 95 || (lastDy > 40 && velocity > 0.35)) {
+        sheet.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)";
+        sheet.style.transform = "translate3d(0, 100%, 0)";
+        if (backdrop) {
+          backdrop.style.transition = "opacity 0.2s ease";
+          backdrop.style.opacity = "0";
+        }
+        setTimeout(() => {
+          modal.classList.add("hidden");
+          sheet.style.transition = "";
+          sheet.style.transform = "";
+          if (backdrop) {
+            backdrop.style.transition = "";
+            backdrop.style.opacity = "";
+          }
+        }, 205);
+      } else {
+        sheet.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+        sheet.style.transform = "translate3d(0, 0, 0)";
+        if (backdrop) {
+          backdrop.style.transition = "opacity 0.2s ease";
+          backdrop.style.opacity = "";
+        }
+        setTimeout(() => {
+          sheet.style.transition = "";
+          sheet.style.transform = "";
+          if (backdrop) backdrop.style.transition = "";
+        }, 225);
+      }
+    }
+
+    sheet.addEventListener("touchend", endModalSwipe, { passive: true });
+    sheet.addEventListener("touchcancel", endModalSwipe, { passive: true });
+  });
+})();
+
+function statusBadgeHtml(status, variant) {
+  const vText = variant === "cph"
+    ? (lang === "zh" ? "經青山醫院" : "via Castle Peak Hospital")
+    : variant === "reg"
+      ? (lang === "zh" ? "常規" : "Regular")
+      : "";
+
+  if (status === "scheduled") {
+    const label = lang === "zh"
+      ? (vText ? `預定班次，${vText}` : "預定班次")
+      : (vText ? `Scheduled, ${vText}` : "Scheduled");
+    return `<span class="status-pill sched">${label}</span>`;
+  }
+  if (status === "slow") {
+    const slowPill = `<span class="status-pill slow">${lang === "zh" ? "行車緩慢" : "Slow"}</span>`;
+    const varPill = vText ? `<span class="status-pill sched">（${vText}）</span>` : "";
+    return slowPill + varPill;
+  }
+  if (vText) {
+    return `<span class="status-pill sched">（${vText}）</span>`;
+  }
+  return "";
+}
+
+function renderDetail() {
+  if (!currentRoute) return;
+  const dirObj = currentRoute[currentDir];
+  $("swapBtn").classList.toggle("hidden", !currentRoute.z);
+  $("favBtn").classList.toggle("fav-on", favRoutes.has(routeId(currentRoute)));
+
+  const badge = $("detailRouteBadge");
+  badge.textContent = currentRoute.route;
+  badge.className = `route-badge large ${getRouteBadgeClass(currentRoute)}`;
+
+  const isNctRoute = hasOperator(currentRoute, "NCT");
+  const destObj = dirObj.dest || (currentDir === "y" ? currentRoute.termini?.z : currentRoute.termini?.y) || {};
+  const destShort = (lang === "zh" ? destObj.short_zh : destObj.short_en) || "";
+  const viaSub = !isNctRoute
+    ? (lang === "zh" ? "資料由 sheung-mun-city.fandom.com 提供" : "Data provided by sheung-mun-city.fandom.com")
+    : (lang === "zh"
+      ? (currentRoute.subtitle_zh || (currentRoute.via_zh ? `經：${currentRoute.via_zh}` : (destObj.full_zh || "")))
+      : (currentRoute.subtitle_en || (currentRoute.via_en ? `Via: ${currentRoute.via_en}` : (destObj.full_en || ""))));
+  $("detailDestMain").innerHTML = `<span class="scroll-inner"><span class="scroll-copy">${(lang === "zh" ? "往 " : "To ") + destShort + specialSuffixHtml(currentRoute)}</span></span>`;
+  $("detailDestMain").className = "dest-main scroll-x";
+  $("detailDestSub").innerHTML = `<span class="scroll-inner"><span class="scroll-copy">${viaSub}</span></span>`;
+  $("detailDestSub").className = "dest-sub scroll-x";
+
+  const state = computeRouteState(currentRoute, currentDir, dirObj);
+
+  const noteArr = (currentRoute.notes && currentRoute.notes[lang]) || [];
+  if (noteArr.length > 0) {
+    $("notesBtn").classList.remove("hidden");
+    $("inlineNote").classList.remove("hidden");
+    $("inlineNote").textContent = noteArr[0];
+  } else {
+    $("notesBtn").classList.add("hidden");
+    $("inlineNote").classList.add("hidden");
+  }
+
+  function buildLeftActionsHtml(idx) {
+    return `
+      <div class="stop-left-actions">
+        <button class="stop-left-btn" type="button" data-action="journey" data-idx="${idx}" title="${lang === "zh" ? "預計車程" : "Est. Journey Time"}" aria-label="${lang === "zh" ? "預計車程" : "Est. Journey Time"}">
+          <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        </button>
+        <button class="stop-left-btn" type="button" data-action="nearby" data-idx="${idx}" title="${lang === "zh" ? "鄰近路線" : "Nearby Routes"}" aria-label="${lang === "zh" ? "鄰近路線" : "Nearby Routes"}">
+          <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </button>
+      </div>`;
+  }
+
+  function buildBusIconHtml(busCount) {
+    return busCount > 0
+      ? `<div class="bus-wrap"><img src="assets/Bus.png" alt="Bus" class="bus-icon" />${busCount > 1 ? `<span class="bus-count">${busCount}</span>` : ""}</div>`
+      : "";
+  }
+
+  function buildEtaPanelHtml(idx) {
+    const etaRes = state.getStopETAs(idx);
+    const etas = etaRes.etas;
+    const emptyMsg = etaRes.lastBusPassed
+      ? (lang === "zh" ? "尾班車已過本站" : "Last bus has departed")
+      : (state.noServiceToday
+        ? formatNoServiceTodayMsg(state.serviceDaysKeys)
+        : (lang === "zh" ? "暫時沒有預定班次" : "No scheduled departures"));
+
+    return `<div class="eta-panel">${
+      etas.length > 0
+        ? etas.map((e) => {
+            const isLiveNow = e.diff <= 1 && e.status !== "scheduled";
+            const atPlace = lang === "zh"
+              ? (e.breakStopZh ? ` @${e.breakStopZh}` : "")
+              : (e.breakStopEn ? ` @${e.breakStopEn}` : "");
+            return `
+            <div class="eta-item">
+              <div class="eta-left">
+                ${e.status === "interrupted"
+                  ? `<span class="eta-min interrupted">${(lang === "zh" ? "服務中斷" : "Interrupted") + atPlace}</span>`
+                  : `<span class="eta-min ${isLiveNow ? "arriving" : ""}">${
+                      e.diff <= 1
+                        ? `${isLiveNow ? '<span class="live-pulse-dot" aria-hidden="true"></span>' : ""}${formatEtaNowLabel(idx === 0)}`
+                        : `${e.diff} ${lang === "zh" ? "分鐘" : "min"}`
+                    }</span>
+                     <span class="eta-time">${e.arrTime}</span>`
+                }
+              </div>
+              <div class="eta-right">
+                ${e.isLastBus ? `<span class="status-pill lastbus">${lang === "zh" ? "尾班車" : "Last Bus"}</span>` : ""}
+                ${statusBadgeHtml(e.status, e.variant)}
+                ${e.op === "ALL" ? "" : `<span class="op-tag ${e.op === "NCT" ? "nct" : "pib"}">${e.op}</span>`}
+              </div>
+            </div>`;
+          }).join("")
+        : `<div class="eta-empty">${emptyMsg}</div>`
+    }</div>`;
+  }
+
+  function bindStopLeftBtns(container) {
+    container.querySelectorAll(".stop-left-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.idx, 10);
+        if (Number.isNaN(idx)) return;
+        if (btn.dataset.action === "journey") openJourneyModal(idx);
+        else if (btn.dataset.action === "nearby") openStopNearbyModal(dirObj.stops[idx]);
+      });
+    });
+  }
+
+  const stopsEl = $("stopsList");
+  stopsEl.innerHTML = dirObj.stops.map((s, idx) => {
+    const isExpanded = s.seq === expandedSeq;
+    const busCount = state.busAtStop[idx] || 0;
+    const busColHtml = `<div class="bus-col">${isExpanded ? buildLeftActionsHtml(idx) : buildBusIconHtml(busCount)}</div>`;
+    const panelHtml = isExpanded ? buildEtaPanelHtml(idx) : "";
+
+    const baseName = lang === "zh"
+      ? (s.name_zh || s.name_en || `#${s.seq}`)
+      : (s.name_en || s.name_zh || `#${s.seq}`);
+    const roadName = lang === "zh" ? s.road : (s.road_en || s.road);
+    const stopTitle = roadName && lang === "zh"
+      ? `${baseName}，${roadName}`
+      : (roadName && lang === "en" ? `${baseName}, ${roadName}` : baseName);
+
+    const tagList = !isNctRoute
+      ? []
+      : (lang === "zh"
+        ? (Array.isArray(s.tags) ? s.tags.slice(0, 3) : [])
+        : (Array.isArray(s.tags_en) ? s.tags_en.slice(0, 3) : []));
+    const tagsHtml = tagList.map((t) => `<span class="stop-tag">${t}</span>`).join("");
+
+    return `
+      <div class="stop-row ${isExpanded ? "active" : ""}" data-seq="${s.seq}" data-idx="${idx}">
+        ${busColHtml}
+        <div class="stop-rail">
+          <div class="rail-line-top"></div>
+          <div class="rail-dot"></div>
+          <div class="rail-line-bottom"></div>
+        </div>
+        <div class="stop-card">
+          <div class="stop-top">
+            <div class="stop-name scroll-x"><span class="scroll-inner"><span class="scroll-copy">${s.seq}. ${stopTitle}</span></span></div>
+            <div class="stop-fare">${s.fare || ""}</div>
+          </div>
+          ${tagsHtml ? `<div class="stop-tags">${tagsHtml}</div>` : ""}
+          <div class="eta-accordion"><div class="eta-accordion-inner">${panelHtml}</div></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  bindStopLeftBtns(stopsEl);
+
+  stopsEl.querySelectorAll(".stop-row").forEach((el) => {
+    el.addEventListener("click", () => {
+      const seq = parseInt(el.dataset.seq, 10);
+      const idx = parseInt(el.dataset.idx, 10);
+      const prevSeq = expandedSeq;
+      expandedSeq = prevSeq === seq ? null : seq;
+
+      // Collapse previously active row smoothly
+      if (prevSeq !== null && prevSeq !== seq) {
+        const prevRow = stopsEl.querySelector(`.stop-row[data-seq="${prevSeq}"]`);
+        if (prevRow) {
+          const prevIdx = parseInt(prevRow.dataset.idx, 10);
+          prevRow.classList.remove("active");
+          const prevBusCol = prevRow.querySelector(".bus-col");
+          if (prevBusCol) prevBusCol.innerHTML = buildBusIconHtml(state.busAtStop[prevIdx] || 0);
+        }
+      }
+
+      if (expandedSeq === seq) {
+        const inner = el.querySelector(".eta-accordion-inner");
+        if (inner) inner.innerHTML = buildEtaPanelHtml(idx);
+        const busCol = el.querySelector(".bus-col");
+        if (busCol) {
+          busCol.innerHTML = buildLeftActionsHtml(idx);
+          bindStopLeftBtns(busCol);
+        }
+        requestAnimationFrame(() => el.classList.add("active"));
+      } else {
+        el.classList.remove("active");
+        const busCol = el.querySelector(".bus-col");
+        if (busCol) busCol.innerHTML = buildBusIconHtml(state.busAtStop[idx] || 0);
+      }
+    });
+  });
+  setupOverflowScroll();
+}
+
+function setupOverflowScroll() {
+  requestAnimationFrame(() => {
+    const mode = typeof overflowMode !== "undefined" ? overflowMode : "scroll";
+    document.querySelectorAll(".scroll-x").forEach((el) => {
+      const inner = el.querySelector(".scroll-inner");
+      const firstCopy = el.querySelector(".scroll-copy");
+      if (!inner || !firstCopy) return;
+      while (inner.children.length > 1) inner.removeChild(inner.lastChild);
+      el.classList.remove("is-overflow", "is-fit");
+      el.style.removeProperty("--fit-scale");
+
+      const availW = el.clientWidth;
+      const contentW = firstCopy.scrollWidth;
+      const overflow = contentW - availW;
+      if (overflow > 4 && availW > 0) {
+        if (mode === "fit") {
+          const ratio = Math.max(0.55, availW / contentW);
+          el.style.setProperty("--fit-scale", ratio.toFixed(3));
+          el.classList.add("is-fit");
+        } else {
+          const clone = firstCopy.cloneNode(true);
+          inner.appendChild(clone);
+          const dur = Math.max(7, Math.min(18, Math.round(contentW / 28)));
+          el.style.setProperty("--scroll-dur", `${dur}s`);
+          el.classList.add("is-overflow");
+        }
+      }
+    });
+  });
+}
