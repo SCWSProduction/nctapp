@@ -12,17 +12,23 @@ function scrollToExpandedStop(smooth = false) {
     dv.scrollTop = 0;
     return;
   }
-  requestAnimationFrame(() => {
+  const doScroll = () => {
     const row = document.querySelector(`#stopsList .stop-row[data-seq="${expandedSeq}"]`);
-    if (row) row.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
-  });
+    if (!row) return;
+    const targetTop = Math.max(0, row.offsetTop - Math.round((dv.clientHeight - row.offsetHeight) / 2));
+    if (smooth) {
+      dv.scrollTo({ top: targetTop, behavior: "smooth" });
+    } else {
+      dv.scrollTop = targetTop;
+    }
+  };
+  if (smooth) requestAnimationFrame(doScroll);
+  else doScroll();
 }
 
 let detailTransitionTimer = null;
 
 function openRoute(routeNum, fromCardEl, dirKey = "y", seq = 1) {
-  const hdr = document.querySelector(".top-header");
-  if (hdr) hdr.classList.remove("is-hidden");
   currentRoute = routes.find((r) => routeId(r) === routeNum);
   if (!currentRoute) return;
   if (tabScrollY[activeTab] !== undefined) tabScrollY[activeTab] = window.scrollY;
@@ -33,35 +39,36 @@ function openRoute(routeNum, fromCardEl, dirKey = "y", seq = 1) {
   clearTimeout(detailTransitionTimer);
 
   $("backBtn").classList.remove("is-hidden");
+  updateTopFilterVisibility();
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
 
   renderDetail();
-  dv.scrollTop = 0;
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     getActiveTabViewEl().classList.add("hidden");
     dv.classList.remove("hidden");
     dv.style.transition = "";
-    dv.style.transform = "translate3d(-50%, 0, 0)";
-    if (expandedSeq > 1) scrollToExpandedStop(false);
-    else dv.scrollTop = 0;
+    dv.style.transform = "translate3d(0, 0, 0)";
+    scrollToExpandedStop(false);
     return;
   }
 
   dv.style.transition = "none";
-  dv.style.transform = "translate3d(calc(-50% + 100%), 0, 0)";
+  dv.style.transform = "translate3d(100%, 0, 0)";
   dv.classList.remove("hidden");
-  dv.scrollTop = 0;
-  if (expandedSeq > 1) scrollToExpandedStop(false);
-  else requestAnimationFrame(() => { if (expandedSeq <= 1) dv.scrollTop = 0; });
+  scrollToExpandedStop(false);
   void dv.offsetWidth;
 
-  dv.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
-  dv.style.transform = "translate3d(-50%, 0, 0)";
+  requestAnimationFrame(() => {
+    if (!currentRoute) return;
+    dv.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+    dv.style.transform = "translate3d(0, 0, 0)";
+  });
 
   detailTransitionTimer = setTimeout(() => {
     dv.style.transition = "";
     if (currentRoute) getActiveTabViewEl().classList.add("hidden");
-  }, 290);
+  }, 310);
 }
 
 function finishGoHome() {
@@ -71,8 +78,14 @@ function finishGoHome() {
   dv.style.transition = "";
   dv.style.transform = "";
   $("backBtn").classList.add("is-hidden");
+  updateTopFilterVisibility();
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   getActiveTabViewEl().classList.remove("hidden");
   window.scrollTo(0, tabScrollY[activeTab] || 0);
+  if (activeTab === "nav" && typeof returnToNavPlan !== "undefined" && returnToNavPlan) {
+    returnToNavPlan = null;
+    $("navDetailModal").classList.remove("behind-detail");
+  }
 }
 
 function goHome(fromSwipe = false) {
@@ -80,6 +93,8 @@ function goHome(fromSwipe = false) {
   const dv = $("detailView");
   clearTimeout(detailTransitionTimer);
   $("backBtn").classList.add("is-hidden");
+  updateTopFilterVisibility();
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   getActiveTabViewEl().classList.remove("hidden");
   window.scrollTo(0, tabScrollY[activeTab] || 0);
 
@@ -91,7 +106,7 @@ function goHome(fromSwipe = false) {
   dv.style.transition = fromSwipe
     ? "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)"
     : "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
-  dv.style.transform = "translate3d(calc(-50% + 100%), 0, 0)";
+  dv.style.transform = "translate3d(100%, 0, 0)";
 
   detailTransitionTimer = setTimeout(() => {
     finishGoHome();
@@ -114,7 +129,8 @@ function goHome(fromSwipe = false) {
         !$("notesModal").classList.contains("hidden") ||
         !$("journeyModal").classList.contains("hidden") ||
         !$("stopNearbyModal").classList.contains("hidden") ||
-        !$("navDetailModal").classList.contains("hidden") ||
+        (!$("navDetailModal").classList.contains("hidden") && !$("navDetailModal").classList.contains("behind-detail")) ||
+        !$("iosInstallModal").classList.contains("hidden") ||
         !$("optionsModal").classList.contains("hidden")) return;
     const t = e.touches[0];
     tracking = true;
@@ -150,7 +166,7 @@ function goHome(fromSwipe = false) {
     if (swiping) {
       e.preventDefault();
       lastDx = Math.max(0, dx);
-      dv.style.transform = `translate3d(calc(-50% + ${lastDx}px), 0, 0)`;
+      dv.style.transform = `translate3d(${lastDx}px, 0, 0)`;
     }
   }, { passive: false });
 
@@ -165,7 +181,7 @@ function goHome(fromSwipe = false) {
       goHome(true);
     } else {
       dv.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
-      dv.style.transform = "translate3d(-50%, 0, 0)";
+      dv.style.transform = "translate3d(0, 0, 0)";
       detailTransitionTimer = setTimeout(() => {
         dv.style.transition = "";
         if (currentRoute) getActiveTabViewEl().classList.add("hidden");
@@ -340,11 +356,14 @@ function renderDetail() {
   }
 
   function buildLeftActionsHtml(idx) {
-    return `
-      <div class="stop-left-actions">
+    const isLastStop = idx >= dirObj.stops.length - 1;
+    const journeyBtnHtml = isLastStop ? "" : `
         <button class="stop-left-btn" type="button" data-action="journey" data-idx="${idx}" title="${lang === "zh" ? "預計車程" : "Est. Journey Time"}" aria-label="${lang === "zh" ? "預計車程" : "Est. Journey Time"}">
           <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-        </button>
+        </button>`;
+    return `
+      <div class="stop-left-actions">
+        ${journeyBtnHtml}
         <button class="stop-left-btn" type="button" data-action="nearby" data-idx="${idx}" title="${lang === "zh" ? "鄰近路線" : "Nearby Routes"}" aria-label="${lang === "zh" ? "鄰近路線" : "Nearby Routes"}">
           <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </button>
@@ -389,6 +408,7 @@ function renderDetail() {
               <div class="eta-right">
                 ${e.isLastBus ? `<span class="status-pill lastbus">${lang === "zh" ? "尾班車" : "Last Bus"}</span>` : ""}
                 ${statusBadgeHtml(e.status, e.variant)}
+                ${loadBadgeHtml(e.load)}
                 ${e.op === "ALL" ? "" : `<span class="op-tag ${e.op === "NCT" ? "nct" : "pib"}">${e.op}</span>`}
               </div>
             </div>`;

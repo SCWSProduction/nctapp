@@ -38,7 +38,7 @@ window.NCT_ROUTES.push({
       {"seq":16,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
       {"seq":17,"name_zh":"中木灣花園","name_en":"Woody Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":18,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
-      {"seq":19,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2}
+      {"seq":19,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8"}
     ]
   },
   "z": {
@@ -55,12 +55,12 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.7"},
-      {"seq":2,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7","dt":2},
+      {"seq":2,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":3,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":4,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$6.7"},
       {"seq":5,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$6.7"},
-      {"seq":6,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$6.7","dt":2},
-      {"seq":7,"name_zh":"國貿中心大廈","name_en":"NFC Tower","fare":"$6.7","dt":2},
+      {"seq":6,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$6.7"},
+      {"seq":7,"name_zh":"國貿中心大廈","name_en":"NFC Tower","fare":"$6.7"},
       {"seq":8,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$6.7"},
       {"seq":9,"name_zh":"富景轉車站—富明樓","name_en":"Fu King BBI - Fu Ming House","road":"中木路北","road_en":"Chung Muk Road North","fare":"$6.7"},
       {"seq":10,"name_zh":"富盈邨","name_en":"Fu Ying Estate","road":"南青山路","road_en":"South Green Hill Road","fare":"$5.4"},

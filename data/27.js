@@ -26,13 +26,13 @@ window.NCT_ROUTES.push({
       {"seq":4,"name_zh":"中木工業邨","name_en":"Chung Muk Industrial Estate","road":"永順街","road_en":"Wing Shun Street","fare":"$5.8"},
       {"seq":5,"name_zh":"中木車廠","name_en":"Chung Muk Depot","road":"中木車廠街","road_en":"Chung Muk Depot Street","fare":"$5.8"},
       {"seq":6,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
-      {"seq":7,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","tags":["翠田邨"],"tags_en":["Tsui Tin Estate"],"fare":"$5.8"},
-      {"seq":8,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2},
-      {"seq":9,"name_zh":"樂和邨樂善樓","name_en":"Lok Shin House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8","dt":2},
+      {"seq":7,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
+      {"seq":8,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8"},
+      {"seq":9,"name_zh":"樂和邨樂善樓","name_en":"Lok Shin House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":10,"name_zh":"賢安街","name_en":"Yin On Street","road":"賢安街","road_en":"Yin On Street","fare":"$5.8"},
       {"seq":11,"name_zh":"八水匯","name_en":"Pak Shui Mall","road":"賢信街","road_en":"Yin Shun Street","fare":"$5.8"},
       {"seq":12,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
-      {"seq":13,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$5.8","dt":2}
+      {"seq":13,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$5.8"}
     ]
   },
   "z": {
@@ -49,7 +49,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$5.8"},
-      {"seq":2,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8","dt":2},
+      {"seq":2,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
       {"seq":3,"name_zh":"明福花園","name_en":"Ming Fook Garden","road":"灝福街","road_en":"Ho Fuk Street","fare":"$5.8"},
       {"seq":4,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":5,"name_zh":"八水站","name_en":"Pak Shui Station","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
@@ -58,8 +58,8 @@ window.NCT_ROUTES.push({
       {"seq":8,"name_zh":"金氏大廈","name_en":"Kim\u0027s Building","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":9,"name_zh":"中木車廠街","name_en":"Chung Muk Depot Street","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":10,"name_zh":"永達街","name_en":"Wing Tat Street","road":"永達街","road_en":"Wing Tat Street","fare":"$5.8"},
-      {"seq":11,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","tags":["中木碼頭","豐堤海灣"],"tags_en":["Chung Muk Ferry","Midwood Heights"],"fare":"$5.8","dt":2},
-      {"seq":12,"name_zh":"國貿中心總站","name_en":"National Financial Centre B/T","fare":"$5.8","dt":2}
+      {"seq":11,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$5.8"},
+      {"seq":12,"name_zh":"國貿中心總站","name_en":"National Financial Centre B/T","fare":"$5.8"}
     ]
   }
 });

@@ -19,7 +19,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$5.8"},
-      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8","dt":2},
+      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
       {"seq":3,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
       {"seq":4,"name_zh":"中木灣花園","name_en":"Woody Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":5,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
@@ -56,7 +56,7 @@ window.NCT_ROUTES.push({
       {"seq":2,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
       {"seq":3,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
       {"seq":4,"name_zh":"八水海灣酒店","name_en":"Bashuihaiwanjiudian","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
-      {"seq":5,"name_zh":"八水體育館","name_en":"Pak Shui Sports Centre","road":"灝德路","road_en":"Ho Tak Road","fare":"$5.8","dt":6},
+      {"seq":5,"name_zh":"八水體育館","name_en":"Pak Shui Sports Centre","road":"灝德路","road_en":"Ho Tak Road","fare":"$5.8"},
       {"seq":6,"name_zh":"八水中央公園","name_en":"Pak Shui Central Park","road":"灝德路","road_en":"Ho Tak Road","fare":"$5.8"},
       {"seq":7,"name_zh":"明德花園","name_en":"Ming Tak Garden","road":"灝德路","road_en":"Ho Tak Road","fare":"$5.8"},
       {"seq":8,"name_zh":"八水醫院","name_en":"Pak Shui Hospital","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
@@ -70,7 +70,7 @@ window.NCT_ROUTES.push({
       {"seq":16,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":17,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
       {"seq":18,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
-      {"seq":19,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$5.8","dt":2}
+      {"seq":19,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$5.8"}
     ]
   }
 });

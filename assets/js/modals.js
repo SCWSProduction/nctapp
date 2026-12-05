@@ -4,6 +4,7 @@
 function openOptionsPopover() {
   $("optionsModal").classList.remove("hidden");
   $("menuBtn").setAttribute("aria-expanded", "true");
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
 }
 
 function closeOptionsPopover() {
@@ -14,23 +15,22 @@ function closeOptionsPopover() {
   setTimeout(() => {
     opt.classList.add("hidden");
     opt.classList.remove("closing");
+    if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   }, 160);
 }
 
 function openLocModal() {
   $("locModalTitle").textContent = lang === "zh" ? "更改模擬位置" : "Change Location";
-  $("mockLocInput").value = mockLocation;
+  const inp = $("mockLocInput");
+  inp.value = mockLocation;
   $("clearLocBtn").classList.toggle("hidden", !mockLocation);
   $("locSuggestions").classList.add("hidden");
   $("locSuggestions").innerHTML = "";
   $("locModal").classList.remove("hidden");
-  setTimeout(() => {
-    const inp = $("mockLocInput");
-    if (inp) {
-      inp.focus();
-      inp.select();
-    }
-  }, 80);
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
+  // Focus synchronously inside user click gesture so iOS Safari opens the keyboard immediately
+  inp.focus();
+  try { inp.setSelectionRange(0, inp.value.length); } catch (_) {}
 }
 
 let glassToastTimer = null;
@@ -102,7 +102,7 @@ function openTimetableModal(preserveDay = false) {
   const dirObj = currentRoute[currentDir];
   $("swapBtn").classList.toggle("hidden", !currentRoute.z);
   $("favBtn").classList.toggle("fav-on", favRoutes.has(routeId(currentRoute)));
-  $("ttModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "時間表" : "Timetable"}`;
+  $("ttModalTitle").textContent = lang === "zh" ? "時間表" : "Timetable";
   const keys = Object.keys(dirObj.departures || dirObj.headways || {});
   if (!preserveDay || !selectedDayKey || !keys.includes(selectedDayKey)) {
     selectedDayKey = pickDayKey(dirObj.departures || dirObj.headways, getNowGMT8()) || keys[0];
@@ -130,9 +130,18 @@ function renderTimetableBody(keys) {
   const hw = (dirObj.headways && dirObj.headways[selectedDayKey]) || [];
   const dep = (dirObj.departures && dirObj.departures[selectedDayKey]) || null;
 
-  let html = `<div class="tt-section-title">${lang === "zh" ? "由總站開出" : "Departing from Terminus"}</div>`;
+  const originTerminus = (currentDir === "y" ? currentRoute.termini?.y : currentRoute.termini?.z) || {};
+  const originName = (lang === "zh"
+    ? (originTerminus.full_zh || originTerminus.short_zh)
+    : (originTerminus.full_en || originTerminus.short_en)) ||
+    (dirObj.stops?.[0] ? (lang === "zh" ? dirObj.stops[0].name_zh : dirObj.stops[0].name_en) : "");
+  const depTitle = originName
+    ? (lang === "zh" ? `由 ${originName} 開出` : `Departing from ${originName}`)
+    : (lang === "zh" ? "由總站開出" : "Departing from Terminus");
+
+  let html = `<div class="tt-section-title">${depTitle}</div>`;
   if (hw.length > 0) {
-    html += `<div class="tt-grid">` + hw.map((item) => {
+    html += `<div class="tt-grid"><span class="tt-col-empty"></span><span class="tt-col-head">${lang === "zh" ? "班次（分鐘）" : "Headway (min)"}</span>` + hw.map((item) => {
       const idx = item.lastIndexOf(":");
       const range = idx >= 0 ? item.slice(0, idx).trim() : item;
       const freq = idx >= 0 ? item.slice(idx + 1).trim() : "";
@@ -186,7 +195,7 @@ function renderTimetableBody(keys) {
 
 function openNotesModal() {
   if (!currentRoute) return;
-  $("notesModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "乘客通告" : "Service Notes"}`;
+  $("notesModalTitle").textContent = lang === "zh" ? "乘客通告" : "Service Notes";
   const arr = (currentRoute.notes && currentRoute.notes[lang]) || [];
   $("notesBody").innerHTML = arr.map((n) => `<p>• ${n}</p>`).join("");
   $("notesModal").classList.remove("hidden");
@@ -205,8 +214,8 @@ function openJourneyModal(stopIdx, resetScroll = true) {
 
   const state = computeRouteState(currentRoute, currentDir, dirObj);
   const etaRes = state.getStopETAs(stopIdx);
-  const firstEta = etaRes.etas[0] || null;
-  $("journeyModalTitle").textContent = `${currentRoute.route} ${lang === "zh" ? "預計車程" : "Est. Journey Time"}`;
+  const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || etaRes.etas[0] || null;
+  $("journeyModalTitle").textContent = lang === "zh" ? "預計車程" : "Est. Journey Time";
 
   const hasValidWait = firstEta && firstEta.status !== "interrupted";
   const waitMins = hasValidWait ? firstEta.diff : 0;
@@ -324,11 +333,38 @@ function openStopNearbyModal(stop, resetScroll = true) {
   setupOverflowScroll();
 }
 
+function openIosInstallModal() {
+  $("iosInstallTitle").textContent = lang === "zh" ? "安裝 NCT App 至主畫面" : "Install NCT App";
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $("iosInstallBody").innerHTML = isIos
+    ? (lang === "zh"
+      ? `
+        <div class="ios-step-card"><span class="ios-step-num">1</span><span>點擊 Safari 底部工具列嘅「<strong>分享</strong>」按鈕（方框加向上箭咀）</span></div>
+        <div class="ios-step-card"><span class="ios-step-num">2</span><span>向下滑動並點選「<strong>加入主畫面</strong>」，再按右上角「加入」即可</span></div>
+      `
+      : `
+        <div class="ios-step-card"><span class="ios-step-num">1</span><span>Tap the <strong>Share</strong> button in Safari's bottom toolbar</span></div>
+        <div class="ios-step-card"><span class="ios-step-num">2</span><span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap Add</span></div>
+      `)
+    : (lang === "zh"
+      ? `
+        <div class="ios-step-card"><span class="ios-step-num">1</span><span>點擊瀏覽器選單（右上角或底部 <strong>⋮ / ⋯</strong>）</span></div>
+        <div class="ios-step-card"><span class="ios-step-num">2</span><span>選擇「<strong>安裝應用程式</strong>」或「<strong>加入主畫面</strong>」即可</span></div>
+      `
+      : `
+        <div class="ios-step-card"><span class="ios-step-num">1</span><span>Open your browser menu (<strong>⋮ / ⋯</strong>)</span></div>
+        <div class="ios-step-card"><span class="ios-step-num">2</span><span>Select <strong>Install App</strong> or <strong>Add to Home Screen</strong></span></div>
+      `);
+  $("iosInstallModal").classList.remove("hidden");
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
+}
+
 function closeModal(modalEl) {
   if (modalEl.classList.contains("hidden") || modalEl.classList.contains("closing")) return;
   modalEl.classList.add("closing");
   setTimeout(() => {
     modalEl.classList.add("hidden");
     modalEl.classList.remove("closing");
+    if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   }, 210);
 }

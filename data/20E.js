@@ -15,7 +15,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.7"},
-      {"seq":2,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.7","dt":2},
+      {"seq":2,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.7"},
       {"seq":3,"name_zh":"樂和邨樂群樓","name_en":"Lok Kwun House, Lok Wo Estate","road":"灝安路","road_en":"Ho On Road","fare":"$6.7"},
       {"seq":4,"name_zh":"東映灣","name_en":"PARK 8","road":"灝安路","road_en":"Ho On Road","fare":"$6.7"},
       {"seq":5,"name_zh":"八水匯","name_en":"Pak Shui Mall","road":"灝安路","road_en":"Ho On Road","fare":"$6.7"},
@@ -27,8 +27,8 @@ window.NCT_ROUTES.push({
       {"seq":11,"name_zh":"八水消防局","name_en":"Pak Shui Fire Station","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
       {"seq":12,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
       {"seq":13,"name_zh":"八水灣畔","name_en":"Grand Vertsea","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
-      {"seq":14,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.2","dt":6},
-      {"seq":15,"name_zh":"南圍灣消防局","name_en":"Nam Wai Bay Fire Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2","dt":2},
+      {"seq":14,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.2"},
+      {"seq":15,"name_zh":"南圍灣消防局","name_en":"Nam Wai Bay Fire Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":16,"name_zh":"禾峯球場","name_en":"Wo Fung Sports Ground","road":"南風街","road_en":"Nam Fung Street","fare":"$5.2"},
       {"seq":17,"name_zh":"禾峯邨豐盛樓","name_en":"Fung Shing House, Wo Fung Estate","road":"南風街","road_en":"Nam Fung Street","fare":"$5.2"},
       {"seq":18,"name_zh":"禾峯邨豐碩樓","name_en":"Fung Shek House, Wo Fung Estate","road":"南風街","road_en":"Nam Fung Street","fare":"$5.2"},
@@ -49,11 +49,11 @@ window.NCT_ROUTES.push({
       {"seq":3,"name_zh":"禾峯邨禾泰樓","name_en":"Wo Tai House, Wo Fung Estate","road":"南風街","road_en":"Nam Fung Street","fare":"$6.7"},
       {"seq":4,"name_zh":"柯文田邨中田樓","name_en":"Chung Tin House, Or Man Tin Estate","road":"南風街","road_en":"Nam Fung Street","fare":"$6.7"},
       {"seq":5,"name_zh":"南圍游泳池","name_en":"Nam Wai Swimming Pool","road":"南和街","road_en":"Nam Wo Street","fare":"$6.7"},
-      {"seq":6,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$6.7","dt":1},
-      {"seq":7,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8","dt":7},
+      {"seq":6,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$6.7"},
+      {"seq":7,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
       {"seq":8,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
       {"seq":9,"name_zh":"八水海灣酒店","name_en":"Bashuihaiwanjiudian","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
-      {"seq":10,"name_zh":"八水運動場","name_en":"Pak Shui Sports Ground","road":"灝和路","road_en":"Ho Wo Road","fare":"$5.8","dt":6},
+      {"seq":10,"name_zh":"八水運動場","name_en":"Pak Shui Sports Ground","road":"灝和路","road_en":"Ho Wo Road","fare":"$5.8"},
       {"seq":11,"name_zh":"八水西站","name_en":"Pak Shui West Station","road":"灝和路","road_en":"Ho Wo Road","fare":"$5.8"},
       {"seq":12,"name_zh":"八水醫院正門","name_en":"Pak Shui Hospital Main Entrance","fare":"$5.8"},
       {"seq":13,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
@@ -61,7 +61,7 @@ window.NCT_ROUTES.push({
       {"seq":15,"name_zh":"東映灣","name_en":"PARK 8","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
       {"seq":16,"name_zh":"樂和邨樂群樓","name_en":"Lok Kwun House, Lok Wo Estate","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
       {"seq":17,"name_zh":"樂和邨樂謙樓","name_en":"Lok Him House, Lok Wo Estate","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
-      {"seq":18,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2}
+      {"seq":18,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8"}
     ]
   }
 });

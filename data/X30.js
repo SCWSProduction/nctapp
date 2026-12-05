@@ -16,8 +16,8 @@ window.NCT_ROUTES.push({
     "departures": {},
     "stops": [
       {"seq":1,"name_zh":"八水 (博覽館) 總站","name_en":"AcquaVista-Expo B/T","fare":"$9.6"},
-      {"seq":2,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$9.6","dt":6},
-      {"seq":3,"name_zh":"南威花園","name_en":"Nam Wai Garden","road":"南圍街","road_en":"Nam Wai Street","fare":"$9.6","dt":2},
+      {"seq":2,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$9.6"},
+      {"seq":3,"name_zh":"南威花園","name_en":"Nam Wai Garden","road":"南圍街","road_en":"Nam Wai Street","fare":"$9.6"},
       {"seq":4,"name_zh":"南晶邨","name_en":"Nam Ching Estate","road":"南圍街","road_en":"Nam Wai Street","fare":"$9.6"},
       {"seq":5,"name_zh":"榮耀街","name_en":"Wing Yiu Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$9.6"},
       {"seq":6,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$9.6"},

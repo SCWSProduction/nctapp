@@ -22,8 +22,8 @@ window.NCT_ROUTES.push({
       {"seq":6,"name_zh":"米高巴士車廠","name_en":"Maiko Bus Depot","road":"灝興路","road_en":"Ho Hing Road","fare":"$6.9"},
       {"seq":7,"name_zh":"永隆大廈","name_en":"Wing Lung Building","road":"永業街","road_en":"Wing Yip Street","fare":"$6.9"},
       {"seq":8,"name_zh":"綠寶巴士車廠","name_en":"Emerald Bus Depot","road":"永業街","road_en":"Wing Yip Street","fare":"$6.9"},
-      {"seq":9,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0","dt":8},
-      {"seq":10,"name_zh":"美乎王轉車站","name_en":"Mei Foo Wong BBI","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2","dt":8},
+      {"seq":9,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0"},
+      {"seq":10,"name_zh":"美乎王轉車站","name_en":"Mei Foo Wong BBI","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
       {"seq":11,"name_zh":"上門大學-香蕉角校園","name_en":"University of Sheung Mun - HCK Campus","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
       {"seq":12,"name_zh":"美福臺","name_en":"Melford Terrace","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
       {"seq":13,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
@@ -50,8 +50,8 @@ window.NCT_ROUTES.push({
       {"seq":6,"name_zh":"美乎王中心","name_en":"Mei Foo Wong Centre","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$6.9"},
       {"seq":7,"name_zh":"美乎王總部大樓","name_en":"Mei Foo Wong HQ Building","road":"美乎路","road_en":"Mei Foo Road","fare":"$6.9"},
       {"seq":8,"name_zh":"美乎王轉車站","name_en":"Mei Foo Wong BBI","road":"美乎路","road_en":"Mei Foo Road","fare":"$6.9"},
-      {"seq":9,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$6.9","dt":8},
-      {"seq":10,"name_zh":"綠寶巴士車廠","name_en":"Emerald Bus Depot","road":"永業街","road_en":"Wing Yip Street","fare":"$4.8","dt":8},
+      {"seq":9,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$6.9"},
+      {"seq":10,"name_zh":"綠寶巴士車廠","name_en":"Emerald Bus Depot","road":"永業街","road_en":"Wing Yip Street","fare":"$4.8"},
       {"seq":11,"name_zh":"永隆大廈","name_en":"Wing Lung Building","road":"永業街","road_en":"Wing Yip Street","fare":"$4.8"},
       {"seq":12,"name_zh":"中木工業邨","name_en":"Chung Muk Industrial Estate","road":"永盛街","road_en":"Wing Shing Street","fare":"$4.8"}
     ]

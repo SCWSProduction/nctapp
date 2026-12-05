@@ -35,6 +35,10 @@ const routes = (window.NCT_ROUTES || []).slice().sort((a, b) => {
   return ka.suffix.localeCompare(kb.suffix);
 });
 
+if (typeof applyAllRouteRules === "function") {
+  applyAllRouteRules(routes);
+}
+
 function detectSystemLang() {
   const prefs = (navigator.languages && navigator.languages.length > 0)
     ? navigator.languages
@@ -93,6 +97,9 @@ try {
 } catch (e) {
   favRoutes = new Set();
 }
+
+const APP_VERSION = "v0.2";
+const DATA_UPDATED = "2026-12-05";
 
 const $ = (id) => document.getElementById(id);
 
@@ -196,15 +203,12 @@ function applyTimePrefs(refreshUI = true) {
   if (mockTimeInputVal) localStorage.setItem("nct_mock_time_val", mockTimeInputVal);
   else localStorage.removeItem("nct_mock_time_val");
 
-  const tzInd = $("optTzIndicator");
-  if (tzInd) tzInd.style.setProperty("--seg-idx", timeZoneMode === "hk" ? "0" : "1");
-  $("optTzHk").classList.toggle("active", timeZoneMode === "hk");
-  $("optTzLocal").classList.toggle("active", timeZoneMode === "local");
-
-  const mtInd = $("optMockTimeIndicator");
-  if (mtInd) mtInd.style.setProperty("--seg-idx", mockTimeMode === "live" ? "0" : "1");
-  $("optTimeLive").classList.toggle("active", mockTimeMode === "live");
-  $("optTimeCustom").classList.toggle("active", mockTimeMode === "custom");
+  const activeTimeIdx = mockTimeMode === "custom" ? 2 : (timeZoneMode === "local" ? 1 : 0);
+  const tInd = $("optTimeIndicator");
+  if (tInd) tInd.style.setProperty("--seg-idx", String(activeTimeIdx));
+  $("optTimeHk").classList.toggle("active", activeTimeIdx === 0);
+  $("optTimeLocal").classList.toggle("active", activeTimeIdx === 1);
+  $("optTimeCustom").classList.toggle("active", activeTimeIdx === 2);
 
   const row = $("optMockTimeRow");
   if (row) row.classList.toggle("hidden", mockTimeMode !== "custom");
@@ -230,15 +234,18 @@ function applyLang() {
 
   // Bottom navigation labels
   const labels = lang === "zh"
-    ? { home: "首頁", fav: "收藏", nav: "導航", notices: "通告" }
-    : { home: "Home", fav: "Saved", nav: "Route", notices: "Notices" };
+    ? { home: "首頁", fav: "收藏", nav: "行程", notices: "通告" }
+    : { home: "Home", fav: "Saved", nav: "Trip", notices: "Notices" };
   document.querySelectorAll(".nav-label").forEach((el) => {
     const k = el.dataset.label;
     if (labels[k]) el.textContent = labels[k];
   });
 
-  $("nearbyTitle").textContent = lang === "zh" ? "鄰近路線" : "Nearby Routes";
-  $("favTitle").textContent = lang === "zh" ? "收藏路線" : "Favorite Routes";
+  $("nearbyTitle").textContent = lang === "zh" ? "鄰近" : "Nearby";
+  $("favTitle").textContent = lang === "zh" ? "收藏" : "Saved";
+  if ($("navPageTitle")) $("navPageTitle").textContent = lang === "zh" ? "行程" : "Trip";
+  if ($("noticesPageTitle")) $("noticesPageTitle").textContent = lang === "zh" ? "通告" : "Notices";
+  if ($("searchPageTitle")) $("searchPageTitle").textContent = lang === "zh" ? "搜尋" : "Search";
   updateNavOriginPlaceholder();
   $("navDestInput").placeholder = lang === "zh" ? "輸入目的地站或地點" : "Destination stop or place";
   const sortLabels = lang === "zh"
@@ -251,6 +258,7 @@ function applyLang() {
   $("noticesPlaceholderDesc").textContent = lang === "zh" ? "功能開發中，即將推出。" : "Coming soon.";
 
   $("searchInput").placeholder = lang === "zh" ? "搜尋路線編號" : "Search route number";
+  if ($("kpClearBtn")) $("kpClearBtn").textContent = lang === "zh" ? "清除" : "CLR";
   $("optLangLabel").textContent = lang === "zh" ? "語言" : "Language";
   $("optThemeLabel").textContent = lang === "zh" ? "外觀" : "Appearance";
   $("optFontSizeLabel").textContent = lang === "zh" ? "字體大小" : "Font Size";
@@ -259,14 +267,27 @@ function applyLang() {
   $("optOverflowLabel").textContent = lang === "zh" ? "長文字" : "Long Text";
   $("optOverflowScroll").textContent = lang === "zh" ? "滾動" : "Scroll";
   $("optOverflowFit").textContent = lang === "zh" ? "壓扁" : "Fit";
-  $("optTzLabel").textContent = lang === "zh" ? "時區" : "Time Zone";
-  $("optTzHk").textContent = lang === "zh" ? "香港" : "HK";
-  $("optTzLocal").textContent = lang === "zh" ? "本機" : "Local";
-  $("optMockTimeLabel").textContent = lang === "zh" ? "模擬時間" : "Mock Time";
-  $("optTimeLive").textContent = lang === "zh" ? "即時" : "Live";
+  $("optTimeLabel").textContent = lang === "zh" ? "時間" : "Time";
+  $("optTimeHk").textContent = lang === "zh" ? "香港" : "HK";
+  $("optTimeLocal").textContent = lang === "zh" ? "本地" : "Local";
   $("optTimeCustom").textContent = lang === "zh" ? "自訂" : "Custom";
   $("locModalTitle").textContent = lang === "zh" ? "更改模擬位置" : "Change Location";
   $("mockLocInput").placeholder = lang === "zh" ? "輸入車站或地點" : "Enter stop or place";
+  if ($("optVersionMeta")) {
+    $("optVersionMeta").textContent = lang === "zh"
+      ? `${APP_VERSION} · 資料更新：${DATA_UPDATED}`
+      : `${APP_VERSION} · Data updated: ${DATA_UPDATED}`;
+  }
+  if ($("optCopyright")) {
+    $("optCopyright").innerHTML = lang === "zh"
+      ? `© 新城市交通有限公司 (NCT Co. Ltd.)<br>技術支援：SCWS Production`
+      : `© New City Transport Co. Ltd. (NCT)<br>Powered by SCWS Production`;
+  }
+  if ($("pwaBarTitle")) {
+    $("pwaBarTitle").textContent = lang === "zh" ? "安裝 NCT App" : "Install NCT App";
+    $("pwaBarSub").textContent = lang === "zh" ? "加入主畫面獲得全螢幕體驗" : "Add to Home Screen for full-screen app";
+    $("pwaInstallBtn").textContent = lang === "zh" ? "安裝" : "Install";
+  }
   updateMockTimeBanner();
 
   applyFilterBtns();

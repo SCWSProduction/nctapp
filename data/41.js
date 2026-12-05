@@ -23,17 +23,17 @@ window.NCT_ROUTES.push({
       {"seq":1,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","fare":"$8.2"},
       {"seq":2,"name_zh":"長盛邨盛業樓","name_en":"Shing Yip House, Cheung Shing Estate","road":"民主大道","road_en":"Man Chu Avenue","fare":"$8.2"},
       {"seq":3,"name_zh":"長盛邨盛安樓","name_en":"Shing On House, Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$8.2"},
-      {"seq":4,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$5.8","dt":10},
-      {"seq":5,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8","dt":5},
+      {"seq":4,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$5.8"},
+      {"seq":5,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":6,"name_zh":"稅務局大樓","name_en":"Inland Revenue Department Building","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":7,"name_zh":"明德花園","name_en":"Ming Tak Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
-      {"seq":8,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","tags":["明福花園"],"tags_en":["Ming Fook Garden"],"fare":"$5.8"},
+      {"seq":8,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":9,"name_zh":"八水站","name_en":"Pak Shui Station","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":10,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":11,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":12,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
-      {"seq":13,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","tags":["中木公園"],"tags_en":["Chung Muk Park"],"fare":"$5.8"},
-      {"seq":14,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","road":"中木路南","road_en":"Chung Muk Road South","tags":["中木碼頭","豐堤海灣"],"tags_en":["Chung Muk Ferry","Midwood Heights"],"fare":"$5.8","dt":2}
+      {"seq":13,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
+      {"seq":14,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"}
     ]
   },
   "z": {
@@ -49,19 +49,19 @@ window.NCT_ROUTES.push({
       "Sun & PH": {"EMB":["08:00","08:12","08:23","08:33","08:48","11:12","11:24","11:36","11:48","12:00","12:12","12:24","12:36","12:48","13:00","15:12","15:24","15:36","15:48","16:00","16:12","16:24","18:36","18:43","18:50","18:57","19:04","19:11","19:18","19:25","21:30","21:40","21:52","22:04","22:15","22:27"],"NCT":["06:00","06:13","06:27","06:38","06:50","07:05","07:15","07:28","07:42","07:57","09:00","09:12","09:24","09:36","09:48","10:00","10:12","10:24","10:36","10:48","11:00","13:12","13:24","13:36","13:48","14:00","14:12","14:24","14:36","14:48","15:00","16:30","16:37","16:44","16:51","16:58","17:05","17:12","17:19","17:26","17:33","17:40","17:47","17:54","18:01","18:08","18:15","18:22","18:29","19:30","19:40","19:52","20:03","20:13","20:25","20:36","20:46","20:58","21:10","21:21","22:30","22:45","23:00","23:15","23:30","23:45","00:00","00:15","00:30","00:45"]}
     },
     "stops": [
-      {"seq":1,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","tags":["中木碼頭","豐堤海灣"],"tags_en":["Chung Muk Ferry","Midwood Heights"],"fare":"$8.2"},
-      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","tags":["中木公園"],"tags_en":["Chung Muk Park"],"fare":"$8.2","dt":2},
+      {"seq":1,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$8.2"},
+      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$8.2"},
       {"seq":3,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$8.2"},
       {"seq":4,"name_zh":"中木灣花園","name_en":"Woody Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
-      {"seq":5,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","tags":["翠田邨"],"tags_en":["Tsui Tin Estate"],"fare":"$8.2"},
-      {"seq":6,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$8.2","dt":2},
-      {"seq":7,"name_zh":"樂和邨樂悅樓","name_en":"Lok Yuet House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2","dt":2},
+      {"seq":5,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
+      {"seq":6,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$8.2"},
+      {"seq":7,"name_zh":"樂和邨樂悅樓","name_en":"Lok Yuet House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
       {"seq":8,"name_zh":"八水市政大廈","name_en":"Pak Shui Municipal Services Building","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
       {"seq":9,"name_zh":"八水新城碧海","name_en":"Acqua Park II","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
       {"seq":10,"name_zh":"八水醫院","name_en":"Pak Shui Hospital","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
       {"seq":11,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$8.2"},
-      {"seq":12,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$8.2","dt":5},
-      {"seq":13,"name_zh":"長盛邨盛安樓","name_en":"Shing On House, Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$5.1","dt":10},
+      {"seq":12,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$8.2"},
+      {"seq":13,"name_zh":"長盛邨盛安樓","name_en":"Shing On House, Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$5.1"},
       {"seq":14,"name_zh":"山葉花園","name_en":"Yamaha Gardens","road":"民主大道","road_en":"Man Chu Avenue","fare":"$5.1"},
       {"seq":15,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","fare":"$5.1"}
     ]

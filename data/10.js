@@ -20,8 +20,8 @@ window.NCT_ROUTES.push({
     "stops": [
       {"seq":1,"name_zh":"鹿湖 (會展) 總站","name_en":"Deer Lake (Exhibition Centre) B/T","fare":"$7.7"},
       {"seq":2,"name_zh":"博覽道","name_en":"Expo Drive","road":"博覽道","road_en":"Expo Drive","fare":"$7.7"},
-      {"seq":3,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$7.7","dt":2},
-      {"seq":4,"name_zh":"鹿湖路","name_en":"Deer Lake Road","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$7.7","dt":2},
+      {"seq":3,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$7.7"},
+      {"seq":4,"name_zh":"鹿湖路","name_en":"Deer Lake Road","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$7.7"},
       {"seq":5,"name_zh":"鹿湖 (交易廣場)","name_en":"Deer Lake (Exchange Square)","fare":"$7.7"},
       {"seq":6,"name_zh":"天湖路","name_en":"Tin Wu Road","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$7.7"},
       {"seq":7,"name_zh":"天鶦半島","name_en":"Ciel et Océan","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$7.7"},
@@ -30,13 +30,13 @@ window.NCT_ROUTES.push({
       {"seq":10,"name_zh":"頌湖坊","name_en":"Chung Wu Square","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$7.7"},
       {"seq":11,"name_zh":"佑欣園","name_en":"Yau Yan Garden","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$7.7"},
       {"seq":12,"name_zh":"雅逸軒","name_en":"Nga Yat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$7.7"},
-      {"seq":13,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$7.7","dt":1},
-      {"seq":14,"name_zh":"八水警署","name_en":"Pak Shui Police Station","road":"博覽館西路","road_en":"Expo Drive West","fare":"$5.8","dt":2},
+      {"seq":13,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$7.7"},
+      {"seq":14,"name_zh":"八水警署","name_en":"Pak Shui Police Station","road":"博覽館西路","road_en":"Expo Drive West","fare":"$5.8"},
       {"seq":15,"name_zh":"綠竹花園","name_en":"Luk Chuk Fa Yuen","road":"博覽館西路","road_en":"Expo Drive West","fare":"$5.8"},
       {"seq":16,"name_zh":"八水博覽館","name_en":"AcquaVista-Expo","road":"博覽館北路","road_en":"Expo Drive North","fare":"$5.8"},
       {"seq":17,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"博覽館北路","road_en":"Expo Drive North","fare":"$5.8"},
       {"seq":18,"name_zh":"八水醫院康復大樓","name_en":"Pak Shui Hospital Rehabilitation Block","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
-      {"seq":19,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$5.8","dt":2}
+      {"seq":19,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$5.8"}
     ]
   },
   "z": {
@@ -53,14 +53,14 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"八水碼頭總站","name_en":"Pak Shui Ferry B/T","fare":"$7.7"},
-      {"seq":2,"name_zh":"八水醫院康復大樓","name_en":"Pak Shui Hospital Rehabilitation Block","road":"灝安路","road_en":"Ho On Road","fare":"$7.7","dt":2},
+      {"seq":2,"name_zh":"八水醫院康復大樓","name_en":"Pak Shui Hospital Rehabilitation Block","road":"灝安路","road_en":"Ho On Road","fare":"$7.7"},
       {"seq":3,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"博覽館北路","road_en":"Expo Drive North","fare":"$7.7"},
       {"seq":4,"name_zh":"八水博覽館","name_en":"AcquaVista-Expo","road":"博覽館北路","road_en":"Expo Drive North","fare":"$7.7"},
       {"seq":5,"name_zh":"綠竹花園總站","name_en":"Luk Chuk Fa Yuen B/T","fare":"$7.7"},
       {"seq":6,"name_zh":"八水官立中學","name_en":"Pak Shui Government Secondary School","road":"博覽館西路","road_en":"Expo Drive West","fare":"$7.7"},
       {"seq":7,"name_zh":"八水警署","name_en":"Pak Shui Police Station","road":"博覽館西路","road_en":"Expo Drive West","fare":"$7.7"},
-      {"seq":8,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$5.4","dt":1},
-      {"seq":9,"name_zh":"雅逸軒","name_en":"Nga Yat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4","dt":2},
+      {"seq":8,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$5.4"},
+      {"seq":9,"name_zh":"雅逸軒","name_en":"Nga Yat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":10,"name_zh":"佑欣園","name_en":"Yau Yan Garden","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":11,"name_zh":"頌湖坊","name_en":"Chung Wu Square","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":12,"name_zh":"頌湖苑頌美閣","name_en":"Chung Mei House, Chung Wu Court","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
@@ -70,8 +70,8 @@ window.NCT_ROUTES.push({
       {"seq":16,"name_zh":"天湖路","name_en":"Tin Wu Road","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":17,"name_zh":"鹿湖 (交易廣場)","name_en":"Deer Lake (Exchange Square)","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":18,"name_zh":"北涌圍路","name_en":"Pak Chung Wai Road","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
-      {"seq":19,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4","dt":2},
-      {"seq":20,"name_zh":"博覽道","name_en":"Expo Drive","road":"博覽道","road_en":"Expo Drive","fare":"$5.4","dt":2},
+      {"seq":19,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4"},
+      {"seq":20,"name_zh":"博覽道","name_en":"Expo Drive","road":"博覽道","road_en":"Expo Drive","fare":"$5.4"},
       {"seq":21,"name_zh":"鹿湖 (會展) 總站","name_en":"Deer Lake (Exhibition Centre) B/T","fare":"$5.4"}
     ]
   }

@@ -17,7 +17,7 @@ window.NCT_ROUTES.push({
       {"seq":1,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$9.3"},
       {"seq":2,"name_zh":"愛瑩邨嘉瑩樓","name_en":"Ka Ying House, Oi Ying Estate","road":"忠愛街","road_en":"Chung Oi Street","fare":"$9.3"},
       {"seq":3,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$9.3"},
-      {"seq":4,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$9.3","dt":-0.5},
+      {"seq":4,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$9.3"},
       {"seq":5,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$9.3"},
       {"seq":6,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$9.3"},
       {"seq":7,"name_zh":"雅逸軒","name_en":"Nga Yat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
@@ -29,7 +29,7 @@ window.NCT_ROUTES.push({
       {"seq":13,"name_zh":"天鶦半島","name_en":"Ciel et Océan","fare":"$5.4"},
       {"seq":14,"name_zh":"鹿湖 (交易廣場)","name_en":"Deer Lake (Exchange Square)","fare":"$5.4"},
       {"seq":15,"name_zh":"鹿湖路","name_en":"Deer Lake Road","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
-      {"seq":16,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4","dt":2}
+      {"seq":16,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4"}
     ]
   },
   "z": {
@@ -42,7 +42,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$9.3"},
-      {"seq":2,"name_zh":"鹿湖路","name_en":"Deer Lake Road","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$9.3","dt":2},
+      {"seq":2,"name_zh":"鹿湖路","name_en":"Deer Lake Road","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$9.3"},
       {"seq":3,"name_zh":"鹿湖 (交易廣場)","name_en":"Deer Lake (Exchange Square)","fare":"$9.3"},
       {"seq":4,"name_zh":"天鶦半島","name_en":"Ciel et Océan","fare":"$9.3"},
       {"seq":5,"name_zh":"天湖路","name_en":"Tin Wu Road","road":"天湖路","road_en":"Tin Wu Road","fare":"$9.3"},
@@ -52,7 +52,7 @@ window.NCT_ROUTES.push({
       {"seq":9,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
       {"seq":10,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
       {"seq":11,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
-      {"seq":12,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6","dt":-0.5},
+      {"seq":12,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
       {"seq":13,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$5.6"}
     ]
   }

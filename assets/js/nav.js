@@ -4,6 +4,7 @@
 let navSort = "smart"; // "smart" | "fastest" | "cheapest"
 let navActiveField = null; // "origin" | "dest"
 let navLastPlans = [];
+let returnToNavPlan = null;
 
 function parseFareNum(fareStr) {
   if (!fareStr) return 0;
@@ -123,6 +124,78 @@ function computeNavPlans(originQuery, destQuery) {
     return stateCache.get(key);
   }
 
+  // Compute service time windows [firstDepMins, lastDepMins] per dayKey for a route direction
+  const serviceWindowCache = new Map();
+  function getDirServiceWindows(rd) {
+    const key = `${routeId(rd.route)}|${rd.dirKey}`;
+    if (serviceWindowCache.has(key)) return serviceWindowCache.get(key);
+    const depObj = rd.dirObj && rd.dirObj.departures;
+    const windows = [];
+    if (depObj) {
+      const isNight = rd.route.route.startsWith("N");
+      Object.values(depObj).forEach((opMap) => {
+        if (!opMap) return;
+        let minM = Infinity;
+        let maxM = -Infinity;
+        Object.values(opMap).forEach((times) => {
+          if (!Array.isArray(times)) return;
+          for (const tStr of times) {
+            const clean = String(tStr).replace(/†/g, "");
+            const m = parseHHMMToMins(clean, isNight);
+            if (m !== null) {
+              if (m < minM) minM = m;
+              if (m > maxM) maxM = m;
+            }
+          }
+        });
+        if (minM < Infinity && maxM > -Infinity) {
+          windows.push([minM, maxM]);
+        }
+      });
+    }
+    serviceWindowCache.set(key, windows);
+    return windows;
+  }
+
+  function areLegsTimeCompatible(legs, transferWalk) {
+    if (!Array.isArray(legs) || legs.length <= 1) return true;
+    const MAX_WAIT_SLACK = 25;
+    for (let i = 0; i < legs.length - 1; i++) {
+      const legA = legs[i];
+      const legB = legs[i + 1];
+      const winA = getDirServiceWindows({ route: legA.route, dirKey: legA.dirKey, dirObj: legA.dirObj });
+      const winB = getDirServiceWindows({ route: legB.route, dirKey: legB.dirKey, dirObj: legB.dirObj });
+      // Exclude unscheduled routes (e.g. X* event routes with no fixed departures) from transfers
+      if (winA.length === 0 || winB.length === 0) return false;
+
+      const alightOffA = (legA.state && legA.state.cumBase[legA.alightIdx]) || 0;
+      const boardOffB = (legB.state && legB.state.cumBase[legB.boardIdx]) || 0;
+
+      let overlaps = false;
+      for (const [aMin, aMax] of winA) {
+        const aStart = aMin + alightOffA + transferWalk;
+        const aEnd = aMax + alightOffA + transferWalk;
+        for (const [bMin, bMax] of winB) {
+          const bStart = bMin + boardOffB;
+          const bEnd = bMax + boardOffB;
+          // Check across midnight wrap (-1440, 0, +1440)
+          for (const shift of [-1440, 0, 1440]) {
+            const bs = bStart + shift;
+            const be = bEnd + shift;
+            if (aStart <= be && aEnd + MAX_WAIT_SLACK >= bs) {
+              overlaps = true;
+              break;
+            }
+          }
+          if (overlaps) break;
+        }
+        if (overlaps) break;
+      }
+      if (!overlaps) return false;
+    }
+    return true;
+  }
+
   function runRaptor(liveOnly) {
     const bestPlansBySeq = new Map(); // seqKey -> plan
     const TRANSFER_WALK = 2;
@@ -134,6 +207,7 @@ function computeNavPlans(originQuery, destQuery) {
     function recordPlan(legs, walkO, walkD, totalMins, transferWalkTotal) {
       const hasService = legs.every((l) => l.hasService);
       if (liveOnly && !hasService) return;
+      if (!hasService && legs.length > 1 && !areLegsTimeCompatible(legs, TRANSFER_WALK)) return;
       const seqKey = legs.map((l) => `${routeId(l.route)}:${l.dirKey}`).join(">");
       const fare = Math.round(legs.reduce((s, l) => s + l.fare, 0) * 10) / 10;
       const nctCount = legs.filter((l) => hasOperator(l.route, "NCT")).length;
@@ -199,8 +273,8 @@ function computeNavPlans(originQuery, destQuery) {
         if (oMatch.has(sName) && i < stops.length - 1) {
           const walkO = scoreToWalkMins(oMatch.get(sName));
           const etaRes = state.getStopETAs(i);
-          const firstEta = etaRes.etas[0] || null;
-          const hasService = !!(firstEta && firstEta.status !== "interrupted");
+          const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+          const hasService = !!firstEta;
           if (!liveOnly || hasService) {
             const waitMins = hasService ? firstEta.diff : 0;
             const boardCost = walkO + waitMins;
@@ -283,8 +357,8 @@ function computeNavPlans(originQuery, destQuery) {
           const bucket = prevLabels.get(sName);
           if (bucket && i < stops.length - 1) {
             const etaRes = state.getStopETAs(i);
-            const firstEta = etaRes.etas[0] || null;
-            const hasService = !!(firstEta && firstEta.status !== "interrupted");
+            const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+            const hasService = !!firstEta;
             if (!liveOnly || hasService) {
               const cands = [bucket.bestAny, bucket.bestNct].filter(Boolean);
               for (const pLabel of cands) {
@@ -372,29 +446,52 @@ function computeNavPlans(originQuery, destQuery) {
     return p.totalMins <= minLive01 + 22;
   });
 
-  const combined = [...filteredLive, ...allRaw];
-  combined.sort((a, b) => {
-    if (a.hasService !== b.hasService) return a.hasService ? -1 : 1;
+  const fairScore = (p) => p.totalMins + p.transfers * 7 + p.fare * 0.4;
+
+  function sortPlanGroup(arr, limit) {
     if (navSort === "fastest") {
-      if (a.totalMins !== b.totalMins) return a.totalMins - b.totalMins;
-      if (a.transfers !== b.transfers) return a.transfers - b.transfers;
-      return a.fare - b.fare;
+      return arr.slice().sort((a, b) => {
+        if (a.totalMins !== b.totalMins) return a.totalMins - b.totalMins;
+        if (a.transfers !== b.transfers) return a.transfers - b.transfers;
+        return a.fare - b.fare;
+      }).slice(0, limit);
     }
     if (navSort === "cheapest") {
-      if (a.fare !== b.fare) return a.fare - b.fare;
-      if (a.totalMins !== b.totalMins) return a.totalMins - b.totalMins;
-      return a.transfers - b.transfers;
+      return arr.slice().sort((a, b) => {
+        if (a.fare !== b.fare) return a.fare - b.fare;
+        if (a.totalMins !== b.totalMins) return a.totalMins - b.totalMins;
+        return a.transfers - b.transfers;
+      }).slice(0, limit);
     }
-    // Greedy Smart: All-NCT -> Contains-NCT -> No-NCT (applies to both active & collapsed)
-    if (a.nctTier !== b.nctTier) return a.nctTier - b.nctTier;
-    const sa = a.totalMins + a.transfers * 7 + a.fare * 0.4;
-    const sb = b.totalMins + b.transfers * 7 + b.fare * 0.4;
-    return sa - sb;
-  });
+    // Fair Smart Sort: pin up to 2 reasonable NCT plans (within +12 mins of fastest), then sort rest fairly
+    const byFair = arr.slice().sort((a, b) => fairScore(a) - fairScore(b));
+    if (byFair.length <= 1) return byFair.slice(0, limit);
+    const minTime = byFair.reduce((mn, p) => Math.min(mn, p.totalMins), Infinity);
+    const pinned = [];
+    const pinnedSet = new Set();
+    for (const p of byFair) {
+      if (pinned.length >= 2) break;
+      if (p.nctTier === 0 && p.totalMins <= minTime + 12) {
+        pinned.push(p);
+        pinnedSet.add(p);
+      }
+    }
+    if (pinned.length === 0) {
+      for (const p of byFair) {
+        if (pinned.length >= 1) break;
+        if (p.nctTier === 1 && p.totalMins <= minTime + 12) {
+          pinned.push(p);
+          pinnedSet.add(p);
+        }
+      }
+    }
+    const rest = byFair.filter((p) => !pinnedSet.has(p));
+    return [...pinned, ...rest].slice(0, limit);
+  }
 
   // Keep up to 15 live plans + up to 12 off-service plans
-  const outLive = combined.filter((p) => p.hasService).slice(0, 15);
-  const outOff = combined.filter((p) => !p.hasService).slice(0, 12);
+  const outLive = sortPlanGroup(filteredLive, 15);
+  const outOff = sortPlanGroup(allRaw, 12);
   return { status: "ok", plans: [...outLive, ...outOff] };
 }
 
@@ -686,12 +783,14 @@ function openNavDetailModal(plan) {
 
   body.querySelectorAll(".nav-leg-open-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      closeModal($("navDetailModal"));
+      returnToNavPlan = plan;
+      $("navDetailModal").classList.add("behind-detail");
       openRoute(btn.dataset.openRoute, null, btn.dataset.openDir, parseInt(btn.dataset.openSeq, 10) || 1);
     });
   });
 
   $("navDetailModal").classList.remove("hidden");
   $("navDetailBody").scrollTop = 0;
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   setupOverflowScroll();
 }

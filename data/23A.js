@@ -20,7 +20,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$4.8"},
-      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$4.8","dt":2},
+      {"seq":2,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$4.8"},
       {"seq":3,"name_zh":"中木公園","name_en":"Chung Muk Park","road":"中木車廠街","road_en":"Chung Muk Depot Street","fare":"$4.8"},
       {"seq":4,"name_zh":"新城市交通車廠","name_en":"NCT Depot","road":"中木車廠街","road_en":"Chung Muk Depot Street","fare":"$4.8"},
       {"seq":5,"name_zh":"永隆大廈","name_en":"Wing Lung Building","road":"永業街","road_en":"Wing Yip Street","fare":"$4.8"},
@@ -36,7 +36,7 @@ window.NCT_ROUTES.push({
       {"seq":15,"name_zh":"新城市交通車廠","name_en":"NCT Depot","road":"中木車廠街","road_en":"Chung Muk Depot Street","fare":"$4.8"},
       {"seq":16,"name_zh":"中木公園","name_en":"Chung Muk Park","road":"中木車廠街","road_en":"Chung Muk Depot Street","fare":"$4.8"},
       {"seq":17,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$4.8"},
-      {"seq":18,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$4.8","dt":2}
+      {"seq":18,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$4.8"}
     ]
   }
 });

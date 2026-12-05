@@ -2,12 +2,19 @@
 // Binary Filter UI (Off / In-Service Only)
 // =========================================================================
 function applyFilterBtns() {
-  const btns = [$("homeFilterBtn"), $("favFilterBtn"), $("searchFilterBtn"), $("stopNearbyFilterBtn")];
+  const btns = [$("topFilterBtn"), $("stopNearbyFilterBtn")];
   btns.forEach((btn) => {
     if (!btn) return;
     btn.classList.toggle("active", onlyInService);
     btn.setAttribute("aria-pressed", String(onlyInService));
   });
+}
+
+function updateTopFilterVisibility() {
+  const btn = $("topFilterBtn");
+  if (!btn) return;
+  const shouldShow = !currentRoute && (activeTab === "home" || activeTab === "fav" || activeTab === "search");
+  btn.classList.toggle("is-hidden", !shouldShow);
 }
 
 function animateListFLIP(listEl, renderFn) {
@@ -167,7 +174,7 @@ function findBestStopInRoute(r, matchedNames, requireService = false) {
     const state = computeRouteState(r, dk, dirObj);
     if (requireService && !state.hasServiceNow) return;
     const etaRes = state.getStopETAs(bestIdx);
-    const firstEta = etaRes.etas[0] || null;
+    const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
     const candidate = {
       route: r,
       dirKey: dk,
@@ -201,11 +208,12 @@ function buildNearbyEntryCard(e) {
   const destTitle = ((lang === "zh" ? "往 " : "To ") + destShort) + specialSuffixHtml(r);
   const stopName = lang === "zh" ? e.stop.name_zh : (e.stop.name_en || e.stop.name_zh);
   const fareText = e.stop.fare || r.full_fare || "";
-  const stopFareLabel = fareText ? (lang === "zh" ? `此站收費：${fareText}` : `Fare: ${fareText}`) : "";
+  const stopFareLabel = fareText ? (lang === "zh" ? `此站：${fareText}` : `Fare: ${fareText}`) : "";
 
   let etaMainHtml = "";
   let etaSubHtml = "";
   if (e.firstEta) {
+    const loadHtml = loadBadgeHtml(e.firstEta.load);
     if (e.firstEta.status === "interrupted") {
       etaMainHtml = `<div class="nearby-eta-main interrupted">${lang === "zh" ? "服務中斷" : "Interrupted"}</div>`;
     } else if (e.firstEta.diff <= 1) {
@@ -216,11 +224,12 @@ function buildNearbyEntryCard(e) {
         etaSubHtml = `<div class="nearby-eta-sub">${lang === "zh" ? "預定班次" : "Scheduled"}</div>`;
       } else {
         etaMainHtml = `<div class="nearby-eta-main arriving"><span class="live-pulse-dot" aria-hidden="true"></span>${formatEtaNowLabel(isFirst)}</div>`;
-        etaSubHtml = `<div class="nearby-eta-sub">${e.firstEta.arrTime}</div>`;
+        etaSubHtml = `<div class="nearby-eta-sub-row">${loadHtml}<span class="nearby-eta-sub">${e.firstEta.arrTime}</span></div>`;
       }
     } else {
       etaMainHtml = `<div class="nearby-eta-main">${e.firstEta.diff} ${lang === "zh" ? "分鐘" : "min"}</div>`;
-      etaSubHtml = `<div class="nearby-eta-sub">${e.firstEta.status === "scheduled" ? (lang === "zh" ? "預定班次" : "Scheduled") : e.firstEta.arrTime}</div>`;
+      const subText = e.firstEta.status === "scheduled" ? (lang === "zh" ? "預定班次" : "Scheduled") : e.firstEta.arrTime;
+      etaSubHtml = `<div class="nearby-eta-sub-row">${loadHtml}<span class="nearby-eta-sub">${subText}</span></div>`;
     }
   } else {
     const noEtaTitle = e.lastBusPassed
@@ -283,7 +292,7 @@ function collectNearbyEntries(queryStr, applyServiceFilter = false) {
       if (applyServiceFilter && !state.hasServiceNow) return;
 
       const etaRes = state.getStopETAs(bestIdx);
-      const firstEta = etaRes.etas[0] || null;
+      const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
       entries.push({
         route: r,
         routeOrder,
@@ -614,16 +623,69 @@ function renderFavList() {
   setupOverflowScroll();
 }
 
+function getSearchEligibleRoutes() {
+  return routes.filter((r) => !onlyInService || isRouteInService(r));
+}
+
+function updateRouteKeypad(prefixUpper) {
+  const keypad = $("routeKeypad");
+  const alphaGrid = $("kpAlphaGrid");
+  if (!keypad || !alphaGrid) return;
+
+  const eligible = getSearchEligibleRoutes();
+  const validDigits = new Set();
+  const validLetters = new Set();
+  const len = prefixUpper.length;
+
+  eligible.forEach((r) => {
+    const code = String(r.route).toUpperCase().replace(/\*+$/, "");
+    if (!code.startsWith(prefixUpper)) return;
+    if (code.length > len) {
+      const nextCh = code[len];
+      if (nextCh >= "0" && nextCh <= "9") validDigits.add(nextCh);
+      else if (nextCh >= "A" && nextCh <= "Z") validLetters.add(nextCh);
+    }
+  });
+
+  keypad.querySelectorAll(".kp-num").forEach((btn) => {
+    const k = btn.dataset.key;
+    btn.disabled = !validDigits.has(k);
+  });
+
+  keypad.querySelectorAll(".kp-fn").forEach((btn) => {
+    btn.disabled = len === 0;
+  });
+
+  const letters = [...validLetters].sort();
+  alphaGrid.innerHTML = letters
+    .map((ch) => `<button class="kp-key kp-alpha" type="button" data-key="${ch}">${ch}</button>`)
+    .join("");
+}
+
+function appendSearchChar(ch) {
+  const inp = $("searchInput");
+  if (!inp) return;
+  const cur = inp.value.trim().toUpperCase();
+  const next = cur + ch.toUpperCase();
+  const eligible = getSearchEligibleRoutes();
+  const hasMatch = eligible.some((r) => String(r.route).toUpperCase().replace(/\*+$/, "").startsWith(next));
+  if (!hasMatch) return;
+  inp.value = next;
+  $("searchList").classList.remove("animate-cards");
+  renderSearchList();
+}
+
 function renderSearchList() {
-  const q = $("searchInput").value.trim().toLowerCase();
-  $("clearSearchBtn").classList.toggle("hidden", !q);
+  const q = $("searchInput").value.trim().toUpperCase();
   const list = $("searchList");
 
-  // Search strictly by route number only
-  const filtered = routes.filter((r) => {
-    if (onlyInService && !isRouteInService(r)) return false;
+  updateRouteKeypad(q);
+
+  // Prefix matching (順打: e.g. 13C matches 13C, 3C does not match 13C)
+  const filtered = getSearchEligibleRoutes().filter((r) => {
     if (!q) return true;
-    return String(r.route).toLowerCase().includes(q);
+    const code = String(r.route).toUpperCase().replace(/\*+$/, "");
+    return code.startsWith(q);
   });
 
   if (filtered.length === 0) {
@@ -645,8 +707,6 @@ function renderSearchList() {
   });
   if (activeTab === "search") {
     window.scrollTo(0, 0);
-    const hdr = document.querySelector(".top-header");
-    if (hdr) hdr.classList.remove("is-hidden");
   }
   setupOverflowScroll();
 }
@@ -682,9 +742,17 @@ function hideSearchDock() {
   }, 180);
 }
 
+let prevTabBeforeSearch = "home";
+
 function switchTab(tab, focusSearch = false) {
-  const hdr = document.querySelector(".top-header");
-  if (hdr) hdr.classList.remove("is-hidden");
+  if (typeof returnToNavPlan !== "undefined" && returnToNavPlan) {
+    returnToNavPlan = null;
+    const ndm = $("navDetailModal");
+    if (ndm) {
+      ndm.classList.remove("behind-detail");
+      ndm.classList.add("hidden");
+    }
+  }
   if (currentRoute) {
     currentRoute = null;
     $("detailView").classList.add("hidden");
@@ -694,6 +762,13 @@ function switchTab(tab, focusSearch = false) {
   }
   if (tabScrollY[activeTab] !== undefined) {
     tabScrollY[activeTab] = window.scrollY;
+  }
+  if (tab === "search" && activeTab !== "search") {
+    prevTabBeforeSearch = activeTab;
+  }
+  if (tab === "search") {
+    const inp = $("searchInput");
+    if (inp) inp.value = "";
   }
   activeTab = tab;
 
@@ -708,9 +783,13 @@ function switchTab(tab, focusSearch = false) {
     viewMap[k].classList.toggle("hidden", k !== activeTab);
   });
 
-  $("bottomNav").classList.remove("hidden");
-  if (activeTab === "search") showSearchDock();
-  else hideSearchDock();
+  if (activeTab === "search") {
+    $("bottomNav").classList.add("hidden");
+    showSearchDock();
+  } else {
+    $("bottomNav").classList.remove("hidden");
+    hideSearchDock();
+  }
 
   const pill = $("navPillIndicator");
   const tabIndex = { home: 0, fav: 1, nav: 2, notices: 3 };
@@ -734,17 +813,13 @@ function switchTab(tab, focusSearch = false) {
     btn.classList.toggle("active", btn.dataset.tab === activeTab);
   });
   $("navSearchBtn").classList.toggle("active", activeTab === "search");
+  updateTopFilterVisibility();
+  if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
 
   renderActiveTab(true);
   if (activeTab === "search") {
     window.scrollTo(0, 0);
   } else {
     window.scrollTo(0, tabScrollY[activeTab] || 0);
-  }
-
-  if (activeTab === "search" && focusSearch) {
-    $("searchInput").focus({ preventScroll: true });
-    setTimeout(() => window.scrollTo(0, 0), 80);
-    setTimeout(() => window.scrollTo(0, 0), 280);
   }
 }

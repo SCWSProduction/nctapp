@@ -22,10 +22,10 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8"},
-      {"seq":2,"name_zh":"新聯灣十九座","name_en":"San Luen Bay Block 19","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
-      {"seq":3,"name_zh":"新聯灣二十五座","name_en":"San Luen Bay Block 25","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
-      {"seq":4,"name_zh":"新聯灣公園","name_en":"San Luen Bay Park","road":"聯新路","road_en":"Luen San Road","fare":"$5.8","dt":-0.5},
-      {"seq":5,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$5.8","dt":-0.5},
+      {"seq":2,"name_zh":"新聯灣十九座","name_en":"San Luen Bay Block 19","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
+      {"seq":3,"name_zh":"新聯灣二十五座","name_en":"San Luen Bay Block 25","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
+      {"seq":4,"name_zh":"新聯灣公園","name_en":"San Luen Bay Park","road":"聯新路","road_en":"Luen San Road","fare":"$5.8"},
+      {"seq":5,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$5.8"},
       {"seq":6,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":7,"name_zh":"八水醫院南門","name_en":"Pak Shui Hospital South Entrance","road":"灝和路","road_en":"Ho Wo Road","fare":"$5.8"},
       {"seq":8,"name_zh":"東田苑","name_en":"Tung Tin Court","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
@@ -48,8 +48,8 @@ window.NCT_ROUTES.push({
       {"seq":25,"name_zh":"八水新城臨海","name_en":"Acqua Park III","road":"灝民街","road_en":"Ho Man Street","fare":"$5.8"},
       {"seq":26,"name_zh":"翠田邨翠晴樓","name_en":"Tsui Ching House, Tsui Tin Estate","road":"翠田里","road_en":"Tsui Tin Lane","fare":"$5.8"},
       {"seq":27,"name_zh":"聖愛堂聖育強紀念中學","name_en":"St. Holy Love Yuk Keung Memorial College","road":"迎海路","road_en":"Ying Hoi Road","fare":"$5.8"},
-      {"seq":28,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2},
-      {"seq":29,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8","dt":2},
+      {"seq":28,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8"},
+      {"seq":29,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
       {"seq":30,"name_zh":"樂和邨樂群樓","name_en":"Lok Kwun House, Lok Wo Estate","road":"灝安路","road_en":"Ho On Road","fare":"$5.8"},
       {"seq":31,"name_zh":"樂和里","name_en":"Lok Wo Lane","road":"樂和里","road_en":"Lok Wo Lane","fare":"$5.8"},
       {"seq":32,"name_zh":"八水市政大廈","name_en":"Pak Shui Municipal Services Building","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
@@ -59,8 +59,8 @@ window.NCT_ROUTES.push({
       {"seq":36,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$5.8"},
       {"seq":37,"name_zh":"聯城路遊樂場","name_en":"Luen Shing Road Playground","road":"聯城路","road_en":"Luen Shing Road","fare":"$5.8"},
       {"seq":38,"name_zh":"新聯灣六座","name_en":"San Luen Bay Block 6","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
-      {"seq":39,"name_zh":"新聯灣碼頭（落客站）","name_en":"San Luen Bay Pier (Alighting Stop)","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8","dt":-0.5},
-      {"seq":40,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8","dt":-1.5}
+      {"seq":39,"name_zh":"新聯灣碼頭（落客站）","name_en":"San Luen Bay Pier (Alighting Stop)","road":"南聯道","road_en":"Nam Luen Road","fare":"$5.8"},
+      {"seq":40,"name_zh":"新聯灣碼頭總站","name_en":"San Luen Bay Pier B/T","fare":"$5.8"}
     ]
   }
 });

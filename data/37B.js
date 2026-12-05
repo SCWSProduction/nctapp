@@ -21,16 +21,16 @@ window.NCT_ROUTES.push({
       {"seq":1,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$6.7"},
       {"seq":2,"name_zh":"愛瑩邨嘉瑩樓","name_en":"Ka Ying House, Oi Ying Estate","road":"忠愛街","road_en":"Chung Oi Street","fare":"$6.7"},
       {"seq":3,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
-      {"seq":4,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7","dt":-0.5},
+      {"seq":4,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
       {"seq":5,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
       {"seq":6,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
-      {"seq":7,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7","dt":5},
+      {"seq":7,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":8,"name_zh":"八水醫院正門","name_en":"Pak Shui Hospital Main Entrance","fare":"$6.7"},
       {"seq":9,"name_zh":"稅務局大樓","name_en":"Inland Revenue Department Building","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":10,"name_zh":"明德花園","name_en":"Ming Tak Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":11,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
-      {"seq":12,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","road":"八水車站路","road_en":"Pak Shui Station Road","fare":"$6.7","dt":2},
-      {"seq":13,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.7","dt":2},
+      {"seq":12,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","road":"八水車站路","road_en":"Pak Shui Station Road","fare":"$6.7"},
+      {"seq":13,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.7"},
       {"seq":14,"name_zh":"樂和巴士總站","name_en":"Lok Wo Bus Terminus","fare":"$6.7"}
     ]
   },
@@ -49,16 +49,16 @@ window.NCT_ROUTES.push({
     "stops": [
       {"seq":1,"name_zh":"樂和巴士總站","name_en":"Lok Wo Bus Terminus","fare":"$6.7"},
       {"seq":2,"name_zh":"樂和邨樂謙樓","name_en":"Lok Him House, Lok Wo Estate","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.7"},
-      {"seq":3,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.7","dt":2},
-      {"seq":4,"name_zh":"樂和邨樂悅樓","name_en":"Lok Yuet House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7","dt":2},
+      {"seq":3,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.7"},
+      {"seq":4,"name_zh":"樂和邨樂悅樓","name_en":"Lok Yuet House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":5,"name_zh":"八水市政大廈","name_en":"Pak Shui Municipal Services Building","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":6,"name_zh":"八水新城碧海","name_en":"Acqua Park II","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":7,"name_zh":"八水醫院","name_en":"Pak Shui Hospital","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
       {"seq":8,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$6.7"},
-      {"seq":9,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7","dt":5},
+      {"seq":9,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
       {"seq":10,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
       {"seq":11,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
-      {"seq":12,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7","dt":-0.5},
+      {"seq":12,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
       {"seq":13,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$6.7"}
     ]
   }

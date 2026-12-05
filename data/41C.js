@@ -25,9 +25,9 @@ window.NCT_ROUTES.push({
       {"seq":2,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","road":"民主大道","road_en":"Man Chu Avenue","fare":"$10.9"},
       {"seq":3,"name_zh":"長盛邨盛業樓","name_en":"Shing Yip House Cheung Shing Estate","road":"民主大道","road_en":"Man Chu Avenue","fare":"$10.9"},
       {"seq":4,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$10.9"},
-      {"seq":5,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$7.2","dt":10},
-      {"seq":6,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$5.4","dt":16},
-      {"seq":7,"name_zh":"雅逸軒","name_en":"Ngayat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4","dt":2},
+      {"seq":5,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$7.2"},
+      {"seq":6,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$5.4"},
+      {"seq":7,"name_zh":"雅逸軒","name_en":"Ngayat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":8,"name_zh":"佑欣園","name_en":"Yau Yan Garden","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":9,"name_zh":"頌湖坊","name_en":"Chung Wu Square","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
       {"seq":10,"name_zh":"頌湖苑頌美閣","name_en":"Chung Mei House, Chung Wu Court","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$5.4"},
@@ -35,8 +35,8 @@ window.NCT_ROUTES.push({
       {"seq":12,"name_zh":"鹿湖東站","name_en":"Deer Lake East Station","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
       {"seq":13,"name_zh":"頌湖苑頌德閣","name_en":"Chung Tak House, Chung Wu Court","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
       {"seq":14,"name_zh":"金湖花園","name_en":"Kingwood Gardens","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$5.4"},
-      {"seq":15,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","tags":["鹿湖廣場一期","鹿湖商貿區"],"tags_en":["Deer Lake Plaza Phase 1","Deer Lake CBD"],"fare":"$5.4","dt":2},
-      {"seq":16,"name_zh":"鹿湖 (會展) 總站","name_en":"Deer Lake (Exhibition Centre) B/T","fare":"$5.4","dt":2}
+      {"seq":15,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$5.4"},
+      {"seq":16,"name_zh":"鹿湖 (會展) 總站","name_en":"Deer Lake (Exhibition Centre) B/T","fare":"$5.4"}
     ]
   },
   "z": {
@@ -53,8 +53,8 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"鹿湖 (會展) 總站","name_en":"Deer Lake (Exhibition Centre) B/T","fare":"$10.9"},
-      {"seq":2,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","tags":["鹿湖廣場一期","鹿湖商貿區"],"tags_en":["Deer Lake Plaza Phase 1","Deer Lake CBD"],"fare":"$10.9","dt":2},
-      {"seq":3,"name_zh":"金湖花園","name_en":"Kingwood Gardens","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.9","dt":2},
+      {"seq":2,"name_zh":"鹿湖站總站","name_en":"Deer Lake Station B/T","fare":"$10.9"},
+      {"seq":3,"name_zh":"金湖花園","name_en":"Kingwood Gardens","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.9"},
       {"seq":4,"name_zh":"頌湖苑頌德閣","name_en":"Chung Tak House, Chung Wu Court","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.9"},
       {"seq":5,"name_zh":"鹿湖東站","name_en":"Deer Lake East Station","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.9"},
       {"seq":6,"name_zh":"頌湖苑頌熹閣","name_en":"Chung Hei House, Chung Wu Court","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.9"},
@@ -62,9 +62,9 @@ window.NCT_ROUTES.push({
       {"seq":8,"name_zh":"頌湖坊","name_en":"Chung Wu Square","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.9"},
       {"seq":9,"name_zh":"佑欣園","name_en":"Yau Yan Garden","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.9"},
       {"seq":10,"name_zh":"雅逸軒","name_en":"Ngayat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.9"},
-      {"seq":11,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$10.9","dt":1},
-      {"seq":12,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$8.2","dt":17},
-      {"seq":13,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$5.1","dt":10},
+      {"seq":11,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$10.9"},
+      {"seq":12,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$8.2"},
+      {"seq":13,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$5.1"},
       {"seq":14,"name_zh":"山葉花園","name_en":"Yamaha Gardens","road":"民主大道","road_en":"Man Chu Avenue","fare":"$5.1"},
       {"seq":15,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","road":"民主大道","road_en":"Man Chu Avenue","fare":"$5.1"},
       {"seq":16,"name_zh":"山葉站總站","name_en":"Shan Yip Station B/T","fare":"$5.1"}

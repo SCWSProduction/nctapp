@@ -47,7 +47,7 @@ window.NCT_ROUTES.push({
       {"seq":29,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.4"},
       {"seq":30,"name_zh":"南圍休憩公園","name_en":"Nam Wai Casual Park","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.4"},
       {"seq":31,"name_zh":"聖瑪莉奧教堂","name_en":"St. Mario Church","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.4"},
-      {"seq":32,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.4","dt":1}
+      {"seq":32,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.4"}
     ]
   },
   "z": {
@@ -62,7 +62,7 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.4"},
-      {"seq":2,"name_zh":"聖瑪莉奧教堂","name_en":"St. Mario Church","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.4","dt":2},
+      {"seq":2,"name_zh":"聖瑪莉奧教堂","name_en":"St. Mario Church","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.4"},
       {"seq":3,"name_zh":"南圍政府合署","name_en":"Nam Wai Government Office","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.4"},
       {"seq":4,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.4"},
       {"seq":5,"name_zh":"乎王新邨一期","name_en":"Foo Wong Sun Tsuen Phase 1","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.4"},

@@ -26,7 +26,7 @@ window.NCT_ROUTES.push({
       {"seq":6,"name_zh":"綠竹花園","name_en":"Luk Chuk Fa Yuen","road":"博覽館西路","road_en":"Expo West Road","fare":"$6.7"},
       {"seq":7,"name_zh":"八水博覽館","name_en":"AcquaVista-Expo","road":"博覽館西路","road_en":"Expo West Road","fare":"$6.7"},
       {"seq":8,"name_zh":"東灣庭","name_en":"Eastern Bay Gardens","road":"博覽館西路","road_en":"Expo West Road","fare":"$6.7"},
-      {"seq":9,"name_zh":"南威花園","name_en":"Nam Wai Garden","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2","dt":5},
+      {"seq":9,"name_zh":"南威花園","name_en":"Nam Wai Garden","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":10,"name_zh":"南晶站","name_en":"Nam Ching Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":11,"name_zh":"榮耀街","name_en":"Wing Yiu Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
       {"seq":12,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},

@@ -20,21 +20,21 @@ window.NCT_ROUTES.push({
     "stops": [
       {"seq":1,"name_zh":"樂和巴士總站","name_en":"Lok Wo Bus Terminus","fare":"$6.8"},
       {"seq":2,"name_zh":"樂和邨樂謙樓","name_en":"Lok Him House, Lok Wo Estate","road":"灝峰路","road_en":"Ho Fung Road","fare":"$6.8"},
-      {"seq":3,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.8","dt":2},
-      {"seq":4,"name_zh":"翠田社區會堂","name_en":"Tsui Tin Community Hall","road":"八水路","road_en":"Pak Shui Road","fare":"$6.8","dt":2},
+      {"seq":3,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$6.8"},
+      {"seq":4,"name_zh":"翠田社區會堂","name_en":"Tsui Tin Community Hall","road":"八水路","road_en":"Pak Shui Road","fare":"$6.8"},
       {"seq":5,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$6.8"},
       {"seq":6,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$6.8"},
       {"seq":7,"name_zh":"金都會大廈","name_en":"Metropolis Mansion","road":"中木路南","road_en":"Chung Muk Road South","fare":"$6.8"},
-      {"seq":8,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$6.4","dt":2},
-      {"seq":9,"name_zh":"豐堤海灣","name_en":"Midwood Heights","road":"富華路","road_en":"Fu Wah Road","fare":"$6.4","dt":2},
-      {"seq":10,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0","dt":8},
-      {"seq":12,"name_zh":"香蕉角公園","name_en":"Heung Chiu Kok Park","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2","dt":8},
+      {"seq":8,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$6.4"},
+      {"seq":9,"name_zh":"豐堤海灣","name_en":"Midwood Heights","road":"富華路","road_en":"Fu Wah Road","fare":"$6.4"},
+      {"seq":10,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0"},
+      {"seq":12,"name_zh":"香蕉角公園","name_en":"Heung Chiu Kok Park","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":13,"name_zh":"美乎王站","name_en":"Mei Foo Wong Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":14,"name_zh":"","name_en":"","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":15,"name_zh":"南樂大廈","name_en":"Nam Lok Building","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$5.2"},
       {"seq":16,"name_zh":"南晶邨","name_en":"Nam Ching Estate","road":"南圍街","road_en":"Nam Wai Street","fare":"$5.2"},
       {"seq":17,"name_zh":"南威花園","name_en":"Nam Wai Garden","road":"南圍街","road_en":"Nam Wai Street","fare":"$5.2"},
-      {"seq":18,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.2","dt":1}
+      {"seq":18,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$5.2"}
     ]
   },
   "z": {
@@ -51,13 +51,13 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$6.8"},
-      {"seq":2,"name_zh":"聖瑪莉奧教堂","name_en":"St. Mario Church","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8","dt":2},
+      {"seq":2,"name_zh":"聖瑪莉奧教堂","name_en":"St. Mario Church","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8"},
       {"seq":3,"name_zh":"南晶站","name_en":"Nam Ching Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8"},
       {"seq":4,"name_zh":"","name_en":"","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8"},
       {"seq":5,"name_zh":"美乎王站","name_en":"Mei Foo Wong Station","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8"},
       {"seq":6,"name_zh":"香蕉角公園","name_en":"Heung Chiu Kok Park","road":"南圍大道","road_en":"Nam Wai Avenue","fare":"$6.8"},
-      {"seq":7,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.4","dt":8},
-      {"seq":8,"name_zh":"松木中心","name_en":"Pine Centre","road":"富華路","road_en":"Fu Wah Road","fare":"$5.8","dt":8},
+      {"seq":7,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.4"},
+      {"seq":8,"name_zh":"松木中心","name_en":"Pine Centre","road":"富華路","road_en":"Fu Wah Road","fare":"$5.8"},
       {"seq":9,"name_zh":"新中木花園","name_en":"Sun Chung Muk Gardens","road":"富華路","road_en":"Fu Wah Road","fare":"$5.8"},
       {"seq":10,"name_zh":"中木碼頭 (北)","name_en":"Chung Muk Ferry (North)","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},
       {"seq":11,"name_zh":"中木碼頭","name_en":"Chung Muk Ferry","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
@@ -66,8 +66,8 @@ window.NCT_ROUTES.push({
       {"seq":14,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$5.8"},
       {"seq":15,"name_zh":"中木灣花園","name_en":"Woody Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
       {"seq":16,"name_zh":"激安殿堂","name_en":"Don Don Donki","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},
-      {"seq":17,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8","dt":2},
-      {"seq":18,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8","dt":2},
+      {"seq":17,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","fare":"$5.8"},
+      {"seq":18,"name_zh":"樂和商場","name_en":"Lok Wo Commercial Centre","road":"灝峰路","road_en":"Ho Fung Road","fare":"$5.8"},
       {"seq":19,"name_zh":"樂和巴士總站","name_en":"Lok Wo Bus Terminus","fare":"$5.8"}
     ]
   }

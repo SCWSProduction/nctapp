@@ -123,38 +123,7 @@ function renderLocSuggestions() {
   });
 }
 
-function isNearbyBlacklisted(a, b) {
-  if (!a || !b) return false;
-  const isMeiFoo = (n) => n.includes("美乎王");
-  const isNonBananaUni = (n) => n.includes("上門大學") && !n.includes("香蕉角校園");
-  if ((isMeiFoo(a) && isNonBananaUni(b)) || (isMeiFoo(b) && isNonBananaUni(a))) return true;
-
-  const isRainbow = (n) => n.includes("虹景海岸");
-  const isPakTin = (n) => n.includes("柏田") || n.includes("青林苑");
-  if ((isRainbow(a) && isPakTin(b)) || (isRainbow(b) && isPakTin(a))) return true;
-
-  const isHighwayBBI = (n) => n.includes("八水公路轉車站");
-  const isTradeOrSLB = (n) => n.includes("貿易廣場") || n.includes("新聯灣");
-  if ((isHighwayBBI(a) && isTradeOrSLB(b)) || (isHighwayBBI(b) && isTradeOrSLB(a))) return true;
-
-  const isEasternBay = (n) => n.includes("東灣庭");
-  const isNamWaiStation = (n) => n.includes("南圍站");
-  if ((isEasternBay(a) && isNamWaiStation(b)) || (isEasternBay(b) && isNamWaiStation(a))) return true;
-
-  const isPakShuiStn = (n) => n.includes("八水站");
-  const isPakShuiCtr = (n) => n.includes("八水中心");
-  if ((isPakShuiStn(a) && isPakShuiCtr(b)) || (isPakShuiStn(b) && isPakShuiCtr(a))) return true;
-
-  const isOMTStnGroup = (n) => n.includes("柯文田站") || n.includes("柯文田頌德小學");
-  const isOMTEstateCtr = (n) => n.includes("柯文田邨") || n.includes("柯文田中心");
-  if ((isOMTStnGroup(a) && isOMTEstateCtr(b)) || (isOMTStnGroup(b) && isOMTEstateCtr(a))) return true;
-
-  const isNamWaiGdn = (n) => n.includes("南威花園");
-  const isChungTin = (n) => n.includes("柯文田邨中田樓");
-  if ((isNamWaiGdn(a) && isChungTin(b)) || (isNamWaiGdn(b) && isChungTin(a))) return true;
-
-  return false;
-}
+// isNearbyBlacklisted(a, b) is centrally defined in assets/js/rules.js
 
 function findNearbyMatches(queryStr) {
   const q = String(queryStr || "").trim();

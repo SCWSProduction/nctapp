@@ -22,9 +22,9 @@ window.NCT_ROUTES.push({
     "departures": {},
     "stops": [
       {"seq":1,"name_zh":"八水 (博覽館) 總站","name_en":"AcquaVista-Expo B/T","fare":"$10.8"},
-      {"seq":2,"name_zh":"鹿湖中央廣場","name_en":"Deer Lake Central Square","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.8","dt":10},
-      {"seq":3,"name_zh":"景湖山莊","name_en":"King Wu Villa","road":"鹿湖路","road_en":"Deer Lake Road","tags":["樂湖山莊"],"tags_en":["Lok Wu Villa"],"fare":"$10.8"},
-      {"seq":4,"name_zh":"紫湖花園","name_en":"Tsz Wu Garden","road":"鹿湖路","road_en":"Deer Lake Road","tags":["澔岸居五期"],"tags_en":["Heladeria Gardens Phase 5"],"fare":"$10.8"},
+      {"seq":2,"name_zh":"鹿湖中央廣場","name_en":"Deer Lake Central Square","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.8"},
+      {"seq":3,"name_zh":"景湖山莊","name_en":"King Wu Villa","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.8"},
+      {"seq":4,"name_zh":"紫湖花園","name_en":"Tsz Wu Garden","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.8"},
       {"seq":5,"name_zh":"綠暉園","name_en":"Greenland Garden","road":"鹿湖路","road_en":"Deer Lake Road","fare":"$10.8"},
       {"seq":6,"name_zh":"雅逸軒","name_en":"Ngayat Islands","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.8"},
       {"seq":7,"name_zh":"佑欣園","name_en":"Yau Yan Garden","road":"北涌圍路","road_en":"Pak Chung Wai Road","fare":"$10.8"},

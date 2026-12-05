@@ -1,8 +1,9 @@
+@charset "UTF-8";
 /* =========================================================================
    Tab 3: Point-to-Point Route Navigation
    ========================================================================= */
 .nav-wrap {
-  padding: 12px 14px 110px;
+  padding: 6px 14px 110px;
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -2,7 +2,6 @@
 // Event Listeners
 // =========================================================================
 $("backBtn").addEventListener("click", () => goHome(false));
-$("nctLogo").addEventListener("click", () => switchTab("home"));
 
 document.querySelectorAll(".nav-tab").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -13,15 +12,54 @@ $("searchInput").addEventListener("input", () => {
   $("searchList").classList.remove("animate-cards");
   renderSearchList();
 });
-$("clearSearchBtn").addEventListener("click", () => {
-  $("searchInput").value = "";
-  renderSearchList();
-  $("searchInput").focus();
+$("exitSearchBtn").addEventListener("click", () => {
+  switchTab(prevTabBeforeSearch || "home");
 });
 
-$("homeFilterBtn").addEventListener("click", toggleFilter);
-$("favFilterBtn").addEventListener("click", toggleFilter);
-$("searchFilterBtn").addEventListener("click", toggleFilter);
+$("routeKeypad").addEventListener("click", (e) => {
+  const btn = e.target.closest(".kp-key");
+  if (!btn || btn.disabled) return;
+  const action = btn.dataset.action;
+  if (action === "clear") {
+    $("searchInput").value = "";
+    renderSearchList();
+  } else if (action === "backspace") {
+    const inp = $("searchInput");
+    inp.value = inp.value.slice(0, -1);
+    renderSearchList();
+  } else if (btn.dataset.key) {
+    appendSearchChar(btn.dataset.key);
+  }
+});
+
+// Desktop physical keyboard support on Search Tab
+document.addEventListener("keydown", (e) => {
+  if (activeTab !== "search" || currentRoute) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$("optionsModal").classList.contains("hidden") || !$("locModal").classList.contains("hidden")) return;
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl !== $("searchInput") && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA")) return;
+
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    const inp = $("searchInput");
+    if (inp.value.length > 0) {
+      inp.value = inp.value.slice(0, -1);
+      renderSearchList();
+    }
+  } else if (e.key === "Escape") {
+    if ($("searchInput").value.length > 0) {
+      e.preventDefault();
+      $("searchInput").value = "";
+      renderSearchList();
+    }
+  } else if (/^[0-9a-zA-Z]$/.test(e.key)) {
+    e.preventDefault();
+    appendSearchChar(e.key);
+  }
+});
+
+$("topFilterBtn").addEventListener("click", toggleFilter);
 $("stopNearbyFilterBtn").addEventListener("click", toggleFilter);
 
 $("menuBtn").addEventListener("click", () => {
@@ -48,9 +86,14 @@ $("optFontLarge").addEventListener("click", () => { fontSizeMode = "large"; appl
 $("optOverflowScroll").addEventListener("click", () => { overflowMode = "scroll"; applyDisplayPrefs(); });
 $("optOverflowFit").addEventListener("click", () => { overflowMode = "fit"; applyDisplayPrefs(); });
 
-$("optTzHk").addEventListener("click", () => { timeZoneMode = "hk"; applyTimePrefs(true); });
-$("optTzLocal").addEventListener("click", () => { timeZoneMode = "local"; applyTimePrefs(true); });
-$("optTimeLive").addEventListener("click", () => {
+$("optTimeHk").addEventListener("click", () => {
+  timeZoneMode = "hk";
+  mockTimeMode = "live";
+  mockTimeAnchorMs = null;
+  applyTimePrefs(true);
+});
+$("optTimeLocal").addEventListener("click", () => {
+  timeZoneMode = "local";
   mockTimeMode = "live";
   mockTimeAnchorMs = null;
   applyTimePrefs(true);
@@ -237,6 +280,7 @@ $("closeNotesBtn").addEventListener("click", () => closeModal($("notesModal")));
 $("closeJourneyBtn").addEventListener("click", () => closeModal($("journeyModal")));
 $("closeStopNearbyBtn").addEventListener("click", () => closeModal($("stopNearbyModal")));
 $("closeNavDetailBtn").addEventListener("click", () => closeModal($("navDetailModal")));
+$("closeIosInstallBtn").addEventListener("click", () => closeModal($("iosInstallModal")));
 document.querySelectorAll(".modal-backdrop").forEach((b) => {
   b.addEventListener("click", () => {
     closeModal($("ttModal"));
@@ -245,6 +289,7 @@ document.querySelectorAll(".modal-backdrop").forEach((b) => {
     closeModal($("stopNearbyModal"));
     closeModal($("navDetailModal"));
     closeModal($("locModal"));
+    closeModal($("iosInstallModal"));
   });
 });
 
@@ -300,51 +345,93 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
   });
 });
 
-// Top header auto-hide on scroll down, reveal on slight scroll up (immune to rubber-band overscroll)
-(function initHeaderScrollHide() {
-  const header = document.querySelector(".top-header");
-  if (!header) return;
-  let lastY = Math.max(0, window.scrollY || 0);
-  let ticking = false;
+// PWA Install Prompt (shows on every page load/refresh when not in Standalone mode; hidden on Search & Detail)
+let syncPwaBarVisibility = () => {};
+(function initPwaInstallPrompt() {
+  const isStandalone = () =>
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
 
-  window.addEventListener("scroll", () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      if (currentRoute || !$("optionsModal").classList.contains("hidden")) {
-        header.classList.remove("is-hidden");
-        lastY = Math.max(0, window.scrollY || 0);
-        return;
-      }
-      const curY = window.scrollY || 0;
-      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const bar = $("pwaInstallBar");
+  const installBtn = $("pwaInstallBtn");
+  const closeBtn = $("pwaCloseBtn");
+  if (!bar || !installBtn || !closeBtn) return;
 
-      // Ignore top rubber-band overscroll
-      if (curY <= 0) {
-        header.classList.remove("is-hidden");
-        lastY = 0;
-        return;
-      }
-      // Ignore bottom rubber-band overscroll / bounce
-      if (maxY > 0 && (curY >= maxY - 2 || (lastY >= maxY - 2 && curY >= maxY - 16))) {
-        lastY = Math.min(curY, maxY);
-        return;
-      }
+  let deferredPrompt = null;
+  let dismissedThisLoad = false;
+  let readyToShow = false;
 
-      const dy = curY - lastY;
-      if (curY <= 48) {
-        header.classList.remove("is-hidden");
-        lastY = curY;
-      } else if (dy > 8) {
-        header.classList.add("is-hidden");
-        lastY = curY;
-      } else if (dy < -6) {
-        header.classList.remove("is-hidden");
-        lastY = curY;
+  function isAllowedPage() {
+    if (currentRoute) return false;
+    return activeTab === "home" || activeTab === "fav" || activeTab === "nav" || activeTab === "notices";
+  }
+
+  function hideBar() {
+    bar.classList.remove("is-visible");
+    setTimeout(() => {
+      if (!bar.classList.contains("is-visible")) bar.classList.add("hidden");
+    }, 240);
+  }
+
+  function showBar() {
+    if (isStandalone() || dismissedThisLoad || !isAllowedPage()) {
+      hideBar();
+      return;
+    }
+    bar.classList.remove("hidden");
+    requestAnimationFrame(() => bar.classList.add("is-visible"));
+  }
+
+  syncPwaBarVisibility = () => {
+    if (!readyToShow) return;
+    if (isStandalone() || dismissedThisLoad || !isAllowedPage()) {
+      hideBar();
+    } else {
+      showBar();
+    }
+  };
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (readyToShow) syncPwaBarVisibility();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    dismissedThisLoad = true;
+    hideBar();
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      try {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          dismissedThisLoad = true;
+          hideBar();
+        }
+      } catch (_) {
+        openIosInstallModal();
       }
-    });
-  }, { passive: true });
+    } else {
+      openIosInstallModal();
+    }
+  });
+
+  closeBtn.addEventListener("click", () => {
+    dismissedThisLoad = true;
+    hideBar();
+  });
+
+  if (!isStandalone()) {
+    setTimeout(() => {
+      readyToShow = true;
+      syncPwaBarVisibility();
+    }, 900);
+  }
 })();
 
 // Liquid Glass Interactive Physics: Capsule Drag (follows finger + pops out) & Bar Elastic Deformation
@@ -367,7 +454,8 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
     let stepWidth = 0;
     let currentIdxFloat = 0;
     let moved = false;
-    let suppressClickUntil = 0;
+    let suppressNativeClickUntil = 0;
+    let isSyntheticClick = false;
 
     function idxFromClientX(clientX) {
       const raw = (clientX - barRect.left - padLeft - stepWidth * 0.5) / stepWidth;
@@ -391,22 +479,20 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
       const indRect = indicatorEl.getBoundingClientRect();
       stepWidth = indRect.width > 0 ? indRect.width : ((barRect.width - padLeft * 2) / items.length);
       moved = false;
-
-      currentIdxFloat = idxFromClientX(e.clientX);
-      indicatorEl.classList.remove("is-hidden");
-      indicatorEl.classList.add("is-dragging");
-      indicatorEl.style.transition = "transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background 0.16s ease";
-      indicatorEl.style.setProperty(cssVar, currentIdxFloat.toFixed(4));
-      try { container.setPointerCapture(e.pointerId); } catch (_) {}
+      currentIdxFloat = activeIdx;
     });
 
     container.addEventListener("pointermove", (e) => {
       if (e.pointerId !== pointerId || !barRect) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+      if (!moved) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
         moved = true;
+        indicatorEl.classList.remove("is-hidden");
+        indicatorEl.classList.add("is-dragging");
         indicatorEl.style.transition = "none";
+        try { container.setPointerCapture(e.pointerId); } catch (_) {}
       }
 
       // Pill continuously tracks finger horizontally
@@ -434,22 +520,20 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
       if (e.pointerId !== pointerId) return;
       pointerId = null;
 
+      const wasMoved = moved;
       const targetIdx = Math.max(0, Math.min(items.length - 1, Math.round(currentIdxFloat)));
       indicatorEl.classList.remove("is-dragging");
       indicatorEl.style.transition = "";
       container.style.transition = "transform 0.32s cubic-bezier(0.22, 1.12, 0.36, 1)";
       container.style.transform = "";
 
-      if (moved) {
-        suppressClickUntil = Date.now() + 260;
-        if (items[targetIdx]) {
-          indicatorEl.style.setProperty(cssVar, String(targetIdx));
-          if (targetIdx !== activeIdx || !items[targetIdx].classList.contains("active")) {
-            items[targetIdx].click();
-          }
-        }
-      } else {
+      if (wasMoved) {
+        suppressNativeClickUntil = Date.now() + 260;
         indicatorEl.style.setProperty(cssVar, String(targetIdx));
+        if (items[targetIdx] && (targetIdx !== activeIdx || !items[targetIdx].classList.contains("active"))) {
+          isSyntheticClick = true;
+          try { items[targetIdx].click(); } finally { isSyntheticClick = false; }
+        }
       }
 
       activeIdx = -1;
@@ -461,7 +545,8 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
     container.addEventListener("pointercancel", endDrag);
 
     container.addEventListener("click", (e) => {
-      if (Date.now() < suppressClickUntil) {
+      if (isSyntheticClick) return;
+      if (Date.now() < suppressNativeClickUntil) {
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -527,6 +612,7 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
   let pointerId = null;
   let startX = 0;
   let startY = 0;
+  let captured = false;
 
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -536,15 +622,20 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
     pointerId = e.pointerId;
     startX = e.clientX;
     startY = e.clientY;
+    captured = false;
     btn.style.transition = "transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)";
     btn.style.transform = "scale(1.03)";
-    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   document.addEventListener("pointermove", (e) => {
     if (!activeBtn || e.pointerId !== pointerId) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
+    if (!captured && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      captured = true;
+      try { activeBtn.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (!captured) return;
     const refSpan = Math.max(360, Math.min(window.innerWidth || 400, window.innerHeight || 750) * 0.85);
     const nx = dx / refSpan;
     const ny = dy / refSpan;
@@ -563,6 +654,7 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
     const btn = activeBtn;
     activeBtn = null;
     pointerId = null;
+    captured = false;
     btn.style.transition = "transform 0.3s cubic-bezier(0.22, 1.12, 0.36, 1)";
     btn.style.transform = "";
     setTimeout(() => {
@@ -574,36 +666,58 @@ document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
   document.addEventListener("pointercancel", releaseCircle);
 })();
 
-// Mobile Virtual Keyboard Viewport Handler (Fixes Search Tab first item hidden under keyboard)
+// Mobile Virtual Keyboard Viewport Handler (Allow free scrolling while keeping search bar docked above keyboard)
 (function initMobileKeyboardViewport() {
   const searchInput = $("searchInput");
   if (searchInput) {
     searchInput.addEventListener("focus", () => {
       if (activeTab === "search") {
-        const hdr = document.querySelector(".top-header");
-        if (hdr) hdr.classList.remove("is-hidden");
         window.scrollTo(0, 0);
-        setTimeout(() => window.scrollTo(0, 0), 120);
-        setTimeout(() => window.scrollTo(0, 0), 320);
       }
     });
   }
 
   if (!window.visualViewport) return;
   const vv = window.visualViewport;
+  let wasKbOpen = false;
   const syncViewport = () => {
     const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
     const isKbOpen = kbHeight > 100 && document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
     document.documentElement.classList.toggle("keyboard-open", Boolean(isKbOpen));
     document.documentElement.style.setProperty("--kb-offset", `${Math.round(kbHeight)}px`);
-    if (isKbOpen && activeTab === "search" && document.activeElement === searchInput) {
-      const hdr = document.querySelector(".top-header");
-      if (hdr) hdr.classList.remove("is-hidden");
+    // Only reset scroll ONCE when keyboard first opens; never fight manual user scrolling
+    if (isKbOpen && !wasKbOpen && activeTab === "search" && document.activeElement === searchInput) {
       window.scrollTo(0, 0);
     }
+    wasKbOpen = Boolean(isKbOpen);
   };
   vv.addEventListener("resize", syncViewport);
-  vv.addEventListener("scroll", syncViewport);
+})();
+
+// iOS Safari PWA / Standalone Cache Auto-Update Guard (avoids stale HTML + new CSS/JS mismatch)
+(function initPwaVersionGuard() {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  const curVer = document.documentElement.getAttribute("data-app-version") || "";
+  if (!curVer) return;
+  const checkUpdate = () => {
+    fetch(`./index.html?_=${Date.now()}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.text() : ""))
+      .then((html) => {
+        const m = html && html.match(/data-app-version="([^"]+)"/);
+        if (m && m[1] && m[1] !== curVer) {
+          const reloadKey = `nct_reloaded_${m[1]}`;
+          if (!sessionStorage.getItem(reloadKey)) {
+            sessionStorage.setItem(reloadKey, "1");
+            window.location.reload();
+          }
+        }
+      })
+      .catch(() => {});
+  };
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) checkUpdate();
+  });
+  checkUpdate();
 })();
 
 // Init & auto-ticking ETA + live bus icon position
@@ -611,7 +725,20 @@ applyTheme();
 applyDisplayPrefs();
 applyTimePrefs(false);
 applyFilterBtns();
+updateTopFilterVisibility();
 applyLang();
+
+// Dismiss cold-launch Splash Screen smoothly
+(function dismissSplash() {
+  const splash = $("appSplash");
+  if (!splash) return;
+  setTimeout(() => {
+    splash.classList.add("is-done");
+    setTimeout(() => {
+      if (splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 380);
+  }, 360);
+})();
 
 function getCurrentBusSig() {
   if (!currentRoute || !currentRoute[currentDir]) return "";

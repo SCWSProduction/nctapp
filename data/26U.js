@@ -22,15 +22,15 @@ window.NCT_ROUTES.push({
     },
     "stops": [
       {"seq":1,"name_zh":"新聯灣碼頭","name_en":"San Luen Bay Pier","fare":"$3.6"},
-      {"seq":2,"name_zh":"新聯灣十九座","name_en":"San Luen Bay Block 19","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6","dt":-0.5},
-      {"seq":3,"name_zh":"新聯灣二十五座","name_en":"San Luen Bay Block 25","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6","dt":-0.5},
-      {"seq":4,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$3.6","dt":-0.5},
+      {"seq":2,"name_zh":"新聯灣十九座","name_en":"San Luen Bay Block 19","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6"},
+      {"seq":3,"name_zh":"新聯灣二十五座","name_en":"San Luen Bay Block 25","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6"},
+      {"seq":4,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$3.6"},
       {"seq":5,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$3.6"},
       {"seq":6,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$3.6"},
       {"seq":7,"name_zh":"新聯灣購物中心","name_en":"Link Walk","road":"聯新路","road_en":"Luen San Road","fare":"$3.6"},
-      {"seq":8,"name_zh":"新聯灣十座","name_en":"San Luen Bay Block 10","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6","dt":-0.5},
-      {"seq":9,"name_zh":"新聯灣十五座","name_en":"San Luen Bay Block 15","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6","dt":-0.5},
-      {"seq":10,"name_zh":"新聯灣碼頭","name_en":"San Luen Bay Pier","fare":"$3.6","dt":-0.5}
+      {"seq":8,"name_zh":"新聯灣十座","name_en":"San Luen Bay Block 10","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6"},
+      {"seq":9,"name_zh":"新聯灣十五座","name_en":"San Luen Bay Block 15","road":"南聯道","road_en":"Nam Luen Road","fare":"$3.6"},
+      {"seq":10,"name_zh":"新聯灣碼頭","name_en":"San Luen Bay Pier","fare":"$3.6"}
     ]
   }
 });

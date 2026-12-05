@@ -1,41 +1,60 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="light">
+<html lang="zh-HK" data-theme="light" data-app-version="20261205k">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#eef2f7" />
-  <title>NCT ETA</title>
+  <title>NCT App</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("nct_theme") || "system";
+        var dark = t === "dark" || (t !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest?v=20261205f" />
   <link rel="apple-touch-icon" href="assets/icon.png" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="NCT ETA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NCT App" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base.css" />
-  <link rel="stylesheet" href="assets/css/views.css" />
-  <link rel="stylesheet" href="assets/css/detail.css" />
-  <link rel="stylesheet" href="assets/css/nav.css" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261205f" />
+  <link rel="stylesheet" href="assets/css/views.css?v=20261205j" />
+  <link rel="stylesheet" href="assets/css/detail.css?v=20261205i" />
+  <link rel="stylesheet" href="assets/css/nav.css?v=20261205f" />
 </head>
 <body>
+  <!-- Splash Screen (Cold Launch / Reload) -->
+  <div id="appSplash" class="app-splash" aria-hidden="true">
+    <img src="assets/NCTLogo.png" alt="NCT App" class="splash-logo" />
+  </div>
   <div class="app-shell">
-    <!-- Top Header -->
-    <header class="top-header">
-      <div class="header-left">
-        <button id="backBtn" class="glass-circle-btn is-hidden" type="button" aria-label="Back">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <!-- Top iPhone Status Bar Progressive Blur Scrim -->
+    <div class="top-status-scrim" aria-hidden="true"></div>
+
+    <!-- Persistent Floating Top Controls (Back, Filter & Options) -->
+    <div class="floating-top-controls">
+      <button id="backBtn" class="glass-circle-btn is-hidden" type="button" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="floating-top-right">
+        <button id="topFilterBtn" class="glass-circle-btn filter-orb" type="button" aria-pressed="false" aria-label="Filter In-Service Routes">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
         </button>
-      </div>
-      <div class="header-center">
-        <img id="nctLogo" src="assets/NCTLogo.png" alt="NCT Logo" class="nct-logo" />
-      </div>
-      <div class="header-right">
         <button id="menuBtn" class="glass-circle-btn" type="button" aria-label="Options" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
         </button>
       </div>
-    </header>
+    </div>
 
     <!-- Active Mock Time Banner -->
     <div id="mockTimeBanner" class="mock-time-banner hidden">
@@ -48,16 +67,11 @@
     <!-- Tab 1: Home / Nearby Routes View -->
     <main id="homeView" class="view">
       <div class="section-bar">
-        <div class="section-bar-left">
-          <h1 id="nearbyTitle" class="section-title">鄰近路線</h1>
-          <button id="homeLocBtn" class="section-loc section-loc-btn" type="button" aria-label="Change Location">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span id="nearbyLocLabel"></span>
-            <svg class="loc-edit-icon" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </button>
-        </div>
-        <button id="homeFilterBtn" class="glass-circle-btn filter-orb" type="button" aria-pressed="false" aria-label="Filter In-Service Routes">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <h1 id="nearbyTitle" class="section-title">鄰近</h1>
+        <button id="homeLocBtn" class="section-loc section-loc-btn" type="button" aria-label="Change Location">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="nearbyLocLabel"></span>
+          <svg class="loc-edit-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </button>
       </div>
       <div id="nearbyList" class="route-list has-bottom-nav"></div>
@@ -66,16 +80,11 @@
     <!-- Tab 2: Favorites View -->
     <main id="favView" class="view hidden">
       <div class="section-bar">
-        <div class="section-bar-left">
-          <h1 id="favTitle" class="section-title">收藏路線</h1>
-          <button id="favLocBtn" class="section-loc section-loc-btn" type="button" aria-label="Change Location">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span id="favLocLabel"></span>
-            <svg class="loc-edit-icon" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </button>
-        </div>
-        <button id="favFilterBtn" class="glass-circle-btn filter-orb" type="button" aria-pressed="false" aria-label="Filter In-Service Routes">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <h1 id="favTitle" class="section-title">收藏</h1>
+        <button id="favLocBtn" class="section-loc section-loc-btn" type="button" aria-label="Change Location">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="favLocLabel"></span>
+          <svg class="loc-edit-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         </button>
       </div>
       <div id="favList" class="route-list has-bottom-nav"></div>
@@ -83,6 +92,9 @@
 
     <!-- Tab 3: Navigation (Point-to-Point Route Planner) -->
     <main id="navView" class="view hidden">
+      <div class="section-bar">
+        <h1 id="navPageTitle" class="section-title">行程</h1>
+      </div>
       <div class="nav-wrap has-bottom-nav">
         <div class="nav-search-card">
           <div class="nav-inputs-row">
@@ -126,6 +138,9 @@
 
     <!-- Tab 4: Notices (Coming Soon) -->
     <main id="noticesView" class="view hidden">
+      <div class="section-bar">
+        <h1 id="noticesPageTitle" class="section-title">通告</h1>
+      </div>
       <div class="placeholder-wrap has-bottom-nav">
         <div class="placeholder-card liquid-card">
           <div class="placeholder-icon">
@@ -139,23 +154,57 @@
 
     <!-- Tab 5: Search Routes View (Bottom Search Bar) -->
     <main id="searchView" class="view hidden">
+      <div class="section-bar">
+        <h1 id="searchPageTitle" class="section-title">搜尋</h1>
+      </div>
       <div id="searchList" class="route-list has-bottom-search"></div>
     </main>
 
-    <!-- Floating Bottom Search Dock (Search Tab Only) -->
+    <!-- Floating Bottom Search Dock + Custom Bus Route Keypad (Search Tab Only) -->
     <div id="bottomSearchDock" class="bottom-search-dock hidden">
-      <div class="bottom-search-inner">
-        <div class="liquid-search-field">
-          <svg class="search-field-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="searchInput" type="search" placeholder="搜尋路線編號" autocomplete="off" />
-          <button id="clearSearchBtn" class="search-clear-btn hidden" type="button" aria-label="Clear">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      <div class="bottom-search-stack">
+        <div class="bottom-search-inner">
+          <div class="liquid-search-field">
+            <svg class="search-field-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchInput" type="text" readonly tabindex="-1" inputmode="none" placeholder="搜尋路線編號" autocomplete="off" />
+          </div>
+          <button id="exitSearchBtn" class="glass-circle-btn lg search-exit-orb" type="button" aria-label="Exit Search">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <button id="searchFilterBtn" class="glass-circle-btn filter-orb lg" type="button" aria-pressed="false" aria-label="Filter In-Service Routes">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-        </button>
+        <div id="routeKeypad" class="route-keypad" aria-label="Route Number Keypad">
+          <div class="kp-num-grid">
+            <button class="kp-key kp-num" type="button" data-key="1">1</button>
+            <button class="kp-key kp-num" type="button" data-key="2">2</button>
+            <button class="kp-key kp-num" type="button" data-key="3">3</button>
+            <button class="kp-key kp-num" type="button" data-key="4">4</button>
+            <button class="kp-key kp-num" type="button" data-key="5">5</button>
+            <button class="kp-key kp-num" type="button" data-key="6">6</button>
+            <button class="kp-key kp-num" type="button" data-key="7">7</button>
+            <button class="kp-key kp-num" type="button" data-key="8">8</button>
+            <button class="kp-key kp-num" type="button" data-key="9">9</button>
+            <button id="kpClearBtn" class="kp-key kp-fn" type="button" data-action="clear" aria-label="Clear">清除</button>
+            <button class="kp-key kp-num" type="button" data-key="0">0</button>
+            <button class="kp-key kp-fn" type="button" data-action="backspace" aria-label="Backspace">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+            </button>
+          </div>
+          <div id="kpAlphaGrid" class="kp-alpha-grid"></div>
+        </div>
       </div>
+    </div>
+
+    <!-- Floating PWA Install Prompt Bar (shown on non-standalone browser load/refresh) -->
+    <div id="pwaInstallBar" class="pwa-install-bar hidden" role="dialog" aria-label="Install Web App">
+      <img src="assets/icon.png" alt="NCT App" class="pwa-bar-icon" />
+      <div class="pwa-bar-info">
+        <div id="pwaBarTitle" class="pwa-bar-title">安裝 NCT App</div>
+        <div id="pwaBarSub" class="pwa-bar-sub">加入主畫面獲得全螢幕體驗</div>
+      </div>
+      <button id="pwaInstallBtn" class="pwa-install-btn" type="button">安裝</button>
+      <button id="pwaCloseBtn" class="pwa-close-btn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
     <!-- Floating Glass Toast (Undo / Status Feedback) -->
@@ -179,7 +228,7 @@
           </button>
           <button class="nav-tab" type="button" data-tab="nav">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-            <span class="nav-label" data-label="nav">導航</span>
+            <span class="nav-label" data-label="nav">行程</span>
           </button>
           <button class="nav-tab" type="button" data-tab="notices">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -192,8 +241,9 @@
       </div>
     </nav>
 
-    <!-- Route Detail & ETA View -->
-    <main id="detailView" class="view hidden">
+    <!-- Route Detail & ETA View (Clipped Stage prevents overflow on desktop/landscape) -->
+    <div class="detail-stage">
+      <main id="detailView" class="view hidden">
       <div class="route-banner">
         <div class="route-banner-top">
           <div class="route-title-group">
@@ -225,7 +275,8 @@
 
       <!-- Stops Timeline -->
       <div id="stopsList" class="stops-list"></div>
-    </main>
+      </main>
+    </div>
 
     <!-- Options Popover (Top-Right Menu: Language, Theme, Discreet Mock Location) -->
     <div id="optionsModal" class="options-overlay hidden">
@@ -271,24 +322,46 @@
         </div>
         <div class="opt-divider"></div>
         <div class="opt-row">
-          <span id="optTzLabel" class="opt-label">時區</span>
-          <div class="glass-segment" style="--seg-count: 2;">
-            <div id="optTzIndicator" class="seg-indicator"></div>
-            <button id="optTzHk" class="seg-btn" type="button">香港</button>
-            <button id="optTzLocal" class="seg-btn" type="button">本機</button>
-          </div>
-        </div>
-        <div class="opt-row">
-          <span id="optMockTimeLabel" class="opt-label">模擬時間</span>
-          <div class="glass-segment" style="--seg-count: 2;">
-            <div id="optMockTimeIndicator" class="seg-indicator"></div>
-            <button id="optTimeLive" class="seg-btn" type="button">即時</button>
+          <span id="optTimeLabel" class="opt-label">時間</span>
+          <div class="glass-segment" style="--seg-count: 3;">
+            <div id="optTimeIndicator" class="seg-indicator"></div>
+            <button id="optTimeHk" class="seg-btn" type="button">香港</button>
+            <button id="optTimeLocal" class="seg-btn" type="button">本地</button>
             <button id="optTimeCustom" class="seg-btn" type="button">自訂</button>
           </div>
         </div>
         <div id="optMockTimeRow" class="opt-time-row hidden">
           <input id="mockDateTimeInput" class="opt-datetime-input" type="datetime-local" />
         </div>
+        <div class="opt-divider"></div>
+        <div class="opt-links-row">
+          <a class="opt-link-pill" href="https://github.com/SCWSProduction/nctapp/tree/main/data" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 0.5C5.37 0.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.9-.01 3.29 0 .32.22.7.82.58C20.57 22.3 24 17.8 24 12.5 24 5.87 18.63 0.5 12 0.5z"/></svg>
+            <span>GitHub Data</span>
+          </a>
+          <a class="opt-link-pill" href="https://sheung-mun-city.fandom.com/zh-hk/wiki/Main_Page" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Fandom Wiki</span>
+          </a>
+        </div>
+        <div class="opt-footer">
+          <div id="optVersionMeta" class="opt-footer-meta"></div>
+          <div id="optCopyright" class="opt-footer-copy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS Safari Add to Home Screen Guide Modal -->
+    <div id="iosInstallModal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet modal-sheet-compact">
+        <div class="modal-header">
+          <h2 id="iosInstallTitle">安裝 NCT App 至主畫面</h2>
+          <button id="closeIosInstallBtn" class="glass-circle-btn sm" type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="iosInstallBody" class="modal-body ios-install-body"></div>
       </div>
     </div>
 
@@ -473,13 +546,14 @@
   <script src="data/X22.js"></script>
   <script src="data/X30.js"></script>
   <script src="data/X32.js"></script>
-  <script src="assets/js/core.js"></script>
-  <script src="assets/js/nearby.js"></script>
-  <script src="assets/js/eta.js"></script>
-  <script src="assets/js/views.js"></script>
-  <script src="assets/js/nav.js"></script>
-  <script src="assets/js/detail.js"></script>
-  <script src="assets/js/modals.js"></script>
-  <script src="assets/js/main.js"></script>
+  <script charset="UTF-8" src="assets/js/rules.js?v=20261205h"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261205f"></script>
+  <script charset="UTF-8" src="assets/js/nearby.js?v=20261205f"></script>
+  <script charset="UTF-8" src="assets/js/eta.js?v=20261205i"></script>
+  <script charset="UTF-8" src="assets/js/views.js?v=20261205j"></script>
+  <script charset="UTF-8" src="assets/js/nav.js?v=20261205h"></script>
+  <script charset="UTF-8" src="assets/js/detail.js?v=20261205k"></script>
+  <script charset="UTF-8" src="assets/js/modals.js?v=20261205i"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261205f"></script>
 </body>
 </html>

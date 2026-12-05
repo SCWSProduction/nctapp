@@ -242,14 +242,27 @@ function computeRouteState(route, dirKey, dirObj) {
     });
   }
 
+  const demandProfile = typeof getRouteDemandProfile === "function"
+    ? getRouteDemandProfile(route)
+    : { type: "常", hubs: [] };
+  const isWeekendOrPH = now.getDay() === 0 || now.getDay() === 6 || isPublicHolidayGMT8(now);
+
   allTrips.sort((a, b) => a.depMins - b.depMins);
+  // Compute real headway gap from previous non-ghost, non-broken-down trip (includes joint-op partners!)
   for (let i = 0; i < allTrips.length; i++) {
     const cur = allTrips[i];
+    let prevReal = null;
+    for (let j = i - 1; j >= 0; j--) {
+      if (allTrips[j].cond.kind !== "ghost" && allTrips[j].cond.kind !== "breakdown") {
+        prevReal = allTrips[j];
+        break;
+      }
+    }
+    cur.gapAhead = prevReal ? Math.max(1, cur.depMins - prevReal.depMins) : 15;
+
     if (cur.cond.kind === "turtle" || cur.cond.kind === "jam") {
-      const prev = i > 0 ? allTrips[i - 1] : null;
-      const gapAhead = prev ? cur.depMins - prev.depMins : 15;
       const rExtra = tripRand(`ss|${dateStamp}|${route.route}|${cur.depMins}`);
-      if (gapAhead >= 12 || rExtra < 0.35) {
+      if (cur.gapAhead >= 12 || rExtra < 0.35) {
         cur.cond = {
           kind: cur.cond.kind === "jam" ? "jamHeavy" : "superSlow",
           speedMult: 1.68,
@@ -257,6 +270,18 @@ function computeRouteState(route, dirKey, dirObj) {
           switchAt: cur.cond.switchAt
         };
       }
+    }
+  }
+  // Heavy passenger load (starved / huge gap) slightly slows boarding so trailing lighter bus / partner can overtake
+  for (let i = 0; i < allTrips.length; i++) {
+    const cur = allTrips[i];
+    if (cur.cond.kind === "normal" && (demandProfile.type === "陰" || cur.gapAhead >= 22)) {
+      cur.cond = {
+        kind: "normal",
+        speedMult: 1.1,
+        speedMult2: 1.1,
+        switchAt: 999
+      };
     }
   }
   for (let i = 1; i < allTrips.length; i++) {
@@ -270,6 +295,66 @@ function computeRouteState(route, dirKey, dirObj) {
     ) {
       cur.cond = { kind: "superFast", speedMult: 0.65, speedMult2: 0.65, switchAt: 999 };
     }
+  }
+
+  function computeTripLoad(trip, stopIdx) {
+    const hr = Math.floor(trip.depMins / 60) % 24;
+    const isPeak = (hr >= 7 && hr < 10) || (hr >= 17 && hr < 20);
+    const isOffNight = hr < 6 || hr >= 23;
+    const frac = totalStops > 1 ? stopIdx / (totalStops - 1) : 0.5;
+    const dtype = demandProfile.type || "常";
+
+    // Base demand rate per minute by route personality
+    let rate = 0.085;
+    if (dtype === "陰") rate = 0.16;
+    else if (dtype === "面") rate = 0.032;
+    else if (dtype === "頹") rate = 0.025;
+    else if (dtype === "假") rate = isWeekendOrPH ? 0.145 : 0.04;
+    else if (dtype === "散") rate = 0.18;
+    else if (dtype === "聚") rate = 0.11;
+
+    // Time-of-day multiplier
+    const timeMult = dtype === "假"
+      ? (isWeekendOrPH ? (hr >= 10 && hr < 20 ? 1.35 : 0.85) : 0.7)
+      : (isPeak ? 1.45 : (isOffNight ? 0.55 : 1.0));
+
+    // Stop-position curve
+    let posMult = 1.0;
+    if (dtype === "散") {
+      // Dispersal: packed from stop 0, gradually empties
+      posMult = Math.max(0.25, 1.45 - frac * 1.15);
+    } else if (dtype === "聚") {
+      // Hub-concentrated: jumps sharply after hub stops
+      const hubs = demandProfile.hubs || [];
+      let passedHub = false;
+      for (let k = 0; k <= stopIdx && k < dirObj.stops.length; k++) {
+        const sn = dirObj.stops[k].name_zh || "";
+        if (hubs.length > 0 ? hubs.some((h) => sn.includes(h)) : (sn.includes("轉車站") || sn.includes("機場") || sn.includes("總站"))) {
+          if (k > 0 && k < totalStops - 1) passedHub = true;
+        }
+      }
+      posMult = passedHub ? (frac > 0.85 ? 0.65 : 1.35) : (frac < 0.2 ? 0.55 : 0.85);
+    } else {
+      // Bell curve: low at first/last stops, highest across middle 30%–75%
+      posMult = 0.45 + 0.95 * Math.sin(Math.min(1, Math.max(0, frac)) * Math.PI);
+    }
+
+    // Gap-ahead & bus-bunching physics (joint-op partners already factored into trip.gapAhead!)
+    const effGap = Math.min(26, Math.max(2, trip.gapAhead || 12));
+    let score = rate * effGap * timeMult * posMult;
+
+    // Couple with speed condition (slow buses scooped passengers; trailing superFast is empty)
+    if (trip.cond.kind === "superSlow" || trip.cond.kind === "jamHeavy") score += 0.4;
+    else if (trip.cond.kind === "turtle" || trip.cond.kind === "jam") score += 0.2;
+    else if (trip.cond.kind === "superFast") score *= 0.5;
+
+    // Deterministic slight per-trip jitter
+    const jitter = (tripRand(`ld|${dateStamp}|${route.route}|${dirKey}|${trip.depMins}`) - 0.5) * 0.22;
+    score += jitter;
+
+    if (score >= 1.85) return 3;
+    if (score >= 0.9) return 2;
+    return 1;
   }
 
   for (const trip of allTrips) {
@@ -381,6 +466,10 @@ function computeRouteState(route, dirKey, dirObj) {
         }
       }
 
+      const load = (isNctTrip && trip.hasDeparted && status !== "scheduled" && status !== "interrupted")
+        ? computeTripLoad(trip, stopIdx)
+        : 0;
+
       results.push({
         diff,
         arrMins,
@@ -390,7 +479,8 @@ function computeRouteState(route, dirKey, dirObj) {
         isLastBus: trip.depMins === maxDepMins,
         status,
         breakStopZh,
-        breakStopEn
+        breakStopEn,
+        load
       });
     }
     results.sort((a, b) => a.diff - b.diff);
@@ -425,4 +515,16 @@ function renderOpTags(ops) {
   return normalizeOps(ops)
     .map((op) => `<span class="op-tag ${op === "NCT" ? "nct" : "pib"}">${op}</span>`)
     .join("");
+}
+
+function loadBadgeHtml(load) {
+  if (!load || load < 1 || load > 3) return "";
+  const sitSvg = `<svg class="load-person" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="7.2" cy="3.2" r="1.65"/><path d="M5.4 6.2c0-.7.55-1.2 1.25-1.2h.4c.7 0 1.2.45 1.3 1.1l.3 2.1h2.25c.6 0 1.1.45 1.1 1.05V13a.85.85 0 0 1-1.7 0v-2.75H7.2c-.85 0-1.5-.6-1.65-1.45L5.4 6.2z"/><path d="M4.2 7.2a.7.7 0 0 1 .7.7v3.2h3.1a.7.7 0 1 1 0 1.4H4.2a.7.7 0 0 1-.7-.7V7.9a.7.7 0 0 1 .7-.7z" opacity="0.65"/></svg>`;
+  const standSvg = `<svg class="load-person" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="8" cy="2.8" r="1.65"/><path d="M5.6 6.2c0-.75.6-1.35 1.35-1.35h2.1c.75 0 1.35.6 1.35 1.35v3.1a.75.75 0 0 1-1.5 0V6.9h-.25v6.4a.75.75 0 0 1-1.5 0V9.7h-.1v3.6a.75.75 0 0 1-1.5 0V6.2z"/></svg>`;
+  const title = load === 1
+    ? (lang === "zh" ? "載客量：低（尚餘大量座位）" : "Load: Low (Seats available)")
+    : load === 2
+      ? (lang === "zh" ? "載客量：中（尚餘少量座位）" : "Load: Moderate (Limited seats)")
+      : (lang === "zh" ? "載客量：高（只餘企位）" : "Load: High (Standing only)");
+  return `<span class="load-badge lv${load}" title="${title}" aria-label="${title}">${load === 3 ? standSvg : sitSvg}<span class="load-bars"><i class="${load >= 1 ? "on" : ""}"></i><i class="${load >= 2 ? "on" : ""}"></i><i class="${load >= 3 ? "on" : ""}"></i></span></span>`;
 }
