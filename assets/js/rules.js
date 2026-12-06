@@ -218,7 +218,6 @@ function normalizeTagStopName(name) {
 function applyAllRouteRules(routeList) {
   if (!Array.isArray(routeList)) return;
   routeList.forEach((r) => {
-    const isNct = Array.isArray(r.operators) ? r.operators.includes("NCT") : r.operators === "NCT";
     ["y", "z"].forEach((dk) => {
       const dirObj = r[dk];
       if (!dirObj || !Array.isArray(dirObj.stops)) return;
@@ -233,31 +232,26 @@ function applyAllRouteRules(routeList) {
           if (computedDt !== 0) s.dt = computedDt;
         }
 
-        // 動態計算地標 tags（僅 NCT 路線，且排除該方向本身已停靠嘅精確站名或同根站名）
-        if (!isNct) {
-          s.tags = [];
-          s.tags_en = [];
-        } else {
-          const zhOut = [];
-          const enOut = [];
-          const seen = new Set();
-          for (const rule of LANDMARK_TAG_RULES) {
-            if (!rule.match(s)) continue;
-            for (const item of rule.add) {
-              if (dirStopExactNames.has(item.zh)) continue;
-              const normItem = normalizeTagStopName(item.zh);
-              if (normItem && dirStopNormNames.has(normItem)) continue;
-              if (seen.has(item.zh)) continue;
-              seen.add(item.zh);
-              zhOut.push(item.zh);
-              enOut.push(item.en);
-              if (zhOut.length >= 3) break;
-            }
+        // 動態計算地標 tags（排除該方向本身已停靠嘅精確站名或同根站名；非 NCT 路線於 detail.js 僅喺 devMode 顯示）
+        const zhOut = [];
+        const enOut = [];
+        const seen = new Set();
+        for (const rule of LANDMARK_TAG_RULES) {
+          if (!rule.match(s)) continue;
+          for (const item of rule.add) {
+            if (dirStopExactNames.has(item.zh)) continue;
+            const normItem = normalizeTagStopName(item.zh);
+            if (normItem && dirStopNormNames.has(normItem)) continue;
+            if (seen.has(item.zh)) continue;
+            seen.add(item.zh);
+            zhOut.push(item.zh);
+            enOut.push(item.en);
             if (zhOut.length >= 3) break;
           }
-          s.tags = zhOut;
-          s.tags_en = enOut;
+          if (zhOut.length >= 3) break;
         }
+        s.tags = zhOut;
+        s.tags_en = enOut;
       });
     });
   });

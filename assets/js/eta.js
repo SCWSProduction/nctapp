@@ -177,14 +177,25 @@ function getRgSchedule(dateStamp, dayObjDate) {
         const dKey = pickDayKey(dObj.departures, dayObjDate);
         const times = dKey && dObj.departures[dKey] ? dObj.departures[dKey][RG_CONFIG.op] : null;
         if (!Array.isArray(times)) return;
-        const estDur = Math.max(10, Math.round(dObj.stops.length * (isN ? 1.0 : 1.3)));
+        const cb = buildCumBaseForStops(dObj.stops, isN);
+        const totalBase = cb[cb.length - 1] || 15;
+        const startTerm = dObj.stops[0]?.name_zh || "";
+        const endTerm = dObj.stops[dObj.stops.length - 1]?.name_zh || "";
         times.forEach((tStr) => {
           const clean = String(tStr).replace(/†/g, "");
           const dm = parseHHMMToMins(clean, isN);
           if (dm === null) return;
           if (!isN && (dm < 360 || dm > 1320)) return;
           if (isN && dm > 360) return;
-          candidates.push({ key: `${r.route}|${dk}|${clean}`, depMins: dm, endMins: dm + estDur });
+          const rgCond = getTripCondition(routeId(r), dk, dateStamp, clean, dm, RG_CONFIG.op, dObj.stops.length, null, true);
+          const rgDur = Math.ceil(getElapsedForBase(totalBase, rgCond));
+          candidates.push({
+            key: `${r.route}|${dk}|${clean}`,
+            depMins: dm,
+            endMins: dm + rgDur,
+            startTerm,
+            endTerm
+          });
         });
       });
     });
@@ -192,10 +203,20 @@ function getRgSchedule(dateStamp, dayObjDate) {
 
   candidates.sort((a, b) => a.depMins - b.depMins);
   let busyUntil = -Infinity;
+  let lastEndTerm = "";
+  let streak = 0;
   for (const c of candidates) {
-    if (c.depMins >= busyUntil + 5) {
+    let reqGap = 0;
+    if (lastEndTerm !== "") {
+      if (lastEndTerm !== c.startTerm) reqGap = streak >= 3 ? 35 : 25;
+      else reqGap = streak >= 3 ? 30 : 12;
+    }
+    if (c.depMins >= busyUntil + reqGap) {
+      if (busyUntil > -Infinity && (c.depMins - busyUntil) >= 30) streak = 0;
       picked.add(c.key);
       busyUntil = c.endMins;
+      lastEndTerm = c.endTerm;
+      streak += 1;
     }
   }
   _rgScheduleCache.set(dateStamp, picked);
@@ -223,8 +244,8 @@ function getTripCondition(routeNum, dirKey, dateStamp, depTimeStr, depMins, op, 
 
   if (traits && traits.size > 0) {
     if (traits.has("vintage")) {
-      pBreakdown = isPeak ? 0.075 : 0.06;
-      pTurtle += 0.04;
+      pBreakdown = isPeak ? 0.045 : 0.035;
+      pTurtle += 0.025;
     }
     if (traits.has("flaky")) {
       pGhost *= 2.5;
@@ -394,48 +415,6 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
       return true;
     });
 
-    // "spam" trait: insert live-only extra trips between timetable departures
-    const spamExtras = [];
-    opTraitsMap.forEach((tr, op) => {
-      if (!tr || !tr.has("spam")) return;
-      const opTrips = dayBatch.filter((t) => t.op === op && !t.isPartner).sort((a, b) => a.depMins - b.depMins);
-      for (let i = 0; i < opTrips.length - 1; i++) {
-        const a = opTrips[i];
-        const b = opTrips[i + 1];
-        const gap = b.depMins - a.depMins;
-        if (gap < 8) continue;
-        const hr = Math.floor(a.rawDepMins / 60) % 24;
-        if (hr < 7 || hr >= 22) continue;
-        const isPeak = (hr >= 7 && hr < 10) || (hr >= 17 && hr < 20);
-        const pSpam = isPeak ? 0.35 : 0.18;
-        if (tripRand(`spam|${tripDateStamp}|${routeSeed}|${dirKey}|${op}|${a.rawDepMins}`) < pSpam) {
-          const midDep = a.depMins + Math.round(gap / 2);
-          if (nowMins >= midDep) {
-            spamExtras.push({
-              depMins: midDep,
-              rawDepMins: a.rawDepMins + Math.round(gap / 2),
-              effectiveDepMins: midDep,
-              depDelay: 0,
-              hasDeparted: true,
-              op,
-              cond: { kind: "normal", speedMult: 1.0, speedMult2: 1.0, switchAt: 999 },
-              variant: "",
-              isOwn: true,
-              isPartner: false,
-              isOwnLastBus: false,
-              isSpam: true,
-              tripDateStamp,
-              stopCumMap: null,
-              partnerCumBase: null,
-              partnerToMainIdx: null,
-              partnerRoute: null
-            });
-          }
-        }
-      }
-    });
-    if (spamExtras.length > 0) dayBatch.push(...spamExtras);
-
     ownTrips.push(...dayBatch);
   }
 
@@ -457,7 +436,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
   } else if (!isNight && now.getHours() >= 2 && now.getHours() < 4) {
     nextDayKey = pickDayKey(dirObj.departures, now);
     if (nextDayKey && dirObj.departures[nextDayKey]) {
-      pushOwnTripsForDay(dirObj.departures[nextDayKey], routeId(route), selfMode, getDateStampGMT8(now), 1440, 360);
+      pushOwnTripsForDay(dirObj.departures[nextDayKey], routeId(route), selfMode, getDateStampGMT8(now), 1440, 360, now);
     }
   }
 
@@ -477,13 +456,16 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     if (inbDepGroup) {
       const inbCumTotal = buildCumBase(inbDirObj.stops)[inbDirObj.stops.length - 1] || 0;
       const inbStopsCount = inbDirObj.stops.length;
+      const inbRgSet = getRgSchedule(primaryStamp, primaryDate);
       const inbTrips = [];
       Object.keys(inbDepGroup).forEach((op) => {
+        const inbTraits = typeof getTripTraits === "function" ? getTripTraits(route, op) : new Set();
         (inbDepGroup[op] || []).forEach((tStr) => {
           const clean = String(tStr).replace(/†/g, "");
           const dm = parseHHMMToMins(clean, isNight);
           if (dm === null) return;
-          const ic = getTripCondition(routeId(route), inbDirKey, primaryStamp, clean, dm, op, inbStopsCount);
+          const inbIsRg = (typeof RG_CONFIG !== "undefined" && RG_CONFIG && op === RG_CONFIG.op && inbRgSet.has(`${route.route}|${inbDirKey}|${clean}`));
+          const ic = getTripCondition(routeId(route), inbDirKey, primaryStamp, clean, dm, op, inbStopsCount, inbTraits, inbIsRg);
           const driveMins = ic.kind === "breakdown" ? 999 : getElapsedForBase(inbCumTotal, ic);
           inbTrips.push({
             depMins: dm,
@@ -540,6 +522,56 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     }
   }
 
+  // "spam" trait: insert live-only extra trips AFTER inbound knock-on so regular trips are unaffected
+  const spamGroups = new Map();
+  ownTrips.forEach((t) => {
+    if (t.isPartner || t.isSpam) return;
+    const key = `${t.tripDateStamp}|${t.op}`;
+    if (!spamGroups.has(key)) spamGroups.set(key, { tripDateStamp: t.tripDateStamp, op: t.op, list: [] });
+    spamGroups.get(key).list.push(t);
+  });
+  const spamExtras = [];
+  spamGroups.forEach(({ tripDateStamp, op, list }) => {
+    const tr = typeof getTripTraits === "function" ? getTripTraits(route, op) : null;
+    if (!tr || !tr.has("spam")) return;
+    list.sort((a, b) => a.depMins - b.depMins);
+    for (let i = 0; i < list.length - 1; i++) {
+      const a = list[i];
+      const b = list[i + 1];
+      const gap = b.depMins - a.depMins;
+      if (gap < 8) continue;
+      const hr = Math.floor(a.rawDepMins / 60) % 24;
+      if (hr < 7 || hr >= 22) continue;
+      const isPeak = (hr >= 7 && hr < 10) || (hr >= 17 && hr < 20);
+      const pSpam = isPeak ? 0.35 : 0.18;
+      if (tripRand(`spam|${tripDateStamp}|${routeId(route)}|${dirKey}|${op}|${a.rawDepMins}`) < pSpam) {
+        const midDep = a.depMins + Math.round(gap / 2);
+        if (nowMins >= midDep) {
+          spamExtras.push({
+            depMins: midDep,
+            rawDepMins: a.rawDepMins + Math.round(gap / 2),
+            effectiveDepMins: midDep,
+            depDelay: 0,
+            hasDeparted: true,
+            op,
+            cond: { kind: "normal", speedMult: 1.0, speedMult2: 1.0, switchAt: 999 },
+            variant: "",
+            isOwn: true,
+            isPartner: false,
+            isOwnLastBus: false,
+            isSpam: true,
+            tripDateStamp,
+            stopCumMap: null,
+            partnerCumBase: null,
+            partnerToMainIdx: null,
+            partnerRoute: null
+          });
+        }
+      }
+    }
+  });
+  if (spamExtras.length > 0) ownTrips.push(...spamExtras);
+
   ownTrips.sort((a, b) => a.effectiveDepMins - b.effectiveDepMins);
   // Compute real headway gap from previous non-ghost, non-broken-down trip (includes joint-op partners!)
   for (let i = 0; i < ownTrips.length; i++) {
@@ -558,11 +590,11 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
 
     if (cur.cond.kind === "turtle" || cur.cond.kind === "jam") {
       const rExtra = tripRand(`ss|${cur.tripDateStamp}|${route.route}|${cur.rawDepMins}`);
-      if (cur.gapAhead >= 12 || rExtra < 0.35) {
+      if ((cur.gapAhead >= 18 && rExtra < 0.45) || rExtra < 0.20) {
         cur.cond = {
           kind: cur.cond.kind === "jam" ? "jamHeavy" : "superSlow",
-          speedMult: 1.68,
-          speedMult2: cur.cond.kind === "jam" ? cur.cond.speedMult2 : 1.68,
+          speedMult: 1.45,
+          speedMult2: cur.cond.kind === "jam" ? cur.cond.speedMult2 : 1.45,
           switchAt: cur.cond.switchAt
         };
       }
@@ -586,10 +618,10 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     const gap = cur.effectiveDepMins - prev.effectiveDepMins;
     if (
       (prev.cond.kind === "turtle" || prev.cond.kind === "superSlow" || prev.cond.kind === "jam" || prev.cond.kind === "jamHeavy") &&
-      gap <= 20 &&
+      gap <= 15 &&
       (cur.cond.kind === "normal" || cur.cond.kind === "fast")
     ) {
-      cur.cond = { kind: "superFast", speedMult: 0.65, speedMult2: 0.65, switchAt: 999 };
+      cur.cond = { kind: "superFast", speedMult: 0.80, speedMult2: 0.80, switchAt: 999 };
     }
   }
 
@@ -851,7 +883,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
       const scheduledArrMins = trip.depMins + stopCum;
       let arrMins;
       if (!trip.hasDeparted) {
-        if (!isNctTrip && trip.depDelay > 0) {
+        if (!showAll && trip.depDelay > 0) {
           // Non-NCT keeps original scheduled time / holds at scheduled travel time until it actually departs
           arrMins = nowMins >= trip.depMins ? (nowMins + stopCum) : scheduledArrMins;
         } else {
