@@ -11,8 +11,8 @@ window.NCT_ROUTES.push({
     "z": {"short_zh":"鹿湖 (交易廣場)","short_en":"Deer Lake (Exchange Square)","full_zh":"鹿湖 (交易廣場) 總站","full_en":"Deer Lake (Exchange Square) B/T"}
   },
   "notes": {
-    "zh": ["只在八水博覽館舉行指定大型活動散場時提供服務（活動完結後約15分鐘起開出）。"],
-    "en": ["Operates only after designated major events at AcquaVista-Expo (departing approx. 15 mins after event ends)."]
+    "zh": ["只於八水博覽館舉行指定大型活動散場時提供服務（活動完結後約 15 分鐘起開出）。"],
+    "en": ["Operates only after designated major events at AcquaVista-Expo (departing approx. 15 mins after the event ends)."]
   },
   "y": {
     "dest": {"short_zh":"鹿湖 (交易廣場)","short_en":"Deer Lake (Exchange Square)","full_zh":"鹿湖 (交易廣場) 總站","full_en":"Deer Lake (Exchange Square) B/T"},

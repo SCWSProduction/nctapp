@@ -363,6 +363,36 @@
   font-weight: 800;
 }
 
+.nav-leg-badge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav-route-slash {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.nav-more-pill {
+  height: 26px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
 .nav-mini-track {
   display: flex;
   flex-direction: column;
@@ -506,6 +536,43 @@
   flex-shrink: 0;
 }
 
+.nav-leg-alt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.nav-leg-alt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nav-leg-alt-row .route-badge.sm {
+  min-width: 38px;
+  height: 22px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  padding: 0 6px;
+}
+
+.nav-leg-alt-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .nav-toggle-row {
   cursor: default;
   min-height: 28px;
@@ -532,7 +599,8 @@
   padding: 4px 6px;
 }
 
-.nav-transfer-bar {
+.nav-transfer-bar,
+.nav-walk-bar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -544,4 +612,69 @@
   font-size: 12px;
   color: var(--text-muted);
   font-weight: 600;
+}
+
+.nav-walk-icon {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+
+/* Floating Manual Refresh Button on Nav Tab (above PWA install bar) */
+.nav-refresh-fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + max(0px, env(safe-area-inset-bottom) - 10px));
+  transform: translateX(-50%);
+  z-index: 41;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  color: var(--blue);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: var(--glass-highlight), var(--glass-shadow), 0 0 0 0.5px var(--glass-ring);
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: navRefreshIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background 0.16s ease;
+}
+
+@keyframes navRefreshIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.nav-refresh-fab:active {
+  transform: translateX(-50%) scale(0.93);
+  background: var(--blue-soft);
+}
+
+.nav-refresh-fab.is-spinning svg {
+  animation: navRefreshSpin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell:has(#detailView:not(.hidden)) .nav-refresh-fab,
+.app-shell:has(#navDetailModal:not(.hidden)) .nav-refresh-fab,
+.nav-refresh-fab.is-suppressed {
+  display: none !important;
+}
+
+@keyframes navRefreshSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

@@ -462,10 +462,11 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
 .search-exit-orb {
   width: 48px;
   height: 48px;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(26px) saturate(190%);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow), 0 0 0 0.5px var(--glass-ring);
 }
 
 .bottom-search-stack {
@@ -473,11 +474,21 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
   flex-direction: column;
   gap: 8px;
   pointer-events: auto;
-  animation: dockIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: none;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bottom-search-dock.is-open .bottom-search-stack {
+  opacity: 1;
+  transform: none;
 }
 
 .bottom-search-dock.closing .bottom-search-stack {
-  animation: dockOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.4, 0, 1, 1);
 }
 
 .route-keypad {
@@ -486,13 +497,14 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
   gap: 9px;
   padding: 10px;
   border-radius: 24px;
-  background: var(--glass-bg-strong);
+  background: var(--glass-bg);
   backdrop-filter: blur(28px) saturate(200%);
   -webkit-backdrop-filter: blur(28px) saturate(200%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  box-shadow: var(--glass-highlight), var(--glass-shadow), 0 0 0 0.5px var(--glass-ring);
   user-select: none;
   -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
 .kp-num-grid {
@@ -508,6 +520,8 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
   gap: 7px;
   max-height: 237px;
   overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   padding-left: 7px;
   border-left: 1px solid var(--border);
 }
@@ -525,6 +539,7 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: var(--glass-highlight), 0 2px 6px rgba(15, 23, 42, 0.06);
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, opacity 0.14s ease;
 }
@@ -587,43 +602,17 @@ html.keyboard-open .liquid-nav-wrap {
   pointer-events: auto;
 }
 
-@keyframes dockIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.bottom-search-dock.closing .bottom-search-inner {
-  animation: dockOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
-@keyframes dockOut {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-}
-
 .liquid-search-field {
   flex: 1;
   min-width: 0;
   height: 48px;
   padding: 0 15px;
   border-radius: 999px;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(26px) saturate(190%);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  box-shadow: var(--glass-highlight), var(--glass-shadow), 0 0 0 0.5px var(--glass-ring);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -831,6 +820,7 @@ html.keyboard-open .liquid-nav-wrap {
   background: rgba(15, 23, 42, 0.18);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+  touch-action: none;
   animation: fadeIn 0.16s ease;
 }
 
@@ -1023,7 +1013,7 @@ html.keyboard-open .liquid-nav-wrap {
 
 .opt-links-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 
@@ -1031,15 +1021,17 @@ html.keyboard-open .liquid-nav-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 6px 8px;
+  gap: 4px;
+  padding: 6px 6px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
   color: var(--text);
+  font-family: inherit;
   font-size: 11.5px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
   transition: transform 0.14s ease, background 0.14s ease;
 }
 

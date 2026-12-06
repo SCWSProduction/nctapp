@@ -5,6 +5,31 @@ let navSort = "smart"; // "smart" | "fastest" | "cheapest"
 let navActiveField = null; // "origin" | "dest"
 let navLastPlans = [];
 let returnToNavPlan = null;
+let navRenderedOrigin = "";
+let navRenderedDest = "";
+let navRenderedSig = "";
+
+function buildNavPlansSig(plans) {
+  if (!Array.isArray(plans) || plans.length === 0) return "";
+  return plans.map((p) => {
+    const seqKey = p.legs.map((l, i) => {
+      const opts = (p.legOptions && p.legOptions[i]) || [l];
+      return opts.map((o) => `${routeId(o.route)}:${o.dirKey}`).join("/");
+    }).join(">");
+    return `${seqKey}|${p.hasService ? 1 : 0}|${p.totalMins}|${p.estArrTime || ""}`;
+  }).join(";");
+}
+
+function checkNavHasUpdates() {
+  if (!navRenderedDest) return;
+  const refreshBtn = $("navRefreshBtn");
+  if (!refreshBtn || !refreshBtn.classList.contains("hidden")) return;
+  const { status, plans } = computeNavPlans(navRenderedOrigin, navRenderedDest);
+  const nextSig = status === "ok" ? buildNavPlansSig(plans) : status;
+  if (nextSig !== navRenderedSig) {
+    refreshBtn.classList.remove("hidden");
+  }
+}
 
 function parseFareNum(fareStr) {
   if (!fareStr) return 0;
@@ -14,14 +39,16 @@ function parseFareNum(fareStr) {
 
 function scoreToWalkMins(score) {
   if (score >= 95) return 0;
-  if (score >= 86) return 3;
-  if (score >= 78) return 4;
-  return 6;
+  if (score >= 86) return 2;
+  if (score >= 78) return 3;
+  return 4;
 }
 
 function updateNavOriginPlaceholder() {
-  const node = stopIndex.get(mockLocation);
-  const locLabel = node ? (lang === "zh" ? node.name_zh : (node.name_en || node.name_zh)) : mockLocation;
+  const { anchorNode } = findNearbyMatches(mockLocation);
+  const locLabel = anchorNode
+    ? (lang === "zh" ? anchorNode.name_zh : (anchorNode.name_en || anchorNode.name_zh))
+    : mockLocation;
   $("navOriginInput").placeholder = lang === "zh"
     ? `目前位置：${locLabel}`
     : `Current: ${locLabel}`;
@@ -41,26 +68,14 @@ function renderNavSuggestions(field) {
     return;
   }
 
-  const matches = [];
-  for (const [name, node] of stopIndex.entries()) {
-    const hitName = name.toLowerCase().includes(q) || node.name_en.toLowerCase().includes(q);
-    const hitTag = !hitName && (
-      [...node.tags].some((t) => t.toLowerCase().includes(q)) ||
-      [...node.tags_en].some((t) => t.toLowerCase().includes(q))
-    );
-    if (hitName || hitTag) {
-      matches.push({ node });
-      if (matches.length >= 7) break;
-    }
-  }
-
-  if (matches.length === 0 || (matches.length === 1 && (matches[0].node.name_zh.toLowerCase() === q || matches[0].node.name_en.toLowerCase() === q))) {
+  const matches = searchStopSuggestions(q, 7);
+  if (matches.length === 0 || (matches.length === 1 && (matches[0].name_zh.toLowerCase() === q || matches[0].name_en.toLowerCase() === q))) {
     box.classList.add("hidden");
     box.innerHTML = "";
     return;
   }
 
-  box.innerHTML = matches.map(({ node }) => {
+  box.innerHTML = matches.map((node) => {
     const label = lang === "zh" ? node.name_zh : (node.name_en || node.name_zh);
     return `<button class="nav-sug-item" type="button" data-loc="${label}"><span>${label}</span></button>`;
   }).join("");
@@ -109,12 +124,26 @@ function computeNavPlans(originQuery, destQuery) {
 
   const oAnchor = oRes.anchorNode?.name_zh;
   const dAnchor = dRes.anchorNode?.name_zh;
-  if (
-    (oAnchor && dAnchor && oAnchor === dAnchor) ||
+  if (oAnchor && dAnchor && oAnchor === dAnchor) {
+    return { status: "too_close", plans: [] };
+  }
+  const isVeryNear = Boolean(
     (dAnchor && (oMatch.get(dAnchor) || 0) >= 80) ||
     (oAnchor && (dMatch.get(oAnchor) || 0) >= 80)
-  ) {
-    return { status: "too_close", plans: [] };
+  );
+
+  const walkTransferCache = new Map();
+  function getWalkTransferStops(stopName) {
+    if (!stopName) return [];
+    if (!walkTransferCache.has(stopName)) {
+      const m = findNearbyMatches(stopName).matchedNames;
+      const list = [];
+      for (const [other, sc] of m.entries()) {
+        if (other !== stopName && sc >= 80) list.push(other);
+      }
+      walkTransferCache.set(stopName, list);
+    }
+    return walkTransferCache.get(stopName);
   }
 
   const stateCache = new Map();
@@ -196,6 +225,47 @@ function computeNavPlans(originQuery, destQuery) {
     return true;
   }
 
+  const normStop = (s) => (typeof normalizeTagStopName === "function" ? normalizeTagStopName(s) : String(s || "").trim());
+  const oNorm = normStop(oAnchor || originQuery);
+  const dNorm = normStop(dAnchor || destQuery);
+
+  const directRdSet = new Set();
+  raptorRouteDirs.forEach((rd, rdIdx) => {
+    const stops = rd.dirObj.stops;
+    let firstO = Infinity;
+    let lastD = -1;
+    for (let i = 0; i < stops.length; i++) {
+      const sn = stops[i].name_zh;
+      if (!sn) continue;
+      if (oMatch.has(sn) && i < stops.length - 1 && i < firstO) firstO = i;
+      if (dMatch.has(sn) && i > firstO) lastD = i;
+    }
+    if (lastD > firstO) directRdSet.add(rdIdx);
+  });
+
+  function pickBoardableEta(etas, minWaitMins) {
+    const valid = (etas || []).filter((e) => e.status !== "interrupted");
+    if (valid.length === 0) return null;
+    // Prefer catchable non-ghost bus (skip diff < minWaitMins and scheduled diff <= 1)
+    const catchableLive = valid.find((e) => e.diff >= minWaitMins && !(e.status === "scheduled" && e.diff <= 1));
+    if (catchableLive) return { eta: catchableLive, waitMins: Math.max(0, catchableLive.diff - minWaitMins), suspectedGhost: false };
+    const catchableAny = valid.find((e) => e.diff >= minWaitMins);
+    if (catchableAny) {
+      return {
+        eta: catchableAny,
+        waitMins: Math.max(0, catchableAny.diff - minWaitMins),
+        suspectedGhost: catchableAny.status === "scheduled" && catchableAny.diff <= 1
+      };
+    }
+    // All listed buses arrive before user can walk to stop: keep route in-service with realistic wait fallback
+    const last = valid[valid.length - 1];
+    return {
+      eta: last,
+      waitMins: 5,
+      suspectedGhost: last.status === "scheduled" && last.diff <= 1
+    };
+  }
+
   function runRaptor(liveOnly) {
     const bestPlansBySeq = new Map(); // seqKey -> plan
     const TRANSFER_WALK = 2;
@@ -205,6 +275,17 @@ function computeNavPlans(originQuery, destQuery) {
     let prevLabels = new Map();
 
     function recordPlan(legs, walkO, walkD, totalMins, transferWalkTotal) {
+      const firstBoardNorm = normStop(legs[0].boardStop.name_zh);
+      const lastAlightNorm = normStop(legs[legs.length - 1].alightStop.name_zh);
+      if (
+        (lastAlightNorm && oNorm && lastAlightNorm === oNorm) ||
+        (firstBoardNorm && dNorm && firstBoardNorm === dNorm) ||
+        (firstBoardNorm && lastAlightNorm && firstBoardNorm === lastAlightNorm)
+      ) return;
+      if (legs.length > 1) {
+        if (legs.some((l) => (l.alightIdx - l.boardIdx) <= 1)) return;
+        if (legs.some((l) => directRdSet.has(l.rdIdx))) return;
+      }
       const hasService = legs.every((l) => l.hasService);
       if (liveOnly && !hasService) return;
       if (!hasService && legs.length > 1 && !areLegsTimeCompatible(legs, TRANSFER_WALK)) return;
@@ -217,6 +298,10 @@ function computeNavPlans(originQuery, destQuery) {
         transfers: legs.length - 1,
         hasService,
         totalMins,
+        walkO,
+        walkD,
+        originName: oAnchor || originQuery,
+        destName: dAnchor || destQuery,
         walkMins: walkO + transferWalkTotal + walkD,
         transferWalk: TRANSFER_WALK,
         fare,
@@ -273,10 +358,11 @@ function computeNavPlans(originQuery, destQuery) {
         if (oMatch.has(sName) && i < stops.length - 1) {
           const walkO = scoreToWalkMins(oMatch.get(sName));
           const etaRes = state.getStopETAs(i);
-          const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+          const picked = pickBoardableEta(etaRes.etas, walkO);
+          const firstEta = picked ? picked.eta : null;
           const hasService = !!firstEta;
           if (!liveOnly || hasService) {
-            const waitMins = hasService ? firstEta.diff : 0;
+            const waitMins = picked ? picked.waitMins : 0;
             const boardCost = walkO + waitMins;
             if (!activeBoard || boardCost < activeBoard.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeBoard.boardIdx])) {
               activeBoard = {
@@ -285,6 +371,8 @@ function computeNavPlans(originQuery, destQuery) {
                 waitMins,
                 firstEta,
                 hasService,
+                suspectedGhost: picked ? picked.suspectedGhost : false,
+                isScheduledOnly: firstEta ? firstEta.status === "scheduled" : false,
                 fare: parseFareNum(stops[i].fare || rd.route.full_fare),
                 boardCost
               };
@@ -296,6 +384,7 @@ function computeNavPlans(originQuery, destQuery) {
           const ride = Math.max(1, Math.round(state.cumBase[i] - state.cumBase[activeBoard.boardIdx]));
           const arrAtStop = activeBoard.boardCost + ride;
           const legObj = {
+            rdIdx,
             route: rd.route,
             dirKey: rd.dirKey,
             dirObj: rd.dirObj,
@@ -308,6 +397,8 @@ function computeNavPlans(originQuery, destQuery) {
             waitMins: activeBoard.waitMins,
             firstEta: activeBoard.firstEta,
             hasService: activeBoard.hasService,
+            hasSuspectedGhost: activeBoard.suspectedGhost,
+            isScheduledOnly: activeBoard.isScheduledOnly,
             fare: activeBoard.fare
           };
 
@@ -318,6 +409,7 @@ function computeNavPlans(originQuery, destQuery) {
             tryUpdateLabel(r1Labels, sName, {
               arrDiff: arrAtStop,
               walkO: activeBoard.walkO,
+              transferWalkTotal: 0,
               allNct: rd.isNct,
               usedBases: [rd.base],
               legs: [legObj]
@@ -328,17 +420,20 @@ function computeNavPlans(originQuery, destQuery) {
     }
     prevLabels = r1Labels;
 
-    // ---- Rounds 2 & 3: 1-Transfer & 2-Transfer ----
+    // ---- Rounds 2 & 3: 1-Transfer & 2-Transfer (same stop or cross-stop score >= 80) ----
     for (let round = 2; round <= MAX_ROUNDS; round++) {
       const nextLabels = new Map();
       const markedRDs = new Map(); // rdIdx -> earliest stopIdx
 
       for (const [stopName] of prevLabels.entries()) {
-        const list = raptorStopToRDs.get(stopName);
-        if (!list) continue;
-        for (const { rdIdx, stopIdx } of list) {
-          const prev = markedRDs.get(rdIdx);
-          if (prev === undefined || stopIdx < prev) markedRDs.set(rdIdx, stopIdx);
+        const stopTargets = [stopName, ...getWalkTransferStops(stopName)];
+        for (const tStop of stopTargets) {
+          const list = raptorStopToRDs.get(tStop);
+          if (!list) continue;
+          for (const { rdIdx, stopIdx } of list) {
+            const prev = markedRDs.get(rdIdx);
+            if (prev === undefined || stopIdx < prev) markedRDs.set(rdIdx, stopIdx);
+          }
         }
       }
 
@@ -353,38 +448,51 @@ function computeNavPlans(originQuery, destQuery) {
           const sName = stops[i].name_zh;
           if (!sName) continue;
 
-          // Can we board from prevLabels at sName?
-          const bucket = prevLabels.get(sName);
-          if (bucket && i < stops.length - 1) {
+          // Can we board from prevLabels at sName (or via cross-stop walk >= 80)?
+          const transferSources = [];
+          if (prevLabels.has(sName)) {
+            transferSources.push({ bucket: prevLabels.get(sName), xWalk: TRANSFER_WALK, fromName: sName });
+          }
+          for (const nbName of getWalkTransferStops(sName)) {
+            if (prevLabels.has(nbName)) {
+              transferSources.push({ bucket: prevLabels.get(nbName), xWalk: 3, fromName: nbName });
+            }
+          }
+
+          if (transferSources.length > 0 && i < stops.length - 1) {
             const etaRes = state.getStopETAs(i);
             const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
             const hasService = !!firstEta;
             if (!liveOnly || hasService) {
-              const cands = [bucket.bestAny, bucket.bestNct].filter(Boolean);
-              for (const pLabel of cands) {
-                if (pLabel.usedBases.includes(rd.base)) continue;
-                const arrTransfer = pLabel.arrDiff + TRANSFER_WALK;
-                let waitMins = 0;
-                if (hasService) {
-                  const catchable = etaRes.etas.find((e) => e.status !== "interrupted" && e.diff >= arrTransfer);
-                  waitMins = catchable ? (catchable.diff - arrTransfer) : Math.max(3, Math.min(12, firstEta.diff));
-                }
-                const boardCost = arrTransfer + waitMins;
-                const candBoard = {
-                  boardIdx: i,
-                  parentLabel: pLabel,
-                  waitMins,
-                  firstEta,
-                  hasService,
-                  fare: parseFareNum(stops[i].fare || rd.route.full_fare),
-                  boardCost
-                };
-                if (!activeAny || boardCost < activeAny.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeAny.boardIdx])) {
-                  activeAny = candBoard;
-                }
-                if (pLabel.allNct && rd.isNct) {
-                  if (!activeNct || boardCost < activeNct.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeNct.boardIdx])) {
-                    activeNct = candBoard;
+              for (const src of transferSources) {
+                const cands = [src.bucket.bestAny, src.bucket.bestNct].filter(Boolean);
+                for (const pLabel of cands) {
+                  if (pLabel.usedBases.includes(rd.base)) continue;
+                  const arrTransfer = pLabel.arrDiff + src.xWalk;
+                  let waitMins = 0;
+                  if (hasService) {
+                    const catchable = etaRes.etas.find((e) => e.status !== "interrupted" && e.diff >= arrTransfer);
+                    waitMins = catchable ? (catchable.diff - arrTransfer) : Math.max(3, Math.min(12, firstEta.diff));
+                  }
+                  const boardCost = arrTransfer + waitMins;
+                  const candBoard = {
+                    boardIdx: i,
+                    parentLabel: pLabel,
+                    waitMins,
+                    xWalk: src.xWalk,
+                    transferFromName: src.fromName,
+                    firstEta,
+                    hasService,
+                    fare: parseFareNum(stops[i].fare || rd.route.full_fare),
+                    boardCost
+                  };
+                  if (!activeAny || boardCost < activeAny.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeAny.boardIdx])) {
+                    activeAny = candBoard;
+                  }
+                  if (pLabel.allNct && rd.isNct) {
+                    if (!activeNct || boardCost < activeNct.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeNct.boardIdx])) {
+                      activeNct = candBoard;
+                    }
                   }
                 }
               }
@@ -397,6 +505,7 @@ function computeNavPlans(originQuery, destQuery) {
             const ride = Math.max(1, Math.round(state.cumBase[i] - state.cumBase[ab.boardIdx]));
             const arrAtStop = ab.boardCost + ride;
             const legObj = {
+              rdIdx,
               route: rd.route,
               dirKey: rd.dirKey,
               dirObj: rd.dirObj,
@@ -407,19 +516,23 @@ function computeNavPlans(originQuery, destQuery) {
               alightStop: stops[i],
               rideMins: ride,
               waitMins: ab.waitMins,
+              transferWalk: ab.xWalk,
+              transferFromName: ab.transferFromName,
               firstEta: ab.firstEta,
               hasService: ab.hasService,
               fare: ab.fare
             };
             const newLegs = [...ab.parentLabel.legs, legObj];
+            const newXWalkTotal = (ab.parentLabel.transferWalkTotal || 0) + (ab.xWalk || TRANSFER_WALK);
 
             if (dMatch.has(sName)) {
               const walkD = scoreToWalkMins(dMatch.get(sName));
-              recordPlan(newLegs, ab.parentLabel.walkO, walkD, arrAtStop + walkD, (newLegs.length - 1) * TRANSFER_WALK);
+              recordPlan(newLegs, ab.parentLabel.walkO, walkD, arrAtStop + walkD, newXWalkTotal);
             } else if (round < MAX_ROUNDS && ride <= 45) {
               tryUpdateLabel(nextLabels, sName, {
                 arrDiff: arrAtStop,
                 walkO: ab.parentLabel.walkO,
+                transferWalkTotal: newXWalkTotal,
                 allNct: ab.parentLabel.allNct && rd.isNct,
                 usedBases: [...ab.parentLabel.usedBases, rd.base],
                 legs: newLegs
@@ -446,7 +559,71 @@ function computeNavPlans(originQuery, destQuery) {
     return p.totalMins <= minLive01 + 22;
   });
 
-  const fairScore = (p) => p.totalMins + p.transfers * 7 + p.fare * 0.4;
+  const fairScore = (p) => {
+    const leg0 = p.legs[0];
+    const ghostPenalty = leg0 && leg0.hasSuspectedGhost ? 8 : 0;
+    const schedPenalty = leg0 && leg0.isScheduledOnly ? 1.5 : 0;
+    return p.totalMins + p.transfers * 7 + p.fare * 0.4 + ghostPenalty + schedPenalty;
+  };
+
+  function canMergePlans(rep, cand) {
+    if (rep.hasService !== cand.hasService) return false;
+    if (rep.legs.length !== cand.legs.length) return false;
+    if (navSort === "cheapest") {
+      if (rep.fare !== cand.fare) return false;
+    } else if (Math.abs(rep.fare - cand.fare) > 2.0) {
+      return false;
+    }
+    for (let i = 0; i < rep.legs.length; i++) {
+      const a = rep.legs[i];
+      const b = cand.legs[i];
+      if (a.boardStop.name_zh !== b.boardStop.name_zh) return false;
+      if (a.alightStop.name_zh !== b.alightStop.name_zh) return false;
+      if (hasOperator(a.route, "NCT") !== hasOperator(b.route, "NCT")) return false;
+      if (navSort === "cheapest") {
+        if (a.fare !== b.fare) return false;
+      } else if (Math.abs(a.fare - b.fare) > 1.5) {
+        return false;
+      }
+      if (Math.abs(a.rideMins - b.rideMins) > 4) return false;
+    }
+    return true;
+  }
+
+  function mergeEquivalentPlans(sortedPlans, limit) {
+    const groups = [];
+    for (const p of sortedPlans) {
+      let target = null;
+      for (const g of groups) {
+        if (canMergePlans(g, p)) {
+          target = g;
+          break;
+        }
+      }
+      if (!target) {
+        if (groups.length >= limit) continue;
+        const cloned = {
+          ...p,
+          minFare: p.fare,
+          maxFare: p.fare,
+          legOptions: p.legs.map((l) => [l])
+        };
+        groups.push(cloned);
+      } else {
+        target.minFare = Math.min(target.minFare, p.fare);
+        target.maxFare = Math.max(target.maxFare, p.fare);
+        for (let i = 0; i < p.legs.length; i++) {
+          const candLeg = p.legs[i];
+          const candKey = `${routeId(candLeg.route)}:${candLeg.dirKey}`;
+          const opts = target.legOptions[i];
+          if (!opts.some((o) => `${routeId(o.route)}:${o.dirKey}` === candKey)) {
+            opts.push(candLeg);
+          }
+        }
+      }
+    }
+    return groups;
+  }
 
   function sortPlanGroup(arr, limit) {
     if (navSort === "fastest") {
@@ -463,15 +640,24 @@ function computeNavPlans(originQuery, destQuery) {
         return a.transfers - b.transfers;
       }).slice(0, limit);
     }
-    // Fair Smart Sort: pin up to 2 reasonable NCT plans (within +12 mins of fastest), then sort rest fairly
+    // Fair Smart Sort: always try to surface at least 1 pure-NCT plan (even via transfer / longer ride), plus 1 more within +15 mins
     const byFair = arr.slice().sort((a, b) => fairScore(a) - fairScore(b));
     if (byFair.length <= 1) return byFair.slice(0, limit);
     const minTime = byFair.reduce((mn, p) => Math.min(mn, p.totalMins), Infinity);
     const pinned = [];
     const pinnedSet = new Set();
+
+    const pureNctPool = byFair.filter((p) => p.nctTier === 0 && p.totalMins <= minTime * 2.5 + 25);
+    const firstPureNct = pureNctPool.find((p) => p.transfers <= 1) || pureNctPool[0] || null;
+    if (firstPureNct) {
+      pinned.push(firstPureNct);
+      pinnedSet.add(firstPureNct);
+    }
+
     for (const p of byFair) {
       if (pinned.length >= 2) break;
-      if (p.nctTier === 0 && p.totalMins <= minTime + 12) {
+      if (pinnedSet.has(p)) continue;
+      if (p.nctTier === 0 && p.totalMins <= minTime + 15) {
         pinned.push(p);
         pinnedSet.add(p);
       }
@@ -479,7 +665,7 @@ function computeNavPlans(originQuery, destQuery) {
     if (pinned.length === 0) {
       for (const p of byFair) {
         if (pinned.length >= 1) break;
-        if (p.nctTier === 1 && p.totalMins <= minTime + 12) {
+        if (p.nctTier === 1 && p.totalMins <= minTime + 15) {
           pinned.push(p);
           pinnedSet.add(p);
         }
@@ -489,10 +675,38 @@ function computeNavPlans(originQuery, destQuery) {
     return [...pinned, ...rest].slice(0, limit);
   }
 
-  // Keep up to 15 live plans + up to 12 off-service plans
-  const outLive = sortPlanGroup(filteredLive, 15);
-  const outOff = sortPlanGroup(allRaw, 12);
-  return { status: "ok", plans: [...outLive, ...outOff] };
+  // Sort generously first so fastest/best representative leads each group, then merge per-leg equivalents
+  const outLive = mergeEquivalentPlans(sortPlanGroup(filteredLive, 45), 15);
+  const outOff = mergeEquivalentPlans(sortPlanGroup(allRaw, 36), 12);
+
+  const isExactDirectPlan = (p) => (
+    p.transfers === 0 &&
+    normStop(p.legs[0].boardStop.name_zh) === oNorm &&
+    normStop(p.legs[0].alightStop.name_zh) === dNorm
+  );
+
+  // Short-distance search: if very near (score >= 80) or pure bus ride >= walking time, show hint + exact-stop direct buses if any
+  const nearScore = Math.max(
+    dAnchor ? (oMatch.get(dAnchor) || 0) : 0,
+    oAnchor ? (dMatch.get(oAnchor) || 0) : 0
+  );
+  let needShortCheck = isVeryNear;
+  if (!needShortCheck && nearScore > 0) {
+    const directWalkMins = scoreToWalkMins(nearScore);
+    const best = outLive[0] || outOff[0];
+    const pureRide = best ? best.legs.reduce((s, l) => s + l.rideMins, 0) : Infinity;
+    if (!best || pureRide >= directWalkMins) needShortCheck = true;
+  }
+
+  if (needShortCheck) {
+    const exactDirect = [...outLive, ...outOff].filter(isExactDirectPlan);
+    if (exactDirect.length === 0) {
+      return { status: "too_close", plans: [] };
+    }
+    return { status: "ok", tooCloseHint: true, plans: exactDirect };
+  }
+
+  return { status: "ok", tooCloseHint: false, plans: [...outLive, ...outOff] };
 }
 
 function renderNavView() {
@@ -505,10 +719,15 @@ function renderNavView() {
 
   const sortBar = $("navSortBar");
   const resEl = $("navResults");
+  const refreshBtn = $("navRefreshBtn");
 
   if (!destVal) {
     sortBar.classList.add("hidden");
+    if (refreshBtn) refreshBtn.classList.add("hidden");
     navLastPlans = [];
+    navRenderedOrigin = "";
+    navRenderedDest = "";
+    navRenderedSig = "";
     resEl.innerHTML = `<div class="empty-state">${
       lang === "zh"
         ? "請輸入目的地車站（起點留空會自動使用目前位置）。"
@@ -517,11 +736,15 @@ function renderNavView() {
     return;
   }
 
-  const { status, plans } = computeNavPlans(originVal, destVal);
+  const { status, plans, tooCloseHint } = computeNavPlans(originVal, destVal);
   navLastPlans = plans;
 
   if (status === "too_close") {
     sortBar.classList.add("hidden");
+    if (refreshBtn) refreshBtn.classList.add("hidden");
+    navRenderedOrigin = "";
+    navRenderedDest = "";
+    navRenderedSig = "";
     resEl.innerHTML = `<div class="empty-state">${
       lang === "zh"
         ? "起點同目的地相同或非常鄰近，步行即可到達。"
@@ -532,6 +755,10 @@ function renderNavView() {
 
   if (status === "not_found" || plans.length === 0) {
     sortBar.classList.add("hidden");
+    if (refreshBtn) refreshBtn.classList.add("hidden");
+    navRenderedOrigin = "";
+    navRenderedDest = "";
+    navRenderedSig = "";
     resEl.innerHTML = `<div class="empty-state">${
       lang === "zh"
         ? "搵唔到相關路線，請嘗試輸入其他車站名稱或附近地標。"
@@ -541,11 +768,29 @@ function renderNavView() {
   }
 
   sortBar.classList.remove("hidden");
+  // Freshly rendered: keep refresh button hidden until ETA/service actually changes
+  if (refreshBtn) refreshBtn.classList.add("hidden");
+  navRenderedOrigin = originVal;
+  navRenderedDest = destVal;
+  navRenderedSig = buildNavPlansSig(plans);
+  function formatPlanFare(p) {
+    if (p.maxFare !== undefined && p.minFare !== undefined && p.maxFare > p.minFare) {
+      return `$${p.minFare.toFixed(1)}–$${p.maxFare.toFixed(1)}`;
+    }
+    return `$${p.fare.toFixed(1)}`;
+  }
+
   function renderPlanCard(p, idx) {
     const isRec = idx === 0 && p.hasService;
-    const badgesHtml = p.legs.map((leg) =>
-      `<span class="route-badge ${getRouteBadgeClass(leg.route)}">${leg.route.route}</span>`
-    ).join(`<span class="nav-route-arrow">→</span>`);
+    const badgesHtml = p.legs.map((leg, li) => {
+      const opts = (p.legOptions && p.legOptions[li]) || [leg];
+      const lead = opts[0];
+      const leadBadge = `<span class="route-badge ${getRouteBadgeClass(lead.route)}">${lead.route.route}</span>`;
+      const morePill = opts.length > 1
+        ? `<span class="nav-more-pill" aria-label="${lang === "zh" ? "尚有其他路線" : "More routes"}">⋯</span>`
+        : "";
+      return `<span class="nav-leg-badge-group">${leadBadge}${morePill}</span>`;
+    }).join(`<span class="nav-route-arrow">→</span>`);
 
     const firstName = lang === "zh" ? p.legs[0].boardStop.name_zh : (p.legs[0].boardStop.name_en || p.legs[0].boardStop.name_zh);
     const lastLeg = p.legs[p.legs.length - 1];
@@ -592,7 +837,7 @@ function renderNavView() {
           <div class="nav-plan-pills">${transferPill}${walkPill}${offPill}</div>
           <div class="nav-plan-eta">
             <div class="nav-plan-mins">${minsText}</div>
-            <div class="nav-plan-fare">$${p.fare.toFixed(1)}</div>
+            <div class="nav-plan-fare">${formatPlanFare(p)}</div>
           </div>
         </div>
         <div class="nav-plan-routes">${badgesHtml}</div>
@@ -607,7 +852,10 @@ function renderNavView() {
     else offHtml.push(renderPlanCard(p, idx));
   });
 
-  let outHtml = activeHtml.join("");
+  let outHtml = tooCloseHint
+    ? `<div class="inline-note journey-banner">${lang === "zh" ? "起點同目的地非常鄰近，步行即可到達；以下為直達路線參考。" : "Origin and destination are very close (walkable); direct buses shown for reference."}</div>`
+    : "";
+  outHtml += activeHtml.join("");
   if (activeHtml.length === 0 && offHtml.length > 0) {
     outHtml += `<div class="empty-state">${lang === "zh" ? "現時沒有服務中的路線。" : "No routes currently in service."}</div>`;
   }
@@ -649,19 +897,32 @@ function openNavDetailModal(plan) {
   const dName = lang === "zh" ? lastLeg.alightStop.name_zh : (lastLeg.alightStop.name_en || lastLeg.alightStop.name_zh);
   $("navDetailTitle").textContent = `${oName} → ${dName}`;
 
+  const fareText = (plan.maxFare !== undefined && plan.minFare !== undefined && plan.maxFare > plan.minFare)
+    ? `$${plan.minFare.toFixed(1)}–$${plan.maxFare.toFixed(1)}`
+    : `$${plan.fare.toFixed(1)}`;
   const summaryHtml = `
     <div class="nav-detail-summary">
       <span>${plan.hasService
         ? (lang === "zh" ? `總預計 ~${plan.totalMins} 分鐘（${plan.estArrTime} 到達）` : `Total ~${plan.totalMins} min (Arr ${plan.estArrTime})`)
         : (lang === "zh" ? `純行車 ~${plan.totalMins} 分鐘` : `Ride ~${plan.totalMins} min`)}</span>
-      <span>$${plan.fare.toFixed(1)}</span>
+      <span>${fareText}</span>
     </div>`;
 
   const bannerHtml = !plan.hasService
     ? `<div class="inline-note journey-banner">${lang === "zh" ? "現時部分或全部路段暫無班次，以下只顯示純行車時間。" : "Some or all legs have no scheduled service right now; showing ride time only."}</div>`
     : "";
 
-  let cumMinsFromStart = 0;
+  const walkSvg = `<svg class="nav-walk-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="13.5" cy="4" r="2"/><path d="M13.2 7.2c-.9-.2-1.9.2-2.4 1L8.5 11.8l-2.3-.7a1 1 0 0 0-.6 1.9l3 .9c.4.1.9 0 1.1-.4l1.1-1.7-.7 3.6-3.1 4.9a1 1 0 1 0 1.7 1.1l3.2-5 1.8 1.9.7 3.6a1 1 0 0 0 2-.4l-.8-4.1c-.1-.2-.2-.4-.3-.6l-2-2.1.7-3.4 1.6 1.4c.2.2.5.3.8.3h2.1a1 1 0 1 0 0-2h-1.7l-2.5-2.2c-.4-.4-.9-.6-1.4-.7z"/></svg>`;
+  const firstBoardName = lang === "zh" ? firstLeg.boardStop.name_zh : (firstLeg.boardStop.name_en || firstLeg.boardStop.name_zh);
+  const lastAlightName = lang === "zh" ? lastLeg.alightStop.name_zh : (lastLeg.alightStop.name_en || lastLeg.alightStop.name_zh);
+  const walkOriginHtml = (plan.walkO && plan.walkO > 0)
+    ? `<div class="nav-walk-bar">${walkSvg}<span>${lang === "zh" ? `步行至 ${firstBoardName}（約 ${plan.walkO} 分鐘）` : `Walk to ${firstBoardName} (~${plan.walkO} min)`}</span></div>`
+    : "";
+  const walkDestHtml = (plan.walkD && plan.walkD > 0)
+    ? `<div class="nav-walk-bar">${walkSvg}<span>${lang === "zh" ? `由 ${lastAlightName} 步行至目的地（約 ${plan.walkD} 分鐘）` : `Walk from ${lastAlightName} to destination (~${plan.walkD} min)`}</span></div>`
+    : "";
+
+  let cumMinsFromStart = plan.walkO || 0;
   const legsHtml = plan.legs.map((leg, li) => {
     const r = leg.route;
     const destObj = leg.dirObj.dest || (leg.dirKey === "y" ? r.termini?.z : r.termini?.y) || {};
@@ -684,7 +945,7 @@ function openNavDetailModal(plan) {
     }
 
     if (li === 0) cumMinsFromStart += (leg.hasService ? leg.waitMins : 0);
-    else cumMinsFromStart += (plan.transferWalk || 2) + (leg.hasService ? leg.waitMins : 0);
+    else cumMinsFromStart += (leg.transferWalk || plan.transferWalk || 2) + (leg.hasService ? leg.waitMins : 0);
     const legStartCum = cumMinsFromStart;
     cumMinsFromStart += leg.rideMins;
 
@@ -719,23 +980,56 @@ function openNavDetailModal(plan) {
          ${interRows.join("")}`
       : "";
 
-    const transferHtml = (li < plan.legs.length - 1)
-      ? `<div class="nav-transfer-bar">⇄ ${lang === "zh" ? `於 ${aName} 轉乘（步行約 ${plan.transferWalk} 分鐘）` : `Transfer at ${aName} (Walk ~${plan.transferWalk} min)`}</div>`
-      : "";
+    let transferHtml = "";
+    if (li < plan.legs.length - 1) {
+      const nextLeg = plan.legs[li + 1];
+      const nextBName = lang === "zh" ? nextLeg.boardStop.name_zh : (nextLeg.boardStop.name_en || nextLeg.boardStop.name_zh);
+      const xWalk = nextLeg.transferWalk || plan.transferWalk || 2;
+      const isCrossStop = nextLeg.boardStop.name_zh !== leg.alightStop.name_zh;
+      const xMsg = isCrossStop
+        ? (lang === "zh" ? `由 ${aName} 步行至 ${nextBName} 轉乘（約 ${xWalk} 分鐘）` : `Walk from ${aName} to ${nextBName} to transfer (~${xWalk} min)`)
+        : (lang === "zh" ? `於 ${aName} 轉乘（步行約 ${xWalk} 分鐘）` : `Transfer at ${aName} (Walk ~${xWalk} min)`);
+      transferHtml = `<div class="nav-transfer-bar">${walkSvg}<span>${xMsg}</span></div>`;
+    }
 
     const alightSub = plan.hasService
       ? minsToHHMM(Math.round(leg.state.nowMins + cumMinsFromStart))
+      : "";
+
+    const opts = (plan.legOptions && plan.legOptions[li]) || [leg];
+    const hasAlts = opts.length > 1;
+    const headBadgesHtml = opts.map((o) =>
+      `<span class="route-badge ${getRouteBadgeClass(o.route)}">${o.route.route}</span>`
+    ).join(`<span class="nav-route-slash">/</span>`);
+    const altListHtml = hasAlts
+      ? `<div class="nav-leg-alt-list">${opts.map((o) => {
+          const oDestObj = o.dirObj.dest || (o.dirKey === "y" ? o.route.termini?.z : o.route.termini?.y) || {};
+          const oDestShort = (lang === "zh" ? oDestObj.short_zh : oDestObj.short_en) || "";
+          let oEtaTxt = lang === "zh" ? "暫無班次" : "No service";
+          if (o.hasService && o.firstEta) {
+            oEtaTxt = o.firstEta.diff <= 1
+              ? `${formatEtaNowLabel(o.boardStop && o.boardStop.seq === 1)} (${o.firstEta.arrTime})`
+              : (lang === "zh" ? `約 ${o.firstEta.diff} 分鐘 (${o.firstEta.arrTime})` : `~${o.firstEta.diff} min (${o.firstEta.arrTime})`);
+          }
+          return `
+            <div class="nav-leg-alt-row">
+              <span class="route-badge sm ${getRouteBadgeClass(o.route)}">${o.route.route}</span>
+              <span class="nav-leg-alt-info">${(lang === "zh" ? "往 " : "To ") + oDestShort} · $${o.fare.toFixed(1)} · ${oEtaTxt}</span>
+              <button class="nav-leg-open-btn" type="button" data-open-route="${routeId(o.route)}" data-open-dir="${o.dirKey}" data-open-seq="${o.boardStop.seq}">${lang === "zh" ? "查看路線" : "View"}</button>
+            </div>`;
+        }).join("")}</div>`
       : "";
 
     return `
       <div class="nav-leg-card">
         <div class="nav-leg-head">
           <div class="nav-leg-head-left">
-            <span class="route-badge ${getRouteBadgeClass(r)}">${r.route}</span>
-            <span class="nav-leg-dest">${(lang === "zh" ? "往 " : "To ") + destShort}</span>
+            ${headBadgesHtml}
+            ${hasAlts ? "" : `<span class="nav-leg-dest">${(lang === "zh" ? "往 " : "To ") + destShort}</span>`}
           </div>
-          <button class="nav-leg-open-btn" type="button" data-open-route="${routeId(r)}" data-open-dir="${leg.dirKey}" data-open-seq="${leg.boardStop.seq}">${lang === "zh" ? "查看路線" : "View"}</button>
+          ${hasAlts ? "" : `<button class="nav-leg-open-btn" type="button" data-open-route="${routeId(r)}" data-open-dir="${leg.dirKey}" data-open-seq="${leg.boardStop.seq}">${lang === "zh" ? "查看路線" : "View"}</button>`}
         </div>
+        ${altListHtml}
         <div class="stops-list journey-timeline">
           <div class="stop-row journey-board">
             <div class="stop-rail"><div class="rail-line-top"></div><div class="rail-dot"></div><div class="rail-line-bottom"></div></div>
@@ -768,7 +1062,7 @@ function openNavDetailModal(plan) {
   }).join("");
 
   const body = $("navDetailBody");
-  body.innerHTML = summaryHtml + bannerHtml + legsHtml;
+  body.innerHTML = summaryHtml + bannerHtml + walkOriginHtml + legsHtml + walkDestHtml;
 
   body.querySelectorAll(".nav-stops-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -791,6 +1085,8 @@ function openNavDetailModal(plan) {
 
   $("navDetailModal").classList.remove("hidden");
   $("navDetailBody").scrollTop = 0;
+  if ($("navRefreshBtn")) $("navRefreshBtn").classList.add("is-suppressed");
+  if (typeof syncBodyScrollLock === "function") syncBodyScrollLock();
   if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   setupOverflowScroll();
 }

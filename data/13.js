@@ -1,6 +1,7 @@
 window.NCT_ROUTES = window.NCT_ROUTES || [];
 window.NCT_ROUTES.push({
   "route": "13",
+  "type": "express",
   "operators": ["NCT","KST"],
   "full_fare": "$7.2",
   "via_zh": "鹿湖商貿區、八水站",
@@ -30,7 +31,7 @@ window.NCT_ROUTES.push({
       {"seq":8,"name_zh":"鹿湖交匯處","name_en":"Deer Lake Interchange","fare":"$7.2"},
       {"seq":9,"name_zh":"上門大學—阿導夫人藝術設計學院","name_en":"University of Sheung Mun - Ms. Adol Fine Art and Design Institute","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
       {"seq":10,"name_zh":"上門大學巴士總站","name_en":"University of Sheung Mun B/T","fare":"$5.8"},
-      {"seq":11,"name_zh":"上門大學—拗豬駕駛學院","name_en":"University of Sheung Mun – R.G. Driving College","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
+      {"seq":11,"name_zh":"上門大學—拗豬駕駛學院","name_en":"University of Sheung Mun - R.G. Driving College","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
       {"seq":12,"name_zh":"聖愛堂聖育強紀念中學","name_en":"St. Holy Love Yuk Keung Memorial College","road":"迎海路","road_en":"Ying Hoi Road","fare":"$5.8"},
       {"seq":13,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","road":"八水車站路","road_en":"Pak Shui Station Road","fare":"$5.8"},
       {"seq":14,"name_zh":"樂和邨樂善樓","name_en":"Lok Shin House, Lok Wo Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$5.8"},

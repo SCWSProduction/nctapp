@@ -7,7 +7,7 @@ window.NCT_ROUTES.push({
   "via_zh": "八水公路",
   "via_en": "Pak Shui Highway",
   "termini": {"y":{"short_zh":"新聯灣碼頭","full_en":"San Luen Bay Pier B/T","short_en":"San Luen Bay Pier","full_zh":"新聯灣碼頭總站"},"z":{"short_zh":"八水公路轉車站","full_en":"Pak Shui Highway BBI","short_en":"Pak Shui Highway BBI","full_zh":"八水公路轉車站"}},
-  "notes": {"zh":["部份由新聯灣碼頭開出之班次於抵達八水公路轉車站後或會要求乘客必須落車。"],"en":["Some departures from San Luen Bay Pier may require all passengers to alight upon arrival at Pak Shui Highway BBI."]},
+  "notes": {"zh":["部分由新聯灣碼頭開出的班次，抵達八水公路轉車站後乘客或須下車。"],"en":["Passengers on some departures from San Luen Bay Pier may be required to alight at Pak Shui Highway BBI."]},
   "y": {
     "dest": {"short_zh":"八水公路轉車站","full_en":"Pak Shui Highway BBI","short_en":"Pak Shui Highway BBI","full_zh":"八水公路轉車站"},
     "headways": {

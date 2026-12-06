@@ -9,8 +9,7 @@ document.querySelectorAll(".nav-tab").forEach((btn) => {
 $("navSearchBtn").addEventListener("click", () => switchTab("search", true));
 
 $("searchInput").addEventListener("input", () => {
-  $("searchList").classList.remove("animate-cards");
-  renderSearchList();
+  animateListFLIP($("searchList"), () => renderSearchList(true));
 });
 $("exitSearchBtn").addEventListener("click", () => {
   switchTab(prevTabBeforeSearch || "home");
@@ -22,11 +21,11 @@ $("routeKeypad").addEventListener("click", (e) => {
   const action = btn.dataset.action;
   if (action === "clear") {
     $("searchInput").value = "";
-    renderSearchList();
+    animateListFLIP($("searchList"), () => renderSearchList(true));
   } else if (action === "backspace") {
     const inp = $("searchInput");
     inp.value = inp.value.slice(0, -1);
-    renderSearchList();
+    animateListFLIP($("searchList"), () => renderSearchList(true));
   } else if (btn.dataset.key) {
     appendSearchChar(btn.dataset.key);
   }
@@ -45,13 +44,13 @@ document.addEventListener("keydown", (e) => {
     const inp = $("searchInput");
     if (inp.value.length > 0) {
       inp.value = inp.value.slice(0, -1);
-      renderSearchList();
+      animateListFLIP($("searchList"), () => renderSearchList(true));
     }
   } else if (e.key === "Escape") {
     if ($("searchInput").value.length > 0) {
       e.preventDefault();
       $("searchInput").value = "";
-      renderSearchList();
+      animateListFLIP($("searchList"), () => renderSearchList(true));
     }
   } else if (/^[0-9a-zA-Z]$/.test(e.key)) {
     e.preventDefault();
@@ -146,6 +145,18 @@ $("homeLocBtn").addEventListener("click", openLocModal);
 $("favLocBtn").addEventListener("click", openLocModal);
 $("closeLocModalBtn").addEventListener("click", () => closeModal($("locModal")));
 $("applyLocBtn").addEventListener("click", applyMockLocation);
+if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", applyRandomMockLocation);
+if ($("optShareBtn")) $("optShareBtn").addEventListener("click", shareApp);
+if ($("navRefreshBtn")) {
+  $("navRefreshBtn").addEventListener("click", () => {
+    const btn = $("navRefreshBtn");
+    btn.classList.remove("is-spinning");
+    void btn.offsetWidth;
+    btn.classList.add("is-spinning");
+    setTimeout(() => btn.classList.remove("is-spinning"), 420);
+    renderNavView();
+  });
+}
 $("mockLocInput").addEventListener("input", renderLocSuggestions);
 $("clearLocBtn").addEventListener("click", () => {
   $("mockLocInput").value = "";
@@ -158,6 +169,7 @@ $("mockLocInput").addEventListener("keydown", (e) => {
 
 $("favBtn").addEventListener("click", () => {
   if (!currentRoute) return;
+  triggerHaptic(12);
   const rid = routeId(currentRoute);
   if (favRoutes.has(rid)) favRoutes.delete(rid);
   else favRoutes.add(rid);
@@ -363,6 +375,7 @@ let syncPwaBarVisibility = () => {};
 
   function isAllowedPage() {
     if (currentRoute) return false;
+    if (document.querySelector(".modal:not(.hidden)")) return false;
     return activeTab === "home" || activeTab === "fav" || activeTab === "nav" || activeTab === "notices";
   }
 
@@ -698,6 +711,23 @@ let syncPwaBarVisibility = () => {};
   document.addEventListener("focusout", () => setTimeout(syncViewport, 80));
 })();
 
+// Prevent background page scroll when dragging over modal backdrops or bottom search numpad
+(function initOverlayTouchScrollLock() {
+  document.querySelectorAll(".modal-backdrop, .options-backdrop").forEach((el) => {
+    el.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+    }, { passive: false });
+  });
+  const dock = $("bottomSearchDock");
+  if (dock) {
+    dock.addEventListener("touchmove", (e) => {
+      const alphaGrid = e.target.closest && e.target.closest(".kp-alpha-grid");
+      if (alphaGrid && alphaGrid.scrollHeight > alphaGrid.clientHeight) return;
+      e.preventDefault();
+    }, { passive: false });
+  }
+})();
+
 // iOS Safari PWA / Standalone Cache Auto-Update Guard (avoids stale HTML + new CSS/JS mismatch)
 (function initPwaVersionGuard() {
   if (location.protocol !== "http:" && location.protocol !== "https:") return;
@@ -747,35 +777,58 @@ applyLang();
 function getCurrentBusSig() {
   if (!currentRoute || !currentRoute[currentDir]) return "";
   const st = computeRouteState(currentRoute, currentDir, currentRoute[currentDir]);
-  return Object.entries(st.busAtStop).map(([k, v]) => `${k}:${v}`).join(",");
+  return Object.entries(st.busDetailsAtStop || {})
+    .map(([k, arr]) => `${k}:${arr.map((b) => `${b.colorState}${b.isLastBus ? "L" : ""}`).join("+")}`)
+    .join(",");
 }
 
+const LIVE_REFRESH_MS = 15000;
 let lastMinute = getNowGMT8().getMinutes();
 let lastBusSig = getCurrentBusSig();
+let lastLiveRefreshAt = Date.now();
 let tickCount = 0;
 
 function refreshLiveUI(force = false) {
+  const nowMs = Date.now();
   const curMin = getNowGMT8().getMinutes();
   const minChanged = curMin !== lastMinute;
+  const intervalDue = (nowMs - lastLiveRefreshAt) >= LIVE_REFRESH_MS;
   const busSig = currentRoute ? getCurrentBusSig() : "";
   const busChanged = currentRoute && busSig !== lastBusSig;
-  if (!force && !minChanged && !busChanged) return;
+  if (!force && !minChanged && !busChanged && !intervalDue) return;
 
   lastMinute = curMin;
   lastBusSig = busSig;
-  if (force || minChanged) updateMockTimeBanner();
+  if (force || minChanged || intervalDue) {
+    lastLiveRefreshAt = nowMs;
+    updateMockTimeBanner();
+  }
+
   if (currentRoute) {
     renderDetail();
-    if (force || minChanged) {
+    if (force || minChanged || intervalDue) {
       if (!$("journeyModal").classList.contains("hidden") && activeJourneyIdx !== null) {
         openJourneyModal(activeJourneyIdx, false);
       }
       if (!$("stopNearbyModal").classList.contains("hidden") && activeNearbyStop) {
-        openStopNearbyModal(activeNearbyStop, false);
+        openStopNearbyModal(activeNearbyStop, false, true);
       }
     }
-  } else if (force || minChanged) {
-    renderActiveTab();
+  } else if (force || minChanged || intervalDue) {
+    if (activeTab === "home") {
+      animateListFLIP($("nearbyList"), renderNearbyList);
+    } else if (activeTab === "fav") {
+      const favList = $("favList");
+      const hasActiveSwipe = favList && favList.querySelector(".fav-swipe-item.is-swiping, .fav-swipe-item.is-open");
+      if (force || !hasActiveSwipe) {
+        animateListFLIP(favList, renderFavList);
+      }
+    } else if (activeTab === "nav") {
+      // Do not auto-rerender nav tab; only reveal the floating Refresh button if plans/ETAs changed
+      if (typeof checkNavHasUpdates === "function") checkNavHasUpdates();
+    } else if (activeTab === "search" && force) {
+      renderSearchList(false);
+    }
   }
 }
 

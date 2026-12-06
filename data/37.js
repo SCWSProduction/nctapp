@@ -27,12 +27,12 @@ window.NCT_ROUTES.push({
       {"seq":7,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
       {"seq":8,"name_zh":"廖偉民基金中學","name_en":"LWM Foundation Secondary School","road":"南圍街","road_en":"Nam Wai Street","fare":"$6.7"},
       {"seq":9,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$6.7"},
-      {"seq":10,"name_zh":"東灣庭總站","name_en":"Eastern Bay Gardens B/T","fare":"$6.7"},
-      {"seq":11,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
-      {"seq":12,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
-      {"seq":13,"name_zh":"八水海灣酒店","name_en":"Bashuihaiwanjiudian","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$6.7"},
-      {"seq":14,"name_zh":"上門大學‑阿導夫人藝術設計學院","name_en":"University of Sheung Mun – Ms. Adol Fine Art and Design Institute","road":"灝興路","road_en":"Ho Hing Road","fare":"$6.7"},
-      {"seq":15,"name_zh":"上門大學巴士總站","name_en":"University of Sheung Mun B/T","fare":"$6.7"}
+      {"seq":10,"name_zh":"東灣庭總站","name_en":"Eastern Bay Gardens B/T","fare":"$5.8"},
+      {"seq":11,"name_zh":"八水灣花園","name_en":"Pak Shui Bay Garden","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":12,"name_zh":"宏景中心","name_en":"Wun King Centre","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":13,"name_zh":"八水海灣酒店","name_en":"Bashuihaiwanjiudian","road":"八水灣大道","road_en":"Pak Shui Bay Avenue","fare":"$5.8"},
+      {"seq":14,"name_zh":"上門大學—阿導夫人藝術設計學院","name_en":"University of Sheung Mun - Ms. Adol Fine Art and Design Institute","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
+      {"seq":15,"name_zh":"上門大學巴士總站","name_en":"University of Sheung Mun B/T","fare":"$5.8"}
     ]
   },
   "z": {
@@ -55,18 +55,18 @@ window.NCT_ROUTES.push({
       {"seq":5,"name_zh":"八水體育館","name_en":"Pak Shui Sports Centre","road":"灝德路","road_en":"Ho Tak Road","fare":"$6.7"},
       {"seq":6,"name_zh":"八水警署","name_en":"Pak Shui Police Station","road":"博覽館西路","road_en":"Expo Drive West","fare":"$6.7"},
       {"seq":7,"name_zh":"綠竹花園","name_en":"Luk Chuk Fa Yuen","road":"博覽館西路","road_en":"Expo Drive West","fare":"$6.7"},
-      {"seq":8,"name_zh":"八水博覽館","name_en":"AcquaVista‑Expo","road":"博覽館西路","road_en":"Expo Drive West","fare":"$6.7"},
+      {"seq":8,"name_zh":"八水博覽館","name_en":"AcquaVista-Expo","road":"博覽館西路","road_en":"Expo Drive West","fare":"$6.7"},
       {"seq":9,"name_zh":"東灣庭總站","name_en":"Eastern Bay Gardens B/T","fare":"$6.7"},
       {"seq":10,"name_zh":"南圍站總站","name_en":"Nam Wai Station B/T","fare":"$6.7"},
       {"seq":11,"name_zh":"新都市廣場三期","name_en":"New Central Plaza Phase 3","road":"南圍街","road_en":"Nam Wai Street","fare":"$6.7"},
-      {"seq":12,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
-      {"seq":13,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"南文街","road_en":"Nam Man Street","fare":"$6.7"},
-      {"seq":14,"name_zh":"柯文田巴士總站","name_en":"Or Man Tin Bus Terminus","road":"南文街","road_en":"Nam Man Street","fare":"$6.7"},
-      {"seq":15,"name_zh":"柯文田邨蒲田樓","name_en":"Po Tin House, Or Man Tin Estate","road":"柯文田道","road_en":"O Man Tin Road","fare":"$6.7"},
-      {"seq":16,"name_zh":"柯文田站","name_en":"Or Man Tin Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
-      {"seq":17,"name_zh":"柯文田頌德小學","name_en":"OMT Chung Tak Primary School","road":"忠勇街","road_en":"Chung Yung Street","fare":"$6.7"},
-      {"seq":18,"name_zh":"愛瑩邨嘉瑩樓","name_en":"Ka Ying House, Oi Ying Estate","road":"忠愛街","road_en":"Chung Oi Street","fare":"$6.7"},
-      {"seq":19,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$6.7"}
+      {"seq":12,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
+      {"seq":13,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"南文街","road_en":"Nam Man Street","fare":"$5.6"},
+      {"seq":14,"name_zh":"柯文田巴士總站","name_en":"Or Man Tin Bus Terminus","road":"南文街","road_en":"Nam Man Street","fare":"$5.6"},
+      {"seq":15,"name_zh":"柯文田邨蒲田樓","name_en":"Po Tin House, Or Man Tin Estate","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
+      {"seq":16,"name_zh":"柯文田站","name_en":"Or Man Tin Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
+      {"seq":17,"name_zh":"柯文田頌德小學","name_en":"OMT Chung Tak Primary School","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
+      {"seq":18,"name_zh":"愛瑩邨嘉瑩樓","name_en":"Ka Ying House, Oi Ying Estate","road":"忠愛街","road_en":"Chung Oi Street","fare":"$5.6"},
+      {"seq":19,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$5.6"}
     ]
   }
 });

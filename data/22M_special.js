@@ -20,7 +20,7 @@ window.NCT_ROUTES.push({
     "stops": [
       {"seq":1,"name_zh":"上門大學巴士總站","name_en":"University of Sheung Mun Bus Terminus","fare":"$6.7"},
       {"seq":2,"name_zh":"上門大學運動場","name_en":"University of Sheung Mun - Sports Ground","road":"未命名路","road_en":"Unnamed Road","fare":"$6.7"},
-      {"seq":3,"name_zh":"上門大學-拗豬駕駛學院","name_en":"University of Sheung Mun - R.G. Driving College","road":"未命名路","road_en":"Unnamed Road","fare":"$6.7"},
+      {"seq":3,"name_zh":"上門大學—拗豬駕駛學院","name_en":"University of Sheung Mun - R.G. Driving College","road":"未命名路","road_en":"Unnamed Road","fare":"$6.7"},
       {"seq":4,"name_zh":"上門大學","name_en":"University of Sheung Mun","road":"灝興路","road_en":"Ho Hing Road","fare":"$6.7"},
       {"seq":5,"name_zh":"八水警署","name_en":"Pak Shui Police Station","road":"博覽館西路","road_en":"Expo West Road","fare":"$6.7"},
       {"seq":6,"name_zh":"綠竹花園","name_en":"Luk Chuk Fa Yuen","road":"博覽館西路","road_en":"Expo West Road","fare":"$6.7"},

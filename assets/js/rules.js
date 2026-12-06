@@ -13,7 +13,10 @@ const NEARBY_BLACKLIST = [
   [{ include: ["東灣庭"] }, { include: ["南圍站"] }],
   [{ include: ["八水站"] }, { include: ["八水中心"] }],
   [{ include: ["柯文田站", "柯文田頌德小學"] }, { include: ["柯文田邨", "柯文田中心"] }],
-  [{ include: ["南威花園"] }, { include: ["柯文田邨中田樓"] }]
+  [{ include: ["柯文田邨中田樓"] }, { include: ["南威花園", "南圍站總站", "柯文田邨蒲田樓"] }],
+  [{ include: ["上門社會大學"] }, { include: ["禾峯巴士總站"] }],
+  [{ include: ["富景邨富康樓", "富麗苑美麗閣"] }, { include: ["富景", "中木商貿大廈"], exclude: ["富明樓", "富康樓"] }],
+  [{ include: ["永昌工業中心"] }, { include: ["八水站", "翠田邨翠逸樓"] }]
 ];
 
 function matchesStopMatcher(name, matcher) {
@@ -40,76 +43,51 @@ function isNearbyBlacklisted(a, b) {
 // 2. 地標 Tag 規則（僅限 NCT 路線；若該路線方向本身已停靠該精確站名則唔重複加）
 // -------------------------------------------------------------------------
 const LANDMARK_TAG_RULES = [
-  // 樂湖山莊 ↔ 景湖山莊
   { match: (s) => s.name_zh === "樂湖山莊", add: [{ zh: "景湖山莊", en: "King Wu Villa" }] },
   { match: (s) => s.name_zh === "景湖山莊", add: [{ zh: "樂湖山莊", en: "Lok Wu Villa" }] },
 
-  // 澔岸居五期 ↔ 紫湖花園
   { match: (s) => s.name_zh === "澔岸居五期", add: [{ zh: "紫湖花園", en: "Tsz Wu Garden" }] },
   { match: (s) => s.name_zh === "紫湖花園", add: [{ zh: "澔岸居五期", en: "Heladeria Gardens Phase 5" }] },
 
-  // 鹿湖站 ↔ 鹿湖廣場一期 ↔ 鹿湖商貿區（三方互通）
-  {
-    match: (s) => s.name_zh === "鹿湖站" || s.name_zh === "鹿湖站總站",
-    add: [
-      { zh: "鹿湖廣場一期", en: "Deer Lake Plaza Phase 1" },
-      { zh: "鹿湖商貿區", en: "Deer Lake CBD" }
-    ]
-  },
-  {
-    match: (s) => s.name_zh === "鹿湖廣場一期",
-    add: [
-      { zh: "鹿湖站", en: "Deer Lake Station" },
-      { zh: "鹿湖商貿區", en: "Deer Lake CBD" }
-    ]
-  },
-  {
-    match: (s) => s.name_zh === "鹿湖商貿區",
-    add: [
-      { zh: "鹿湖站", en: "Deer Lake Station" },
-      { zh: "鹿湖廣場一期", en: "Deer Lake Plaza Phase 1" }
-    ]
-  },
+  { match: (s) => s.name_zh === "鹿湖站" || s.name_zh === "鹿湖站總站", add: [{ zh: "鹿湖廣場一期", en: "Deer Lake Plaza Phase 1" }, { zh: "鹿湖商貿區", en: "Deer Lake CBD" }] },
+  { match: (s) => s.name_zh === "鹿湖廣場一期", add: [{ zh: "鹿湖站", en: "Deer Lake Station" }, { zh: "鹿湖商貿區", en: "Deer Lake CBD" }] },
+  { match: (s) => s.name_zh === "鹿湖商貿區", add: [{ zh: "鹿湖站", en: "Deer Lake Station" }, { zh: "鹿湖廣場一期", en: "Deer Lake Plaza Phase 1" }] },
 
-  // 激安殿堂 → 翠田邨（單向）
+  { match: (s) => s.name_zh === "金都會大廈", add: [{ zh: "中木公園", en: "Chung Muk Park" }] },
+  { match: (s) => s.name_zh === "中木公園" || s.name_zh === "中木公園東門", add: [{ zh: "金都會大廈", en: "Metropolis Mansion" }] },
+
+  { match: (s) => s.name_zh === "中木市中心" || s.name_zh === "中木市中心總站", add: [{ zh: "中木碼頭", en: "Chung Muk Ferry" }, { zh: "豐堤海灣", en: "Midwood Heights" }] },
+  { match: (s) => s.name_zh === "中木碼頭", add: [{ zh: "中木市中心", en: "Chung Muk Central" }, { zh: "豐堤海灣", en: "Midwood Heights" }] },
+  { match: (s) => s.name_zh === "豐堤海灣", add: [{ zh: "中木市中心", en: "Chung Muk Central" }] },
+
+  { match: (s) => s.name_zh === "中木商貿大廈", add: [{ zh: "國貿中心大廈", en: "NFC Tower" }] },
+  { match: (s) => s.name_zh === "松木中心", add: [{ zh: "國貿中心大廈", en: "NFC Tower" }] },
+
+  { match: (s) => s.name_zh === "中木工業邨", add: [{ zh: "中木車廠", en: "Chung Muk Depot" }] },
+
+  { match: (s) => s.name_zh === "中木灣花園", add: [{ zh: "八水中心", en: "Pak Shui Centre" }] },
+  { match: (s) => s.name_zh === "八水中心", add: [{ zh: "中木灣花園", en: "Woody Garden" }] },
+
   { match: (s) => s.name_zh === "激安殿堂", add: [{ zh: "翠田邨", en: "Tsui Tin Estate" }] },
 
-  // 八水新城迎海 ↔ 明福花園
+  { match: (s) => s.name_zh === "八水站", add: [{ zh: "樂和邨", en: "Lok Wo Estate" }] },
+
   { match: (s) => s.name_zh === "八水新城迎海", add: [{ zh: "明福花園", en: "Ming Fook Garden" }] },
-  { match: (s) => s.name_zh === "明福花園", add: [{ zh: "八水新城迎海", en: "Acqua Park I" }] },
 
-  // 八水灣畔（僅限博覽館西路）→ 八水博覽館（單向）
-  {
-    match: (s) => s.name_zh === "八水灣畔" && s.road === "博覽館西路",
-    add: [{ zh: "八水博覽館", en: "AcquaVista-Expo" }]
-  },
+  { match: (s) => s.name_zh === "明福花園", add: [{ zh: "八水匯", en: "Pak Shui Mall" }] },
+  { match: (s) => s.name_zh === "八水匯", add: [{ zh: "明福花園", en: "Ming Fook Garden" }] },
 
-  // 金都會大廈 ↔ 中木公園（含中木公園東門）
-  { match: (s) => s.name_zh === "金都會大廈", add: [{ zh: "中木公園", en: "Chung Muk Park" }] },
-  {
-    match: (s) => s.name_zh === "中木公園" || s.name_zh === "中木公園東門",
-    add: [{ zh: "金都會大廈", en: "Metropolis Mansion" }]
-  },
+  { match: (s) => s.name_zh === "八水碼頭" || s.name_zh === "八水碼頭總站", add: [{ zh: "東田苑", en: "Tung Tin Court" }] },
 
-  // 中木市中心 ↔ 中木碼頭、豐堤海灣（豐堤海灣不加中木碼頭）
-  {
-    match: (s) => s.name_zh === "中木市中心" || s.name_zh === "中木市中心總站",
-    add: [
-      { zh: "中木碼頭", en: "Chung Muk Ferry" },
-      { zh: "豐堤海灣", en: "Midwood Heights" }
-    ]
-  },
-  {
-    match: (s) => s.name_zh === "中木碼頭",
-    add: [
-      { zh: "中木市中心", en: "Chung Muk Central" },
-      { zh: "豐堤海灣", en: "Midwood Heights" }
-    ]
-  },
-  {
-    match: (s) => s.name_zh === "豐堤海灣",
-    add: [{ zh: "中木市中心", en: "Chung Muk Central" }]
-  }
+  { match: (s) => s.name_zh === "宏景中心" && s.road === "八水灣大道", add: [{ zh: "八水灣花園", en: "Pak Shui Bay Garden" }] },
+
+  { match: (s) => s.name_zh === "八水灣花園二期" && s.road === "八水灣大道", add: [{ zh: "東灣庭", en: "Eastern Bay Gardens" }] },
+
+  { match: (s) => s.name_zh === "八水灣畔" && s.road === "博覽館西路", add: [{ zh: "八水博覽館", en: "AcquaVista-Expo" }] },
+
+  { match: (s) => s.name_zh === "南圍站總站", add: [{ zh: "新都市廣場", en: "New Central Plaza" }] },
+
+  { match: (s) => s.name_zh === "柯文田中心" && s.road === "柯文田道", add: [{ zh: "柯文田政府合署", en: "Or Man Tin Government Offices" }] }
 ];
 
 // -------------------------------------------------------------------------
@@ -119,33 +97,24 @@ const DT_STOP_ADJUST = [
   { names: ["八水站總站", "中木市中心總站", "八水廣場總站", "鹿湖站總站", "八水碼頭總站"], inDt: 2, outDt: 2 },
   { names: ["富景轉車站"], inDt: 1, outDt: 1 },
   { names: ["鹿湖交匯處", "南圍站總站"], inDt: 1, outDt: 2 },
-  { test: (s) => /^虹景海岸.*居/.test(s.name_zh || ""), inDt: -1, outDt: 0 }
 ];
 
 const DT_ADJACENT_GROUPS = [
   { test: (s) => (s.name_zh || "").includes("東湖邨"), dt: -0.5 },
-  {
-    test: (s) => {
-      const n = s.name_zh || "";
-      if (n.includes("澔岸居五期")) return false;
-      return n.includes("澔岸居") || n.includes("澔薈") || n.includes("鹿湖官立小學");
-    },
-    dt: -0.5
-  },
+  { test: (s) => (s.road || "").includes("東進路") || (s.name_zh || "").includes("東進路") || (s.road || "").includes("東運路") || (s.name_zh || "").includes("東運路"), dt: -0.5 },
+  { test: (s) => (s.road || "").includes("北青山路") || (s.name_zh || "").includes("北青山路"), dt: -1 },
   { test: (s) => (s.name_zh || "").includes("新聯灣"), dt: -0.5 },
   { test: (s) => (s.name_zh || "").includes("富華邨") || (s.name_zh || "").includes("錦華居"), dt: -0.5 },
   { test: (s) => (s.road || "").includes("忠勇街") || (s.name_zh || "").includes("忠勇街"), dt: -0.5 }
 ];
 
 const DT_GROUPS = {
-  deerLakeInterchange: (n) => n === "鹿湖交匯處" || n === "雅逸軒" || n === "綠暉園" || n === "鹿湖邨興湖樓",
-  dlCentralSquare: (n) => n === "鹿湖中央廣場",
+  deerLakeInterchange: (n) => n === "鹿湖交匯處" || n === "雅逸軒" || n === "綠暉園" || n === "鹿湖邨興湖樓" || n === "鹿湖中央廣場",
   meiLaiHouse: (n) => n === "富麗苑美麗閣",
-  chungMuk: (n) => n === "中木市中心總站" || n === "中木碼頭" || n === "中木碼頭 (北)" || n === "中木碼頭（北）" || n === "豐堤海灣" || n === "豐堤海灣二期商場" || n === "松木中心" || n === "港灣匯一期" || n === "眺日居" || n === "創富商業廣場",
-  pakShuiWest: (n) => { if (n.includes("香蕉角校園")) return false; return n === "八水灣簡約公屋" || n === "八水海灣酒店" || n === "八水新城臨海" || n === "八水體育館" || n === "八水運動場" || n.includes("上門大學") || n.includes("上大（"); },
-  tradeSquare: (n) => n === "八水貿易廣場",
+  chungMuk: (n) => n.includes("中木") || n.includes("豐堤海灣") || n.includes("港灣匯") || n.includes("國貿中心") || n === "松木中心" || n === "眺日居" || n === "創富商業廣場" || n === "綠寶巴士車廠", 
+  pakShuiWest: (n) => { if (n.includes("香蕉角校園")) return false; return n === "八水灣簡約公屋" || n === "八水海灣酒店" || n === "八水新城臨海" || n === "八水體育館" || n === "八水運動場" || n === "八水警署" || n.includes("上門大學") || n.includes("上大（"); },
+  pakShuiBay: (n) => n === "八水貿易廣場" || n === "八水灣畔" || n === "八水博覽館" || n === "八水 (博覽館) 總站" || n.includes("東灣庭") || n.includes("八水灣花園"),
   sanLuenBay: (n) => n.includes("新聯灣") || n === "聯城路遊樂場",
-  shingMunRiver: (n) => n === "八水灣畔" || n === "東灣庭" || n === "東灣庭總站" || n === "八水博覽館" || n === "八水 (博覽館) 總站" || n === "八水灣花園" || n === "八水灣花園二期",
   namWaiCentral: (n) => n === "南圍站" || n === "南圍站總站" || n === "南威花園" || n === "南圍灣消防局" || n === "南圍游泳池" || n === "柯文田邨中田樓" || n === "南圍公園" || n === "南圍休憩公園",
   omtInterchange: (n) => n === "上門社會大學" || n === "新都市廣場三期" || n === "廖偉民基金中學",
   namLuenRoad: (n) => n === "柯文田站" || n === "柯文田邨蒲田樓",
@@ -156,20 +125,29 @@ const DT_GROUPS = {
 };
 
 const DT_SEGMENT_PAIRS = [
-  { a: DT_GROUPS.deerLakeInterchange, b: DT_GROUPS.tigerTunnel, dt: 8 },
+  { a: DT_GROUPS.tigerTunnel, b: DT_GROUPS.deerLakeInterchange, dt: 9 },
   { a: DT_GROUPS.tigerTunnel, b: DT_GROUPS.meiFooWong, dt: 4 },
   { a: DT_GROUPS.tigerTunnel, b: DT_GROUPS.chungMuk, dt: 5 },
   { a: DT_GROUPS.deerLakeInterchange, b: DT_GROUPS.meiLaiHouse, dt: 4 },
-  { a: DT_GROUPS.deerLakeInterchange, b: DT_GROUPS.pakShuiWest, dt: 11 },
-  { a: DT_GROUPS.chungMuk, b: DT_GROUPS.pakShuiWest, dt: 6 },
-  { a: DT_GROUPS.namWaiCentral, b: DT_GROUPS.shingMunRiver, dt: 5 },
+  { a: DT_GROUPS.deerLakeInterchange, b: DT_GROUPS.pakShuiWest, dt: 10 },
+  { a: DT_GROUPS.deerLakeInterchange, b: DT_GROUPS.sanLuenBay, dt: 15 },
+  { a: DT_GROUPS.deerLakeInterchange, b: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), dt: 17 },
+  { a: DT_GROUPS.chungMuk, b:  DT_GROUPS.pakShuiWest, dt: 5 },
+  { a: DT_GROUPS.chungMuk, b: DT_GROUPS.sanLuenBay, dt: 10 },
+  { a: DT_GROUPS.chungMuk, b: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), dt: 12 },
+  { a: DT_GROUPS.pakShuiBay, b: DT_GROUPS.deerLakeInterchange, dt: 12 },
+  { a: DT_GROUPS.pakShuiBay, b: DT_GROUPS.chungMuk, dt: 7 },
+  { a: DT_GROUPS.pakShuiBay, b: DT_GROUPS.sanLuenBay, dt: 3 },
+  { a: DT_GROUPS.pakShuiBay, b: DT_GROUPS.namWaiCentral, dt: 3 },
+  { a: DT_GROUPS.pakShuiBay, b: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), dt: 5 },
+  { a: DT_GROUPS.psHighwayBBI, b: DT_GROUPS.sanLuenBay, dt: 4 },
+  { a: DT_GROUPS.namLuenRoad, b: DT_GROUPS.sanLuenBay, dt: 3.5 },
   { a: DT_GROUPS.cheungShing, b: DT_GROUPS.psHighwayBBI, dt: 10 },
-  { a: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), b: DT_GROUPS.tradeSquare, dt: 5 },
-  { a: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), b: DT_GROUPS.chungMuk, dt: 9 },
-  { a: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), b: DT_GROUPS.dlCentralSquare, dt: 12 },
-  { a: (n) => DT_GROUPS.omtInterchange(n) || DT_GROUPS.psHighwayBBI(n), b: DT_GROUPS.deerLakeInterchange, dt: 15 },
-  { a: DT_GROUPS.chungMuk, b: DT_GROUPS.sanLuenBay, dt: 8.5 },
-  { a: DT_GROUPS.sanLuenBay, b: DT_GROUPS.namLuenRoad, dt: 3.5 },
+  {
+    a: (n) => n === "頌湖坊" || n === "頌湖苑頌美閣",
+    b: (n) => n === "東湖邨湖濱樓" || n === "東湖邨湖水樓" || n === "東湖廣場",
+    dt: 3
+  },
   // 12X / 13X 特定路段
   {
     routes: ["12X", "13X"],
@@ -227,6 +205,16 @@ function computeStopDt(routeNum, stops, idx) {
   return Math.round(dt * 10) / 10;
 }
 
+function normalizeTagStopName(name) {
+  let s = String(name || "").replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, "");
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/(巴士總站|總站|正門|南門|北門|東門|西門)$/, "");
+  } while (s !== prev && s.length > 0);
+  return s;
+}
+
 function applyAllRouteRules(routeList) {
   if (!Array.isArray(routeList)) return;
   routeList.forEach((r) => {
@@ -236,6 +224,7 @@ function applyAllRouteRules(routeList) {
       if (!dirObj || !Array.isArray(dirObj.stops)) return;
       const stops = dirObj.stops;
       const dirStopExactNames = new Set(stops.map((s) => s.name_zh).filter(Boolean));
+      const dirStopNormNames = new Set(stops.map((s) => normalizeTagStopName(s.name_zh)).filter(Boolean));
 
       stops.forEach((s, idx) => {
         // 動態計算 dt（若個別站檔無手動覆寫則套用中央規則）
@@ -244,7 +233,7 @@ function applyAllRouteRules(routeList) {
           if (computedDt !== 0) s.dt = computedDt;
         }
 
-        // 動態計算地標 tags（僅 NCT 路線，且排除該方向本身已停靠嘅精確站名）
+        // 動態計算地標 tags（僅 NCT 路線，且排除該方向本身已停靠嘅精確站名或同根站名）
         if (!isNct) {
           s.tags = [];
           s.tags_en = [];
@@ -256,6 +245,8 @@ function applyAllRouteRules(routeList) {
             if (!rule.match(s)) continue;
             for (const item of rule.add) {
               if (dirStopExactNames.has(item.zh)) continue;
+              const normItem = normalizeTagStopName(item.zh);
+              if (normItem && dirStopNormNames.has(normItem)) continue;
               if (seen.has(item.zh)) continue;
               seen.add(item.zh);
               zhOut.push(item.zh);

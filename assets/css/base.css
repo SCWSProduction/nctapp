@@ -84,11 +84,24 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
 html {
   overflow-y: scroll;
   overflow-x: clip;
   overscroll-behavior-x: none;
   scrollbar-gutter: stable;
+}
+
+html.modal-open,
+body.modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -101,6 +114,9 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   overscroll-behavior-x: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .app-shell {
@@ -394,7 +410,7 @@ html[data-theme="dark"] .app-splash {
   bottom: calc(80px + max(0px, env(safe-area-inset-bottom) - 10px));
   transform: translate(-50%, 16px) scale(0.96);
   opacity: 0;
-  z-index: 38;
+  z-index: 24;
   width: calc(100% - 28px);
   max-width: 452px;
   display: flex;
@@ -419,6 +435,11 @@ html[data-theme="dark"] .app-splash {
 
 .pwa-install-bar.hidden {
   display: none;
+}
+
+.app-shell:has(#detailView:not(.hidden)) .pwa-install-bar,
+.app-shell:has(#navDetailModal:not(.hidden)) .pwa-install-bar {
+  display: none !important;
 }
 
 .pwa-bar-icon {

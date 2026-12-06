@@ -6,7 +6,7 @@ window.NCT_ROUTES.push({
   "via_zh": "鹿湖路、富景邨、柏田邨",
   "via_en": "Deer Lake Road, Fu King Estate, Pak Tin Estate",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"}},
-  "notes": {"zh":["為配合路線11D及15K加強服務，此路線或會於年初一至初十、中秋節正日、平安夜及暑期平日（七月第三個星期至八月最後一星期）採用星期六、日及公眾假期的時間表，詳情請參閱乘客通告。","此路線在11D的服務時間內，與該線實施聯合班次。"],"en":["In coordination with enhanced services on Routes 11D and 15K, this route may adopt the Sat, Sun \u0026 PH timetable on CNY Days 1-10, Mid-Autumn Festival, Christmas Eve, and summer weekdays (3rd week of July to last week of August). Please refer to passenger notices for details.","Operates with joint headway with Route 11D during 11D\u0027s operating hours."]},
+  "notes": {"zh":["為配合 11D 及 15K 線加強服務，年初一至初十、中秋節正日、平安夜及暑期平日（七月第三個星期至八月最後一星期）或會改用星期六、日及公眾假期時間表，詳情請參閱乘客通告。","此路線於 11D 線服務時段內與該線實施聯合班次。"],"en":["To coordinate with enhanced services on Routes 11D and 15K, this route may adopt the Sat, Sun & PH timetable on CNY Days 1-10, Mid-Autumn Festival, Christmas Eve, and summer weekdays (3rd week of July to last week of August). Please refer to passenger notices for details.","Operates on a joint headway with Route 11D during its service hours."]},
   "y": {
     "dest": {"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"},
     "headways": {

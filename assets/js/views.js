@@ -13,7 +13,7 @@ function applyFilterBtns() {
 function updateTopFilterVisibility() {
   const btn = $("topFilterBtn");
   if (!btn) return;
-  const shouldShow = !currentRoute && (activeTab === "home" || activeTab === "fav" || activeTab === "search");
+  const shouldShow = !currentRoute && activeTab === "home";
   btn.classList.toggle("is-hidden", !shouldShow);
 }
 
@@ -24,6 +24,8 @@ function animateListFLIP(listEl, renderFn) {
   }
 
   const getKey = (el) => {
+    const swipeItem = el.closest(".fav-swipe-item");
+    if (swipeItem && swipeItem.dataset.favId) return `fav:${swipeItem.dataset.favId}`;
     if (el.dataset.route) return `r:${el.dataset.route}|${el.dataset.dir || ""}`;
     if (el.classList.contains("fav-group-label")) return `g:${el.textContent}`;
     return null;
@@ -36,6 +38,7 @@ function animateListFLIP(listEl, renderFn) {
     if (k) oldTops.set(k, getTarget(el).getBoundingClientRect().top);
   });
 
+  listEl.classList.remove("animate-cards");
   renderFn();
 
   if (oldTops.size === 0) return;
@@ -51,6 +54,8 @@ function animateListFLIP(listEl, renderFn) {
       if (Math.abs(dy) >= 1) {
         target.style.transition = "none";
         target.style.transform = `translate3d(0, ${dy}px, 0)`;
+        target.style.position = target.style.position || "relative";
+        target.style.zIndex = dy > 0 ? "2" : "1";
         toMove.push(target);
       }
     } else {
@@ -66,11 +71,11 @@ function animateListFLIP(listEl, renderFn) {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       toMove.forEach((el) => {
-        el.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transition = "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
         el.style.transform = "translate3d(0, 0, 0)";
       });
       toFade.forEach((el) => {
-        el.style.transition = "opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transition = "opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)";
         el.style.opacity = "1";
         el.style.transform = "scale(1)";
       });
@@ -82,23 +87,24 @@ function animateListFLIP(listEl, renderFn) {
       el.style.transition = "";
       el.style.transform = "";
       el.style.opacity = "";
+      el.style.zIndex = "";
     });
-  }, 300);
+  }, 340);
 }
 
 function toggleFilter() {
   onlyInService = !onlyInService;
   applyFilterBtns();
   if (!$("stopNearbyModal").classList.contains("hidden") && activeNearbyStop) {
-    openStopNearbyModal(activeNearbyStop, false);
+    openStopNearbyModal(activeNearbyStop, false, true);
   }
-  const listMap = { home: $("nearbyList"), fav: $("favList"), search: $("searchList") };
-  const listEl = listMap[activeTab];
-  if (listEl) {
-    listEl.classList.remove("animate-cards");
-    animateListFLIP(listEl, () => renderActiveTab(false));
-  } else {
-    renderActiveTab(false);
+  if (activeTab === "home") {
+    const listEl = $("nearbyList");
+    if (listEl) {
+      animateListFLIP(listEl, renderNearbyList);
+    } else {
+      renderNearbyList();
+    }
   }
 }
 
@@ -172,9 +178,9 @@ function findBestStopInRoute(r, matchedNames, requireService = false) {
     }
     if (bestScore <= 0 || !bestStop) return;
     const state = computeRouteState(r, dk, dirObj);
-    if (requireService && !state.hasServiceNow) return;
     const etaRes = state.getStopETAs(bestIdx);
-    const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+    if (requireService && !etaRes.hasOwnEta) return;
+    const firstEta = etaRes.ownFirstEta || null;
     const candidate = {
       route: r,
       dirKey: dk,
@@ -183,7 +189,11 @@ function findBestStopInRoute(r, matchedNames, requireService = false) {
       stopIdx: bestIdx,
       score: bestScore,
       firstEta,
-      lastBusPassed: etaRes.lastBusPassed
+      ownFirstEta: etaRes.ownFirstEta || null,
+      hasOwnEta: Boolean(etaRes.hasOwnEta),
+      lastBusPassed: etaRes.lastBusPassed,
+      noServiceToday: state.noServiceToday,
+      serviceDaysKeys: state.serviceDaysKeys
     };
     if (!best) {
       best = candidate;
@@ -309,10 +319,11 @@ function collectNearbyEntries(queryStr, applyServiceFilter = false) {
       if (bestScore <= 0 || !bestStop) return;
 
       const state = computeRouteState(r, dk, dirObj);
-      if (applyServiceFilter && !state.hasServiceNow) return;
-
       const etaRes = state.getStopETAs(bestIdx);
-      const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+      if (applyServiceFilter && !etaRes.hasOwnEta) return;
+
+      // List cards (Home / Stop Nearby) only show this route/variant's OWN next bus so special/main variants never spam duplicate ETAs
+      const firstEta = etaRes.ownFirstEta || null;
       entries.push({
         route: r,
         routeOrder,
@@ -322,6 +333,8 @@ function collectNearbyEntries(queryStr, applyServiceFilter = false) {
         stopIdx: bestIdx,
         score: bestScore,
         firstEta,
+        ownFirstEta: etaRes.ownFirstEta || null,
+        hasOwnEta: Boolean(etaRes.hasOwnEta),
         lastBusPassed: etaRes.lastBusPassed,
         noServiceToday: state.noServiceToday,
         serviceDaysKeys: state.serviceDaysKeys
@@ -329,7 +342,7 @@ function collectNearbyEntries(queryStr, applyServiceFilter = false) {
     });
   });
 
-  // Sort by: NCT always first -> proximity score tier -> soonest ETA -> standard route order
+  // Sort by: NCT always first -> proximity score tier -> soonest ETA -> actual operator/variant of that ETA (own before borrowed) -> own ETA -> natural route order
   entries.sort((a, b) => {
     const nctA = hasOperator(a.route, "NCT") ? 0 : 1;
     const nctB = hasOperator(b.route, "NCT") ? 0 : 1;
@@ -340,6 +353,12 @@ function collectNearbyEntries(queryStr, applyServiceFilter = false) {
     const etaA = a.firstEta ? a.firstEta.diff : 9999;
     const etaB = b.firstEta ? b.firstEta.diff : 9999;
     if (etaA !== etaB) return etaA - etaB;
+    const ownA = (a.firstEta && a.firstEta.isOwn) ? 0 : 1;
+    const ownB = (b.firstEta && b.firstEta.isOwn) ? 0 : 1;
+    if (ownA !== ownB) return ownA - ownB;
+    const ownEtaA = a.ownFirstEta ? a.ownFirstEta.diff : 9999;
+    const ownEtaB = b.ownFirstEta ? b.ownFirstEta.diff : 9999;
+    if (ownEtaA !== ownEtaB) return ownEtaA - ownEtaB;
     return a.routeOrder - b.routeOrder;
   });
 
@@ -584,16 +603,12 @@ function renderFavList() {
     : mockLocation;
   $("favLocLabel").textContent = locDisplay || "";
 
-  const filtered = routes.filter((r) => {
-    if (!favRoutes.has(routeId(r))) return false;
-    if (onlyInService && !isRouteInService(r)) return false;
-    return true;
-  });
+  const filtered = routes.filter((r) => favRoutes.has(routeId(r)));
 
   if (filtered.length === 0) {
-    const msg = favRoutes.size === 0
-      ? (lang === "zh" ? "尚未收藏任何路線，請進入路線後點選心形圖示加入。" : "No favorite routes yet. Open a route and tap the heart icon to add.")
-      : (lang === "zh" ? "收藏的路線目前暫無服務。" : "None of your favorite routes are currently in service.");
+    const msg = lang === "zh"
+      ? "尚未收藏任何路線，請進入路線後點選心形圖示加入。"
+      : "No favorite routes yet. Open a route and tap the heart icon to add.";
     list.innerHTML = `<div class="empty-state">${msg}</div>`;
     return;
   }
@@ -605,7 +620,7 @@ function renderFavList() {
 
   filtered.forEach((r) => {
     const isNct = hasOperator(r, "NCT");
-    const near = findBestStopInRoute(r, matchedNames, onlyInService);
+    const near = findBestStopInRoute(r, matchedNames, false);
     if (near) {
       if (isNct) gNctNear.push(near);
       else gOtherNear.push(near);
@@ -618,7 +633,14 @@ function renderFavList() {
   const sortNear = (arr) => arr.sort((a, b) => {
     const etaA = a.firstEta ? a.firstEta.diff : 9999;
     const etaB = b.firstEta ? b.firstEta.diff : 9999;
-    return etaA - etaB;
+    if (etaA !== etaB) return etaA - etaB;
+    const ownA = (a.firstEta && a.firstEta.isOwn) ? 0 : 1;
+    const ownB = (b.firstEta && b.firstEta.isOwn) ? 0 : 1;
+    if (ownA !== ownB) return ownA - ownB;
+    const ownEtaA = a.ownFirstEta ? a.ownFirstEta.diff : 9999;
+    const ownEtaB = b.ownFirstEta ? b.ownFirstEta.diff : 9999;
+    if (ownEtaA !== ownEtaB) return ownEtaA - ownEtaB;
+    return compareRouteNatural(a.route, b.route);
   });
   sortNear(gNctNear);
   sortNear(gOtherNear);
@@ -644,7 +666,7 @@ function renderFavList() {
 }
 
 function getSearchEligibleRoutes() {
-  return routes.filter((r) => !onlyInService || isRouteInService(r));
+  return routes;
 }
 
 function updateRouteKeypad(prefixUpper) {
@@ -691,41 +713,38 @@ function appendSearchChar(ch) {
   const hasMatch = eligible.some((r) => String(r.route).toUpperCase().replace(/\*+$/, "").startsWith(next));
   if (!hasMatch) return;
   inp.value = next;
-  $("searchList").classList.remove("animate-cards");
-  renderSearchList();
+  animateListFLIP($("searchList"), () => renderSearchList(true));
 }
 
-function renderSearchList() {
+function renderSearchList(resetScroll = false) {
   const q = $("searchInput").value.trim().toUpperCase();
   const list = $("searchList");
 
   updateRouteKeypad(q);
 
-  // Prefix matching (順打: e.g. 13C matches 13C, 3C does not match 13C)
-  const filtered = getSearchEligibleRoutes().filter((r) => {
-    if (!q) return true;
-    const code = String(r.route).toUpperCase().replace(/\*+$/, "");
-    return code.startsWith(q);
-  });
+  // Prefix matching (順打: e.g. 13C matches 13C, 3C does not match 13C), natural route order
+  const filtered = getSearchEligibleRoutes()
+    .filter((r) => {
+      if (!q) return true;
+      const code = String(r.route).toUpperCase().replace(/\*+$/, "");
+      return code.startsWith(q);
+    })
+    .slice()
+    .sort(compareRouteNatural);
 
   if (filtered.length === 0) {
     list.innerHTML = `<div class="empty-state">${lang === "zh" ? "沒有符合條件的路線編號" : "No matching route numbers"}</div>`;
-    if (activeTab === "search") window.scrollTo(0, 0);
+    if (activeTab === "search" && resetScroll && window.scrollY > 4) window.scrollTo(0, 0);
     return;
   }
-
-  const { matchedNames } = findNearbyMatches(mockLocation);
 
   list.innerHTML = filtered.map(buildStandardRouteCard).join("");
   list.querySelectorAll(".route-card").forEach((el) => {
     el.addEventListener("click", () => {
-      const r = routes.find((x) => routeId(x) === el.dataset.route);
-      const near = r ? findBestStopInRoute(r, matchedNames, false) : null;
-      if (near) openRoute(routeId(r), el, near.dirKey, near.stop.seq);
-      else openRoute(el.dataset.route, el, "y", 1);
+      openRoute(el.dataset.route, el, "y", 1);
     });
   });
-  if (activeTab === "search") {
+  if (activeTab === "search" && resetScroll && window.scrollY > 4) {
     window.scrollTo(0, 0);
   }
   setupOverflowScroll();
@@ -747,19 +766,38 @@ function renderActiveTab(animate = false) {
   else if (activeTab === "search") renderSearchList();
 }
 
+let searchDockHideTimer = null;
+
 function showSearchDock() {
   const dock = $("bottomSearchDock");
+  if (!dock) return;
+  if (searchDockHideTimer) {
+    clearTimeout(searchDockHideTimer);
+    searchDockHideTimer = null;
+  }
   dock.classList.remove("closing", "hidden");
+  void dock.offsetWidth;
+  requestAnimationFrame(() => {
+    if (activeTab === "search") dock.classList.add("is-open");
+  });
 }
 
 function hideSearchDock() {
   const dock = $("bottomSearchDock");
-  if (dock.classList.contains("hidden") || dock.classList.contains("closing")) return;
+  if (!dock || dock.classList.contains("hidden")) return;
+  if (searchDockHideTimer) {
+    clearTimeout(searchDockHideTimer);
+    searchDockHideTimer = null;
+  }
+  dock.classList.remove("is-open");
   dock.classList.add("closing");
-  setTimeout(() => {
-    dock.classList.add("hidden");
-    dock.classList.remove("closing");
-  }, 180);
+  searchDockHideTimer = setTimeout(() => {
+    searchDockHideTimer = null;
+    if (activeTab !== "search") {
+      dock.classList.add("hidden");
+      dock.classList.remove("closing");
+    }
+  }, 190);
 }
 
 let prevTabBeforeSearch = "home";
@@ -807,14 +845,6 @@ function switchTab(tab, focusSearch = false) {
     viewMap[k].classList.toggle("hidden", k !== activeTab);
   });
 
-  if (activeTab === "search") {
-    $("bottomNav").classList.add("hidden");
-    showSearchDock();
-  } else {
-    $("bottomNav").classList.remove("hidden");
-    hideSearchDock();
-  }
-
   const pill = $("navPillIndicator");
   const tabIndex = { home: 0, fav: 1, nav: 2, notices: 3 };
   if (pill) {
@@ -842,8 +872,12 @@ function switchTab(tab, focusSearch = false) {
 
   renderActiveTab(true);
   if (activeTab === "search") {
+    $("bottomNav").classList.add("hidden");
+    showSearchDock();
     window.scrollTo(0, 0);
   } else {
+    $("bottomNav").classList.remove("hidden");
+    hideSearchDock();
     window.scrollTo(0, tabScrollY[activeTab] || 0);
   }
 }

@@ -6,7 +6,7 @@ window.NCT_ROUTES.push({
   "via_zh": "北涌圍、鹿湖路、虹景海岸",
   "via_en": "Pak Chung Wai, Deer Lake Road, Rainbow View",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"}},
-  "notes": {"zh":["往鹿湖站方向於星期一至五日間不設服務，請改乘路線11K。","此路線與11K實施聯合班次。","此路線或會於年初一至初十、中秋節正日、平安夜及暑期平日（七月第三個星期至八月最後一星期）加強服務，並採用星期六、日及公眾假期的時間表，詳情請參閱乘客通告。"],"en":["No daytime service towards Deer Lake Station on Mon-Fri; please take Route 11K instead.","Operates with joint headway with Route 11K.","Service may be enhanced on CNY Days 1-10, Mid-Autumn Festival, Christmas Eve, and summer weekdays (3rd week of July to last week of August), adopting the Sat, Sun \u0026 PH timetable. Please refer to passenger notices for details."]},
+  "notes": {"zh":["往鹿湖站方向於星期一至五日間不設服務，請改乘 11K 線。","此路線與 11K 線實施聯合班次。","年初一至初十、中秋節正日、平安夜及暑期平日（七月第三個星期至八月最後一星期）或會加強服務並改用星期六、日及公眾假期時間表，詳情請參閱乘客通告。"],"en":["No daytime service towards Deer Lake Station on Mon-Fri. Please take Route 11K instead.","Operates on a joint headway with Route 11K.","Service may be enhanced on CNY Days 1-10, Mid-Autumn Festival, Christmas Eve, and summer weekdays (3rd week of July to last week of August) using the Sat, Sun & PH timetable. Please refer to passenger notices for details."]},
   "y": {
     "dest": {"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"},
     "headways": {

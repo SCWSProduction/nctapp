@@ -7,7 +7,7 @@ window.NCT_ROUTES.push({
   "subtitle_zh": "途經青山醫院班次",
   "subtitle_en": "Via Castle Peak Hospital",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"}},
-  "notes": {"zh":["此為11K線繞經青山醫院之特別班次。"],"en":["Special departures of Route 11K observing Castle Peak Hospital."]},
+  "notes": {"zh":["此為 11K 線繞經青山醫院的特別班次。"],"en":["Special departures of Route 11K via Castle Peak Hospital."]},
   "y": {
     "dest": {"short_zh":"南青山","short_en":"South Green Hill Country Park","full_zh":"南青山郊野公園","full_en":"South Green Hill Country Park"},
     "headways": {

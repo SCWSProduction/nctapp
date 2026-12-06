@@ -22,18 +22,16 @@ function parseRouteKey(routeStr) {
   };
 }
 
-const routes = (window.NCT_ROUTES || []).slice().sort((a, b) => {
-  const aNct = hasOperator(a, "NCT") ? 0 : 1;
-  const bNct = hasOperator(b, "NCT") ? 0 : 1;
-  if (aNct !== bNct) return aNct - bNct;
-
+function compareRouteNatural(a, b) {
   const ka = parseRouteKey(a.route);
   const kb = parseRouteKey(b.route);
   if (ka.hasPrefix !== kb.hasPrefix) return ka.hasPrefix - kb.hasPrefix;
   if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix);
   if (ka.num !== kb.num) return ka.num - kb.num;
   return ka.suffix.localeCompare(kb.suffix);
-});
+}
+
+const routes = (window.NCT_ROUTES || []).slice().sort(compareRouteNatural);
 
 if (typeof applyAllRouteRules === "function") {
   applyAllRouteRules(routes);
@@ -98,8 +96,8 @@ try {
   favRoutes = new Set();
 }
 
-const APP_VERSION = "v0.2";
-const DATA_UPDATED = "2026-12-05";
+const APP_VERSION = "v0.3";
+const DATA_UPDATED = "2026-12-06";
 
 const $ = (id) => document.getElementById(id);
 
@@ -273,6 +271,12 @@ function applyLang() {
   $("optTimeCustom").textContent = lang === "zh" ? "自訂" : "Custom";
   $("locModalTitle").textContent = lang === "zh" ? "更改模擬位置" : "Change Location";
   $("mockLocInput").placeholder = lang === "zh" ? "輸入車站或地點" : "Enter stop or place";
+  if ($("randomLocBtn")) {
+    $("randomLocBtn").title = lang === "zh" ? "隨機位置" : "Random Location";
+    $("randomLocBtn").setAttribute("aria-label", lang === "zh" ? "隨機位置" : "Random Location");
+  }
+  if ($("optShareLabel")) $("optShareLabel").textContent = lang === "zh" ? "分享" : "Share";
+  if ($("navRefreshLabel")) $("navRefreshLabel").textContent = lang === "zh" ? "更新" : "Refresh";
   if ($("optVersionMeta")) {
     $("optVersionMeta").textContent = lang === "zh"
       ? `${APP_VERSION} · 資料更新：${DATA_UPDATED}`
@@ -297,4 +301,32 @@ function applyLang() {
     if (!$("ttModal").classList.contains("hidden")) openTimetableModal(true);
     if (!$("notesModal").classList.contains("hidden")) openNotesModal();
   }
+}
+
+let _hapticLabel = null;
+function triggerHaptic(ms = 12) {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(ms);
+      return;
+    }
+    if (!document.body) return;
+    if (!_hapticLabel) {
+      const input = document.createElement("input");
+      input.id = "nctHapticSwitch";
+      input.type = "checkbox";
+      input.setAttribute("switch", "");
+      input.setAttribute("aria-hidden", "true");
+      input.tabIndex = -1;
+      input.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0;";
+      const label = document.createElement("label");
+      label.htmlFor = "nctHapticSwitch";
+      label.setAttribute("aria-hidden", "true");
+      label.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0;";
+      document.body.appendChild(input);
+      document.body.appendChild(label);
+      _hapticLabel = label;
+    }
+    _hapticLabel.click();
+  } catch (e) {}
 }

@@ -6,7 +6,7 @@ window.NCT_ROUTES.push({
   "via_zh": "東湖邨、澔岸居、虹景海岸",
   "via_en": "Tung Wu Estate, Heladeria Gardens, Rainbow View",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"柏田邨","short_en":"Pak Tin Estate","full_zh":"柏田邨總站","full_en":"Pak Tin Estate B/T"}},
-  "notes": {"zh":["往柏田邨方向於星期一至五下午繁忙時間不設服務，請改乘11P或11S線；往鹿湖站方向於星期一至五上午繁忙時間不設服務，請改乘11P或11S線。"],"en":["No service towards Pak Tin Estate during Mon-Fri PM peak (take Route 11P or 11S); no service towards Deer Lake Station during Mon-Fri AM peak (take Route 11P or 11S)."]},
+  "notes": {"zh":["星期一至五繁忙時間不設服務（往柏田邨下午／往鹿湖站上午），請改乘 11P 或 11S 線。"],"en":["No service during Mon-Fri peak hours (PM towards Pak Tin Estate; AM towards Deer Lake Station). Please take Route 11P or 11S instead."]},
   "y": {
     "dest": {"short_zh":"柏田邨","short_en":"Pak Tin Estate","full_zh":"柏田邨總站","full_en":"Pak Tin Estate B/T"},
     "headways": {

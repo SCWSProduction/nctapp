@@ -118,6 +118,26 @@
   flex-direction: column;
 }
 
+#stopsList.type-non-nct { --line-color: #9ca3af; }
+#stopsList.type-urban { --line-color: #eab308; }
+#stopsList.type-express { --line-color: #0052a5; }
+#stopsList.type-night { --line-color: #334155; }
+#stopsList.type-night-airport { --line-color: #4338ca; }
+#stopsList.type-shuwan { --line-color: #dc2626; }
+#stopsList.type-namkok { --line-color: #16a34a; }
+#stopsList.type-airport { --line-color: #7c3aed; }
+#stopsList.type-special { --line-color: #0d9488; }
+
+html[data-theme="dark"] #stopsList.type-non-nct { --line-color: #6b7280; }
+html[data-theme="dark"] #stopsList.type-urban { --line-color: #facc15; }
+html[data-theme="dark"] #stopsList.type-express { --line-color: #3b82f6; }
+html[data-theme="dark"] #stopsList.type-night { --line-color: #64748b; }
+html[data-theme="dark"] #stopsList.type-night-airport { --line-color: #818cf8; }
+html[data-theme="dark"] #stopsList.type-shuwan { --line-color: #f87171; }
+html[data-theme="dark"] #stopsList.type-namkok { --line-color: #4ade80; }
+html[data-theme="dark"] #stopsList.type-airport { --line-color: #a78bfa; }
+html[data-theme="dark"] #stopsList.type-special { --line-color: #2dd4bf; }
+
 .stop-row {
   display: flex;
   gap: 4px;
@@ -125,7 +145,7 @@
 }
 
 .bus-col {
-  width: 26px;
+  width: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -165,22 +185,85 @@
 .bus-wrap {
   position: relative;
   display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  max-width: 34px;
+}
+
+.bus-icon-box {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.bus-icon {
+.bus-icon-svg {
   width: 22px;
-  height: 22px;
-  object-fit: contain;
+  height: 24px;
   display: block;
   animation: busFloat 1.8s ease-in-out infinite;
 }
 
+.bus-icon-svg.state-normal {
+  color: var(--blue);
+}
+
+.bus-icon-svg.state-slow {
+  color: #eab308;
+}
+
+html[data-theme="dark"] .bus-icon-svg.state-slow {
+  color: #facc15;
+}
+
+.bus-icon-svg.state-interrupted {
+  color: var(--red);
+  animation: busBlink 0.95s ease-in-out infinite;
+}
+
+.bus-icon-svg.state-non-nct {
+  color: #8b95a5;
+}
+
+html[data-theme="dark"] .bus-icon-svg.state-non-nct {
+  color: #94a3b8;
+}
+
+.bus-tag {
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 0.5px 3px;
+  border-radius: 4px;
+  max-width: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  letter-spacing: -0.2px;
+}
+
+.bus-tag.reg {
+  color: var(--text-muted);
+  background: var(--surface-alt);
+}
+
+.bus-tag.lastbus {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.bus-tag.special {
+  color: var(--amber);
+  background: var(--amber-soft);
+}
+
 .bus-count {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
+  right: -4px;
+  top: -3px;
   min-width: 13px;
   height: 13px;
   padding: 0 3px;
@@ -194,12 +277,44 @@
   border: 1.5px solid var(--bg);
 }
 
+.bus-count.state-normal {
+  background: var(--blue);
+}
+
+.bus-count.state-slow {
+  background: #ca8a04;
+}
+
+html[data-theme="dark"] .bus-count.state-slow {
+  background: #eab308;
+  color: #111827;
+}
+
+.bus-count.state-non-nct {
+  background: #64748b;
+}
+
+.bus-count.state-interrupted {
+  background: var(--red);
+}
+
 @keyframes busFloat {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
     transform: translateY(-2.5px);
+  }
+}
+
+@keyframes busBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.92);
   }
 }
 
@@ -237,9 +352,10 @@
 }
 
 .stop-row.active .rail-dot {
-  background: var(--yellow);
-  border-color: var(--blue);
-  transform: scale(1.2);
+  background: var(--line-color);
+  border-color: var(--surface-solid);
+  box-shadow: 0 0 0 2.5px var(--line-color);
+  transform: scale(1.22);
 }
 
 .stop-card {
@@ -253,7 +369,7 @@
 }
 
 .stop-row.active .stop-card {
-  border-color: var(--blue);
+  border-color: var(--line-color);
   box-shadow: var(--shadow);
 }
 
@@ -515,6 +631,7 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
   background: rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  touch-action: none;
   animation: fadeIn 0.2s ease;
 }
 
@@ -573,7 +690,7 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .view, .route-card, .bus-icon, .eta-panel, .modal-backdrop, .modal-sheet, .options-popover, .bottom-search-inner, .scroll-x.is-overflow .scroll-inner {
+  .view, .route-card, .bus-icon, .bus-icon-svg, .eta-panel, .modal-backdrop, .modal-sheet, .options-popover, .bottom-search-inner, .scroll-x.is-overflow .scroll-inner {
     animation: none !important;
   }
 }
@@ -633,6 +750,7 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
   padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
   font-size: 13.5px;

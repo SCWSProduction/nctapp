@@ -24,7 +24,7 @@ window.NCT_ROUTES.push({
       {"seq":4,"name_zh":"豐堤海灣","name_en":"Midwood Heights","road":"富華路","road_en":"Fu Wah Road","fare":"$6.4"},
       {"seq":5,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0"},
       {"seq":6,"name_zh":"美乎王轉車站","name_en":"Mei Foo Wong BBI","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
-      {"seq":7,"name_zh":"上門大學-香蕉角校園","name_en":"University of Sheung Mun - HCK Campus","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
+      {"seq":7,"name_zh":"上門大學—香蕉角校園","name_en":"University of Sheung Mun - HCK Campus","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
       {"seq":8,"name_zh":"美福臺","name_en":"Melford Terrace","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
       {"seq":9,"name_zh":"榮禧街","name_en":"Wing Hei Street","road":"榮禧街","road_en":"Wing Hei Street","fare":"$5.2"},
       {"seq":10,"name_zh":"南樂道","name_en":"Nam Lok Road","road":"南樂道","road_en":"Nam Lok Road","fare":"$5.2"},

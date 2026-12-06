@@ -24,17 +24,17 @@ window.NCT_ROUTES.push({
       {"seq":4,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$7.8"},
       {"seq":5,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$7.8"},
       {"seq":6,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$7.8"},
-      {"seq":7,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$7.8"},
-      {"seq":8,"name_zh":"國貿中心大廈","name_en":"NFC Tower","fare":"$7.8"},
-      {"seq":9,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$7.8"},
-      {"seq":10,"name_zh":"富景轉車站","name_en":"Fu King BBI","fare":"$7.8"},
-      {"seq":11,"name_zh":"富景邨富康樓","name_en":"Fu Hong House, Fu King Estate","road":"富麗街","road_en":"Fu Lai Street","fare":"$7.8"},
-      {"seq":12,"name_zh":"祥和大廈","name_en":"Cheung Wo Mansion","road":"富麗街","road_en":"Fu Lai Street","fare":"$7.8"},
-      {"seq":13,"name_zh":"錦華居","name_en":"Kam Wah House","road":"富華路","road_en":"Fu Wah Road","fare":"$7.8"},
-      {"seq":14,"name_zh":"富華邨華興樓","name_en":"Wah Hing House, Fu Wah Estate","road":"華興里","road_en":"Wah Hing Lane","fare":"$7.8"},
-      {"seq":15,"name_zh":"富華邨華英樓","name_en":"Wah Ying House, Fu Wah Estate","road":"灝興路","road_en":"Ho Hing Road","fare":"$7.8"},
-      {"seq":16,"name_zh":"港灣匯停車場","name_en":"HARBOUR CHUNG MUK Carpark","road":"永豐街","road_en":"Wing Fung Street","fare":"$7.8"},
-      {"seq":17,"name_zh":"港灣匯巴士總站","name_en":"Harbour Chung Muk B/T","fare":"$7.8"}
+      {"seq":7,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$5.8"},
+      {"seq":8,"name_zh":"國貿中心大廈","name_en":"NFC Tower","fare":"$5.8"},
+      {"seq":9,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$5.8"},
+      {"seq":10,"name_zh":"富景轉車站","name_en":"Fu King BBI","fare":"$5.8"},
+      {"seq":11,"name_zh":"富景邨富康樓","name_en":"Fu Hong House, Fu King Estate","road":"富麗街","road_en":"Fu Lai Street","fare":"$5.8"},
+      {"seq":12,"name_zh":"祥和大廈","name_en":"Cheung Wo Mansion","road":"富麗街","road_en":"Fu Lai Street","fare":"$5.8"},
+      {"seq":13,"name_zh":"錦華居","name_en":"Kam Wah House","road":"富華路","road_en":"Fu Wah Road","fare":"$5.8"},
+      {"seq":14,"name_zh":"富華邨華興樓","name_en":"Wah Hing House, Fu Wah Estate","road":"華興里","road_en":"Wah Hing Lane","fare":"$5.8"},
+      {"seq":15,"name_zh":"富華邨華英樓","name_en":"Wah Ying House, Fu Wah Estate","road":"灝興路","road_en":"Ho Hing Road","fare":"$5.8"},
+      {"seq":16,"name_zh":"港灣匯停車場","name_en":"HARBOUR CHUNG MUK Carpark","road":"永豐街","road_en":"Wing Fung Street","fare":"$5.8"},
+      {"seq":17,"name_zh":"港灣匯巴士總站","name_en":"Harbour Chung Muk B/T","fare":"$5.8"}
     ]
   },
   "z": {
@@ -60,11 +60,11 @@ window.NCT_ROUTES.push({
       {"seq":8,"name_zh":"中木坊","name_en":"Chung Muk Galleria","road":"富德街","road_en":"Fu Tak Street","fare":"$7.8"},
       {"seq":9,"name_zh":"中木碼頭 (北)","name_en":"Chung Muk Ferry (North)","road":"富德街","road_en":"Fu Tak Street","fare":"$7.8"},
       {"seq":10,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$7.8"},
-      {"seq":11,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$7.8"},
-      {"seq":12,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$7.8"},
-      {"seq":13,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$7.8"},
-      {"seq":14,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$7.8"},
-      {"seq":15,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$7.8"}
+      {"seq":11,"name_zh":"上門社會大學","name_en":"Sheung Mun Socialism University","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
+      {"seq":12,"name_zh":"柯文田中心","name_en":"Or Man Tin Centre","road":"柯文田道","road_en":"O Man Tin Road","fare":"$5.6"},
+      {"seq":13,"name_zh":"麗瑩苑","name_en":"Lai Ying Court","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
+      {"seq":14,"name_zh":"南圍警署","name_en":"Nam Wai Police Station","road":"忠勇街","road_en":"Chung Yung Street","fare":"$5.6"},
+      {"seq":15,"name_zh":"愛瑩巴士總站","name_en":"Oi Ying Bus Terminus","fare":"$5.6"}
     ]
   }
 });

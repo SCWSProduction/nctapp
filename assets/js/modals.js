@@ -1,9 +1,18 @@
 // =========================================================================
 // Modals: Options, Timetable, Notes
 // =========================================================================
+function syncBodyScrollLock() {
+  const hasModal = Boolean(
+    document.querySelector(".modal:not(.hidden), #optionsModal:not(.hidden)")
+  );
+  document.documentElement.classList.toggle("modal-open", hasModal);
+  document.body.classList.toggle("modal-open", hasModal);
+}
+
 function openOptionsPopover() {
   $("optionsModal").classList.remove("hidden");
   $("menuBtn").setAttribute("aria-expanded", "true");
+  syncBodyScrollLock();
   if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
 }
 
@@ -15,6 +24,7 @@ function closeOptionsPopover() {
   setTimeout(() => {
     opt.classList.add("hidden");
     opt.classList.remove("closing");
+    syncBodyScrollLock();
     if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   }, 160);
 }
@@ -27,6 +37,7 @@ function openLocModal() {
   $("locSuggestions").classList.add("hidden");
   $("locSuggestions").innerHTML = "";
   $("locModal").classList.remove("hidden");
+  syncBodyScrollLock();
   if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   // Focus synchronously inside user click gesture so iOS Safari opens the keyboard without jumping
   try {
@@ -101,6 +112,61 @@ function applyMockLocation() {
   closeModal($("locModal"));
 }
 
+function applyRandomMockLocation() {
+  const keys = [...stopIndex.keys()].filter((k) => k && k !== mockLocation);
+  if (keys.length === 0) return;
+  const picked = keys[Math.floor(Math.random() * keys.length)];
+  $("mockLocInput").value = picked;
+  applyMockLocation();
+}
+
+async function shareApp() {
+  const shareUrl = (location.protocol === "http:" || location.protocol === "https:")
+    ? location.href
+    : "https://scwsproduction.github.io/nctapp/";
+  const shareTitle = document.title || "NCT App";
+  closeOptionsPopover();
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      copied = true;
+    } catch (_) {}
+  }
+  if (!copied) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (_) {}
+  }
+
+  showGlassToast(
+    copied
+      ? (lang === "zh" ? "已複製連結" : "Link copied")
+      : (lang === "zh" ? "無法自動分享，請手動複製網址" : "Unable to share; please copy the URL"),
+    "",
+    null,
+    2400
+  );
+}
+
 function openTimetableModal(preserveDay = false) {
   if (!currentRoute) return;
   const dirObj = currentRoute[currentDir];
@@ -109,10 +175,11 @@ function openTimetableModal(preserveDay = false) {
   $("ttModalTitle").textContent = lang === "zh" ? "時間表" : "Timetable";
   const keys = Object.keys(dirObj.departures || dirObj.headways || {});
   if (!preserveDay || !selectedDayKey || !keys.includes(selectedDayKey)) {
-    selectedDayKey = pickDayKey(dirObj.departures || dirObj.headways, getNowGMT8()) || keys[0];
+    selectedDayKey = getDefaultTimetableDayKey(currentRoute, dirObj) || keys[0];
   }
   renderTimetableBody(keys);
   $("ttModal").classList.remove("hidden");
+  syncBodyScrollLock();
   if (!preserveDay) $("ttBody").scrollTop = 0;
 }
 
@@ -258,6 +325,7 @@ function openNotesModal() {
   const arr = (currentRoute.notes && currentRoute.notes[lang]) || [];
   $("notesBody").innerHTML = arr.map((n) => `<p>• ${n}</p>`).join("");
   $("notesModal").classList.remove("hidden");
+  syncBodyScrollLock();
 }
 
 let activeJourneyIdx = null;
@@ -362,34 +430,45 @@ function openJourneyModal(stopIdx, resetScroll = true) {
 
   $("journeyBody").innerHTML = `${bannerHtml}<div class="stops-list journey-timeline">${rowsHtml.join("")}</div>${emptyNotice}`;
   $("journeyModal").classList.remove("hidden");
+  syncBodyScrollLock();
   if (resetScroll) $("journeyBody").scrollTop = 0;
   setupOverflowScroll();
 }
 
-function openStopNearbyModal(stop, resetScroll = true) {
+function openStopNearbyModal(stop, resetScroll = true, useFlip = false) {
   if (!stop) return;
   activeNearbyStop = stop;
   const stopName = lang === "zh" ? stop.name_zh : (stop.name_en || stop.name_zh);
   $("stopNearbyModalTitle").textContent = `${lang === "zh" ? "鄰近路線" : "Nearby Routes"} — ${stopName}`;
 
-  const { entries } = collectNearbyEntries(stop.name_zh, onlyInService);
   const body = $("stopNearbyBody");
-  if (entries.length === 0) {
-    body.innerHTML = `<div class="empty-state">${lang === "zh" ? "此站附近暫無符合條件的路線。" : "No nearby routes found for this stop."}</div>`;
-  } else {
-    body.innerHTML = `<div class="stop-nearby-list">${entries.map(buildNearbyEntryCard).join("")}</div>`;
-    body.querySelectorAll(".route-card").forEach((el) => {
-      el.addEventListener("click", () => {
-        const dir = el.dataset.dir || "y";
-        const seq = parseInt(el.dataset.seq, 10) || 1;
-        closeModal($("stopNearbyModal"));
-        openRoute(el.dataset.route, el, dir, seq);
+  const renderList = () => {
+    const { entries } = collectNearbyEntries(stop.name_zh, onlyInService);
+    if (entries.length === 0) {
+      body.innerHTML = `<div class="empty-state">${lang === "zh" ? "此站附近暫無符合條件的路線。" : "No nearby routes found for this stop."}</div>`;
+    } else {
+      body.innerHTML = `<div class="stop-nearby-list">${entries.map(buildNearbyEntryCard).join("")}</div>`;
+      body.querySelectorAll(".route-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          const dir = el.dataset.dir || "y";
+          const seq = parseInt(el.dataset.seq, 10) || 1;
+          closeModal($("stopNearbyModal"));
+          openRoute(el.dataset.route, el, dir, seq);
+        });
       });
-    });
+    }
+    setupOverflowScroll();
+  };
+
+  const wasOpen = !$("stopNearbyModal").classList.contains("hidden");
+  if (useFlip && wasOpen && typeof animateListFLIP === "function") {
+    animateListFLIP(body, renderList);
+  } else {
+    renderList();
   }
   $("stopNearbyModal").classList.remove("hidden");
+  syncBodyScrollLock();
   if (resetScroll) body.scrollTop = 0;
-  setupOverflowScroll();
 }
 
 function openIosInstallModal() {
@@ -415,6 +494,7 @@ function openIosInstallModal() {
         <div class="ios-step-card"><span class="ios-step-num">2</span><span>Select <strong>Install App</strong> or <strong>Add to Home Screen</strong></span></div>
       `);
   $("iosInstallModal").classList.remove("hidden");
+  syncBodyScrollLock();
   if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
 }
 
@@ -427,6 +507,10 @@ function closeModal(modalEl) {
   setTimeout(() => {
     modalEl.classList.add("hidden");
     modalEl.classList.remove("closing");
+    syncBodyScrollLock();
+    if (modalEl.id === "navDetailModal" && $("navRefreshBtn") && !currentRoute) {
+      $("navRefreshBtn").classList.remove("is-suppressed");
+    }
     if (typeof syncPwaBarVisibility === "function") syncPwaBarVisibility();
   }, 210);
 }

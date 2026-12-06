@@ -36,7 +36,7 @@ window.NCT_ROUTES.push({
       {"seq":13,"name_zh":"富華邨華盛樓","name_en":"Wah Shing House, Fu Wah Estate","road":"富華路","road_en":"Fu Wah Road","fare":"$5.8"},
       {"seq":14,"name_zh":"富麗苑康麗閣","name_en":"Hong Lai House, Fu Lai Court","road":"富麗街","road_en":"Fu Lai Street","fare":"$5.8"},
       {"seq":15,"name_zh":"富景邨富康樓","name_en":"Fu Hong House, Fu King Estate","road":"富麗街","road_en":"Fu Lai Street","fare":"$5.8"},
-      {"seq":16,"name_zh":"富景轉車站-富景街市","name_en":"Fu King BBI - Fu King Market","road":"富景路","road_en":"Fu King Road","fare":"$5.8"},
+      {"seq":16,"name_zh":"富景轉車站—富景街市","name_en":"Fu King BBI - Fu King Market","road":"富景路","road_en":"Fu King Road","fare":"$5.8"},
       {"seq":17,"name_zh":"富澤街","name_en":"Fu Chak Street","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},
       {"seq":18,"name_zh":"富義街","name_en":"Fu Yee Street","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},
       {"seq":19,"name_zh":"富仁街","name_en":"Fu Yan Street","road":"富仁街","road_en":"Fu Yan Street","fare":"$5.8"},

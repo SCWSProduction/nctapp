@@ -21,24 +21,24 @@ window.NCT_ROUTES.push({
       {"seq":2,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","road":"民主大道","road_en":"Man Chu Avenue","fare":"$11.5"},
       {"seq":3,"name_zh":"長盛邨盛業樓","name_en":"Shing Yip House Cheung Shing Estate","road":"民主大道","road_en":"Man Chu Avenue","fare":"$11.5"},
       {"seq":4,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$11.5"},
-      {"seq":5,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$11.5"},
-      {"seq":6,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":7,"name_zh":"八水醫院正門","name_en":"Pak Shui Hospital Main Entrance","fare":"$11.5"},
-      {"seq":8,"name_zh":"稅務局大樓","name_en":"Inland Revenue Department Building","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":9,"name_zh":"明德花園","name_en":"Ming Tak Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":10,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":11,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","road":"八水車站路","road_en":"Pak Shui Station Road","fare":"$11.5"},
-      {"seq":12,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":13,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
-      {"seq":14,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$11.5"},
-      {"seq":15,"name_zh":"中木公園東門","name_en":"Chung Muk Park East Gate","road":"中木路南","road_en":"Chung Muk Road South","fare":"$11.5"},
-      {"seq":16,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$11.5"},
-      {"seq":17,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$11.5"},
-      {"seq":18,"name_zh":"富景轉車站","name_en":"Fu King BBI","fare":"$11.5"},
-      {"seq":19,"name_zh":"富澤街","name_en":"Fu Chak Street","road":"富德街","road_en":"Fu Tak Street","fare":"$11.5"},
-      {"seq":20,"name_zh":"富義街","name_en":"Fu Yee Street","road":"富德街","road_en":"Fu Tak Street","fare":"$11.5"},
-      {"seq":21,"name_zh":"富仁街","name_en":"Fu Yan Street","road":"富仁街","road_en":"Fu Yan Street","fare":"$11.5"},
-      {"seq":22,"name_zh":"中木 (東) 總站","name_en":"Chung Muk (East) B/T","fare":"$11.5"}
+      {"seq":5,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$8.1"},
+      {"seq":6,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":7,"name_zh":"八水醫院正門","name_en":"Pak Shui Hospital Main Entrance","fare":"$8.1"},
+      {"seq":8,"name_zh":"稅務局大樓","name_en":"Inland Revenue Department Building","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":9,"name_zh":"明德花園","name_en":"Ming Tak Garden","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":10,"name_zh":"八水新城迎海","name_en":"Acqua Park I","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":11,"name_zh":"八水站總站","name_en":"Pak Shui Station B/T","road":"八水車站路","road_en":"Pak Shui Station Road","fare":"$8.1"},
+      {"seq":12,"name_zh":"翠田邨翠迎樓","name_en":"Tsui Ying House, Tsui Tin Estate","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":13,"name_zh":"八水中心","name_en":"Pak Shui Centre","road":"八水路","road_en":"Pak Shui Road","fare":"$8.1"},
+      {"seq":14,"name_zh":"景灣花園","name_en":"Bayview Gardens","road":"中木路南","road_en":"Chung Muk Road South","fare":"$8.1"},
+      {"seq":15,"name_zh":"中木公園東門","name_en":"Chung Muk Park East Gate","road":"中木路南","road_en":"Chung Muk Road South","fare":"$8.1"},
+      {"seq":16,"name_zh":"中木市中心總站","name_en":"Chung Muk Central B/T","fare":"$8.1"},
+      {"seq":17,"name_zh":"中木商貿大廈","name_en":"Chung Muk Commercial Mansion","road":"中木路北","road_en":"Chung Muk Road North","fare":"$8.1"},
+      {"seq":18,"name_zh":"富景轉車站","name_en":"Fu King BBI","fare":"$8.1"},
+      {"seq":19,"name_zh":"富澤街","name_en":"Fu Chak Street","road":"富德街","road_en":"Fu Tak Street","fare":"$8.1"},
+      {"seq":20,"name_zh":"富義街","name_en":"Fu Yee Street","road":"富德街","road_en":"Fu Tak Street","fare":"$8.1"},
+      {"seq":21,"name_zh":"富仁街","name_en":"Fu Yan Street","road":"富仁街","road_en":"Fu Yan Street","fare":"$8.1"},
+      {"seq":22,"name_zh":"中木 (東) 總站","name_en":"Chung Muk (East) B/T","fare":"$8.1"}
     ]
   },
   "z": {
@@ -67,10 +67,10 @@ window.NCT_ROUTES.push({
       {"seq":15,"name_zh":"八水醫院","name_en":"Pak Shui Hospital","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
       {"seq":16,"name_zh":"八水貿易廣場","name_en":"Pak Shui Trade Square","road":"八水路","road_en":"Pak Shui Road","fare":"$11.5"},
       {"seq":17,"name_zh":"八水公路轉車站","name_en":"Pak Shui Highway BBI","road":"八水公路","road_en":"Pak Shui Highway","fare":"$11.5"},
-      {"seq":18,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$11.5"},
-      {"seq":19,"name_zh":"山葉花園","name_en":"Yamaha Garden","road":"民主大道","road_en":"Man Chu Avenue","fare":"$11.5"},
-      {"seq":20,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","road":"民主大道","road_en":"Man Chu Avenue","fare":"$11.5"},
-      {"seq":21,"name_zh":"長朗巴士總站","name_en":"Cheung Long B/T","fare":"$11.5"}
+      {"seq":18,"name_zh":"長盛邨盛安樓","name_en":"Shing On House Cheung Shing Estate","road":"民樂街","road_en":"Man Lok Street","fare":"$7.7"},
+      {"seq":19,"name_zh":"山葉花園","name_en":"Yamaha Garden","road":"民主大道","road_en":"Man Chu Avenue","fare":"$7.7"},
+      {"seq":20,"name_zh":"長盛巴士總站","name_en":"Cheung Shing B/T","road":"民主大道","road_en":"Man Chu Avenue","fare":"$7.7"},
+      {"seq":21,"name_zh":"長朗巴士總站","name_en":"Cheung Long B/T","fare":"$7.7"}
     ]
   }
 });

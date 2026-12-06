@@ -83,6 +83,39 @@ routes.forEach((r) => {
   });
 });
 
+function searchStopSuggestions(query, limit = 6) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return [];
+  const scored = [];
+  for (const [name, node] of stopIndex.entries()) {
+    const zhLow = name.toLowerCase();
+    const enLow = (node.name_en || "").toLowerCase();
+    let score = 0;
+    if (zhLow === q || enLow === q) {
+      score = 400;
+    } else if (zhLow.startsWith(q) || enLow.startsWith(q)) {
+      score = 300;
+    } else if (zhLow.includes(q) || enLow.includes(q)) {
+      score = 200;
+    } else if (
+      [...node.tags].some((t) => t.toLowerCase().includes(q)) ||
+      [...node.tags_en].some((t) => t.toLowerCase().includes(q))
+    ) {
+      score = 100;
+    }
+    if (score === 0) continue;
+    const isHub = name.includes("總站") || name.includes("轉車站") ? 25 : 0;
+    const freqBonus = Math.min(40, (node.items ? node.items.length : 0) * 2);
+    scored.push({ node, score: score + isHub + freqBonus });
+  }
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.node.name_zh.length !== b.node.name_zh.length) return a.node.name_zh.length - b.node.name_zh.length;
+    return a.node.name_zh.localeCompare(b.node.name_zh);
+  });
+  return scored.slice(0, limit).map((x) => x.node);
+}
+
 function renderLocSuggestions() {
   const q = $("mockLocInput").value.trim().toLowerCase();
   $("clearLocBtn").classList.toggle("hidden", !q);
@@ -92,18 +125,7 @@ function renderLocSuggestions() {
     box.innerHTML = "";
     return;
   }
-  const matches = [];
-  for (const [name, node] of stopIndex.entries()) {
-    const hitName = name.toLowerCase().includes(q) || node.name_en.toLowerCase().includes(q);
-    const hitTag = !hitName && (
-      [...node.tags].some((t) => t.toLowerCase().includes(q)) ||
-      [...node.tags_en].some((t) => t.toLowerCase().includes(q))
-    );
-    if (hitName || hitTag) {
-      matches.push(node);
-      if (matches.length >= 6) break;
-    }
-  }
+  const matches = searchStopSuggestions(q, 6);
   if (matches.length === 0 || (matches.length === 1 && (matches[0].name_zh.toLowerCase() === q || matches[0].name_en.toLowerCase() === q))) {
     box.classList.add("hidden");
     box.innerHTML = "";

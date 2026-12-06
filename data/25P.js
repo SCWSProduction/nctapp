@@ -32,7 +32,7 @@ window.NCT_ROUTES.push({
       {"seq":12,"name_zh":"豐堤海灣","name_en":"Midwood Heights","road":"富華路","road_en":"Fu Wah Road","fare":"$6.4"},
       {"seq":13,"name_zh":"老虎山隧道轉車站","name_en":"Tiger Rock Tunnel Bus Interchange","road":"老虎山公路","road_en":"Lo Fu Shan Highway","fare":"$0.0"},
       {"seq":14,"name_zh":"美乎王轉車站","name_en":"Mei Foo Wong BBI","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
-      {"seq":15,"name_zh":"上門大學-香蕉角校園","name_en":"University of Sheung Mun - HCK Campus","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
+      {"seq":15,"name_zh":"上門大學—香蕉角校園","name_en":"University of Sheung Mun - HCK Campus","road":"美乎路","road_en":"Mei Foo Road","fare":"$5.2"},
       {"seq":16,"name_zh":"美福臺","name_en":"Melford Terrace","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
       {"seq":17,"name_zh":"榮光街","name_en":"Wing Kwong Street","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},
       {"seq":18,"name_zh":"南晶運動場","name_en":"Nam Ching Sports Ground","road":"香蕉角道","road_en":"Heung Chiu Kok Road","fare":"$5.2"},

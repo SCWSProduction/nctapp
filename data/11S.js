@@ -6,7 +6,7 @@ window.NCT_ROUTES.push({
   "via_zh": "鹿湖路、鹿湖交匯處",
   "via_en": "Deer Lake Road, Deer Lake Interchange",
   "termini": {"y":{"short_zh":"鹿湖站","short_en":"Deer Lake Station","full_zh":"鹿湖站總站","full_en":"Deer Lake Station B/T"},"z":{"short_zh":"東湖","short_en":"Wu Shui House, Tung Wu Estate","full_zh":"東湖巴士總站","full_en":"Tung Wu Bus Terminus"}},
-  "notes": {"zh":["往東湖方向只於星期一至五下午繁忙時間服務，往鹿湖站方向只於星期一至五上午繁忙時間服務；其餘時間及星期六、日及公眾假期請改乘11C線。"],"en":["Service towards Tung Wu operates during Mon-Fri PM peak only, and towards Deer Lake Station during Mon-Fri AM peak only; please take Route 11C at other times and on Sat, Sun \u0026 PH."]},
+  "notes": {"zh":["只於星期一至五繁忙時間服務（往東湖下午／往鹿湖站上午），其餘時段、星期六、日及公眾假期請改乘 11C 線。"],"en":["Operates during Mon-Fri peak hours only (PM towards Tung Wu; AM towards Deer Lake Station). Please take Route 11C at other times and on Sat, Sun & PH."]},
   "y": {
     "dest": {"short_zh":"東湖","short_en":"Wu Shui House, Tung Wu Estate","full_zh":"東湖邨湖水樓","full_en":"Wu Shui House, Tung Wu Estate"},
     "headways": {

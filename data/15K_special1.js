@@ -36,7 +36,7 @@ window.NCT_ROUTES.push({
       {"seq":14,"name_zh":"榮安村","name_en":"Wing On Tsuen","road":"南青山路","road_en":"South Green Hill Road","fare":"$6.7"},
       {"seq":15,"name_zh":"富盈邨","name_en":"Fu Ying Estate","road":"南青山路","road_en":"South Green Hill Road","fare":"$6.7"},
       {"seq":16,"name_zh":"富景轉車站—富欣樓","name_en":"Fu King BBI - Fu Yan House","road":"中木路北","road_en":"Chung Muk Road North","fare":"$5.8"},
-      {"seq":17,"name_zh":"富景轉車站-富景街市","name_en":"Fu King BBI - Fu King Market","road":"富景路","road_en":"Fu King Road","fare":"$5.8"},
+      {"seq":17,"name_zh":"富景轉車站—富景街市","name_en":"Fu King BBI - Fu King Market","road":"富景路","road_en":"Fu King Road","fare":"$5.8"},
       {"seq":18,"name_zh":"富澤街","name_en":"Fu Chak Street","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},
       {"seq":19,"name_zh":"富義街","name_en":"Fu Yee Street","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},
       {"seq":20,"name_zh":"中木坊","name_en":"Chung Muk Galleria","road":"富德街","road_en":"Fu Tak Street","fare":"$5.8"},

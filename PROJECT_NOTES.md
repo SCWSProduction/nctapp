@@ -6,7 +6,7 @@
 
 ## 1. 資料來源與檔案規則
 - **唯一資料來源**：`data/*.js`（每條路線一個檔，以 `window.NCT_ROUTES.push({...})` 寫入），並於 `index.html` 加入 `<script>` 標籤；切勿另外建立 `routes.js` 或重複 `.json`。
-- **Wiki 來源**：`https://sheung-mun-city.fandom.com/zh-hk/`
+- **Wiki 來源**：`https://sheung-mun-city.fandom.com/zh-hk/wiki/Main_Page`
 - **停辦路線**：已取消／停辦路線一律不收錄（如 `11H`、`11X`、`K11`、`K11S`）。
 
 ---
@@ -15,6 +15,7 @@
 - **嚴格單語分離**：中文欄位不可夾雜英文、英文欄位不可夾雜中文（營辦商代碼如 `NCT`/`PIB`/`MB` 及車資除外）。
 - **站名與路名**：
   - 站名一律跟從 **NCT 命名**（不保留對家站名或備註），並刪走所有站位／站柱編號如 `(A5)`、`(C1)`、`(P20)`。
+  - **副站名連接符號規範**：中文站名一律用 em dash `—` 且前後無空格（如 `富景轉車站—富欣樓`、`上門大學—阿導夫人藝術設計學院`）；英文站名一律用 ASCII hyphen `-`（如 `Fu King BBI - Fu Yan House`、`AcquaVista-Expo`）。
   - 路名（如有）同時填 `road` 與 `road_en`。
   - 特定拼寫：`八水灣大道` 必須譯為 `Pak Shui Bay Avenue`（不可寫 `Pak Shui Wan Avenue`）。
 - **基本欄位**：
@@ -34,10 +35,10 @@
 
 ## 3. 中央規則設定檔（`assets/js/rules.js`）
 以下規則已全部集中於 [assets/js/rules.js](assets/js/rules.js) 動態計算，各 `data/*.js` 路線檔**無須**再填寫 `dt`、`tags` 或 `tags_en`：
-- **地標 Tag 規則（`LANDMARK_TAG_RULES`）**：僅套用於 NCT 路線，並自動排除該路線方向本身已停靠的精確站名。
-- **行車時間 `"dt"` 規則**：基本每站時間為通宵線（`N*`）`1.0` 分鐘／站、其他路線 `1.5` 分鐘／站；額外加減分鐘由 `DT_STOP_ADJUST`、`DT_ADJACENT_GROUPS`、`DT_SEGMENT_PAIRS` 疊加計算。
+- **地標 Tag 規則（`LANDMARK_TAG_RULES`）**：僅套用於 NCT 路線，並經 `normalizeTagStopName`（去除符號及 `巴士總站`／`總站`／`正門`／`南門`／`北門`／`東門`／`西門` 等尾綴）排除該路線方向本身已停靠的同源站名。
+- **行車時間 `"dt"` 規則**：基本每站時間為通宵線（`N*`）`1.0` 分鐘／站、其他路線 `1.5` 分鐘／站；額外加減分鐘由 `DT_STOP_ADJUST`、`DT_GROUPS`、`DT_ADJACENT_GROUPS`、`DT_SEGMENT_PAIRS` 疊加計算。
 - **鄰近路線推斷黑名單（`NEARBY_BLACKLIST`）**：雙向互斥的站點／區域組合。
-- **路線載客量性格表（`ROUTE_DEMAND`）**：支援 `陰`（爆人疏車）、`面`（少人密車）、`頹`（無人又疏）、`常`（預設）、`假`（週末及紅日多人）、`散`（散場線，頭站即滿）、`聚`（樞紐站集中上落）。
+- **路線載客量性格表（`ROUTE_DEMAND`）**：統一使用英文 key：`normal`（常，預設）、`starved`（陰，爆人疏車）、`vanity`（面，少人密車）、`dead`（頹，無人又疏）、`holiday`（假，週末及紅日多人）、`dispersal`（散，頭站即滿；`X*` 散場線自動預設）、`hub`（聚，可寫 `{ type: "hub", hubs: [...] }`）。
 
 ---
 
@@ -55,3 +56,24 @@
 ### 4.3 八水博覽館活動散場線（`X11` / `X15` / `X20` / `X22` / `X30` / `X32`）
 - **編號不打星**；含 `NCT` 者（如 `X11`）設 `type: "special"`，其餘非 NCT 路線維持灰底非 NCT 徽章。
 - 無固定時間表（`headways: {}`、`departures: {}`），可填 `timetable_note_zh` / `timetable_note_en` 於時間表彈窗顯示活動散場說明。
+
+---
+
+## 5. ETA 模擬與顯示規則（`assets/js/eta.js` / `views.js` / `detail.js`）
+- **單一狀態標籤原則**：每班車最多只顯示一個狀態 Tag（如 `延遲開出`、`行車緩慢`、`預定班次`、`尾班車`、`壞車`），不會同時疊加多個狀態。
+- **延遲與非 NCT 處理**：
+  - 僅 **NCT 班次**會顯示 `延遲開出`／`行車緩慢` 標籤，以及 3 級載客量徽章（只限已開出實時班次，並以車輛當前所在站 `curStopIdx` 計算）。
+  - **非 NCT 班次**不顯示載客量、亦不顯示 `延遲開出`／`行車緩慢`；若班次遲開，於實際開出前仍維持顯示原定預定時間，並於詳情頁「預定班次」右側顯示營辦商牌（如 `KST`、`PIB`）。
+- **特別班次獨立過濾與尾班車標籤**：
+  - 列表卡（首頁／收藏／內頁鄰近路線）只顯示該路線／班次**本身**的 `ownFirstEta`；開啟 filter 時亦嚴格以本身是否有車（`hasOwnEta`）判定，避免無車特班借正線 ETA 刷屏。
+  - 路線詳情頁仍保留正班與特班（如 `11K` 與 `11K*`）共用班次模擬及混合顯示，並嚴格區分 `isOwnLastBus`——只有屬於當前檢視路線自身的尾班車才顯示 `尾班車`／`尾班` 標籤。
+  - 通宵線（`N*`）於 20:00–23:59 會預讀翌日 00:xx 起班次；路線詳情頁雙層巴士 SVG 圖示按 `尾班 > 慢車 > 正常 > 非 NCT > 服務中斷` 優先序著色，右上角車數圓點跟隨主狀態色。
+- **外部卡片上限**：首頁／收藏／搜尋卡片的 ETA 行最多顯示 2 個 Tag（狀態／客量／時間標籤）。
+
+---
+
+## 6. 程式碼架構與 PWA 快取守則
+- **Zero-build 靜態架構**：必須同時支援 `file://` 直接開啟及靜態託管／iOS Safari PWA，不可引入需打包（build step）才能運作的語法。
+- **CSS 分檔**：`assets/css/base.css`、`views.css`、`detail.css`、`nav.css`（全數 UTF-8 without BOM）。
+- **JS 分檔**：`assets/js/rules.js`、`core.js`、`nearby.js`、`eta.js`、`views.js`、`nav.js`、`detail.js`、`modals.js`、`main.js`。
+- **PWA 快取更新**：每次修改 `index.html`、`css` 或 `js` 後，須同步遞增 `index.html` 的 `data-app-version` 及對應資源的 `?v=` 查詢參數，讓 `initPwaVersionGuard` 自動觸發更新。
