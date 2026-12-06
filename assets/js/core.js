@@ -303,42 +303,10 @@ function applyLang() {
   }
 }
 
-let _hapticLabel = null;
-function initHapticSwitch() {
-  if (_hapticLabel || !document.body) return _hapticLabel;
-  const wrap = document.createElement("div");
-  wrap.id = "nctHapticWrap";
-  wrap.setAttribute("aria-hidden", "true");
-  wrap.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;overflow:hidden;pointer-events:none;z-index:-1;";
-  const input = document.createElement("input");
-  input.id = "nctHapticSwitch";
-  input.type = "checkbox";
-  input.setAttribute("switch", "");
-  input.setAttribute("aria-hidden", "true");
-  input.tabIndex = -1;
-  const label = document.createElement("label");
-  label.id = "nctHapticLabel";
-  label.htmlFor = "nctHapticSwitch";
-  label.setAttribute("aria-hidden", "true");
-  wrap.appendChild(input);
-  wrap.appendChild(label);
-  document.body.appendChild(wrap);
-  _hapticLabel = label;
-  return _hapticLabel;
-}
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initHapticSwitch, { once: true });
-} else {
-  initHapticSwitch();
-}
-
 function triggerHaptic(ms = 12) {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       navigator.vibrate(Math.max(ms, 20));
-      return;
     }
-    const label = initHapticSwitch();
-    if (label) label.click();
   } catch (e) {}
 }

@@ -138,6 +138,7 @@ body {
 
 /* Liquid Glass Circular Buttons */
 .glass-circle-btn {
+  position: relative;
   width: 38px;
   height: 38px;
   padding: 0;
@@ -180,6 +181,25 @@ body {
 
 .glass-circle-btn:active {
   transform: scale(0.9);
+}
+
+.haptic-switch-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0.001;
+  appearance: auto;
+  -webkit-appearance: auto;
+  cursor: pointer;
+  z-index: 2;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .glass-circle-btn.filter-orb.active {

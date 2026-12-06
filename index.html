@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="light" data-app-version="20261206m">
+<html lang="zh-HK" data-theme="light" data-app-version="20261206o">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base.css?v=20261206j" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261206o" />
   <link rel="stylesheet" href="assets/css/views.css?v=20261206d" />
   <link rel="stylesheet" href="assets/css/detail.css?v=20261206i" />
   <link rel="stylesheet" href="assets/css/nav.css?v=20261206i" />
@@ -118,9 +118,10 @@
                 </button>
               </div>
             </div>
-            <button id="navSwapBtn" class="glass-circle-btn sm nav-swap-btn" type="button" aria-label="Swap Origin and Destination">
+            <div id="navSwapBtn" class="glass-circle-btn sm nav-swap-btn" role="button" tabindex="0" aria-label="Swap Origin and Destination">
+              <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
-            </button>
+            </div>
           </div>
           <div id="navSuggestions" class="nav-suggestions hidden"></div>
         </div>
@@ -134,10 +135,11 @@
 
         <div id="navResults" class="nav-results"></div>
       </div>
-      <button id="navRefreshBtn" class="nav-refresh-fab hidden" type="button" aria-label="Refresh">
+      <div id="navRefreshBtn" class="nav-refresh-fab hidden" role="button" tabindex="0" aria-label="Refresh">
+        <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         <span id="navRefreshLabel">更新</span>
-      </button>
+      </div>
     </main>
 
     <!-- Tab 4: Notices (Coming Soon) -->
@@ -258,18 +260,20 @@
             </div>
           </div>
           <div class="banner-actions">
-            <button id="favBtn" class="glass-circle-btn action-btn" type="button" aria-label="Favorite">
+            <div id="favBtn" class="glass-circle-btn action-btn" role="button" tabindex="0" aria-label="Favorite">
+              <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </button>
+            </div>
             <button id="notesBtn" class="glass-circle-btn action-btn hidden" type="button" aria-label="Service Notes">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             </button>
             <button id="ttBtn" class="glass-circle-btn action-btn" type="button" aria-label="Timetable">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             </button>
-            <button id="swapBtn" class="glass-circle-btn action-btn" type="button" aria-label="Swap Direction">
+            <div id="swapBtn" class="glass-circle-btn action-btn" role="button" tabindex="0" aria-label="Swap Direction">
+              <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
-            </button>
+            </div>
           </div>
         </div>
       </div>
@@ -391,9 +395,10 @@
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <button id="randomLocBtn" class="glass-circle-btn sm" type="button" aria-label="Random Location" title="隨機位置">
+            <div id="randomLocBtn" class="glass-circle-btn sm" role="button" tabindex="0" aria-label="Random Location" title="隨機位置">
+              <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>
-            </button>
+            </div>
             <button id="applyLocBtn" class="glass-circle-btn sm" type="button" aria-label="Apply Location">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </button>
@@ -558,7 +563,7 @@
   <script src="data/X30.js"></script>
   <script src="data/X32.js"></script>
   <script charset="UTF-8" src="assets/js/rules.js?v=20261206i"></script>
-  <script charset="UTF-8" src="assets/js/core.js?v=20261206l"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261206o"></script>
   <script charset="UTF-8" src="assets/js/nearby.js?v=20261206d"></script>
   <script charset="UTF-8" src="assets/js/eta.js?v=20261206c"></script>
   <script charset="UTF-8" src="assets/js/views.js?v=20261206c"></script>
