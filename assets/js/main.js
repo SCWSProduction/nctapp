@@ -18,6 +18,7 @@ $("exitSearchBtn").addEventListener("click", () => {
 $("routeKeypad").addEventListener("click", (e) => {
   const btn = e.target.closest(".kp-key");
   if (!btn || btn.disabled) return;
+  triggerHaptic(8);
   const action = btn.dataset.action;
   if (action === "clear") {
     $("searchInput").value = "";
@@ -145,10 +146,11 @@ $("homeLocBtn").addEventListener("click", openLocModal);
 $("favLocBtn").addEventListener("click", openLocModal);
 $("closeLocModalBtn").addEventListener("click", () => closeModal($("locModal")));
 $("applyLocBtn").addEventListener("click", applyMockLocation);
-if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", applyRandomMockLocation);
+if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", () => { triggerHaptic(12); applyRandomMockLocation(); });
 if ($("optShareBtn")) $("optShareBtn").addEventListener("click", shareApp);
 if ($("navRefreshBtn")) {
   $("navRefreshBtn").addEventListener("click", () => {
+    triggerHaptic(10);
     const btn = $("navRefreshBtn");
     btn.classList.remove("is-spinning");
     void btn.offsetWidth;
@@ -264,6 +266,7 @@ function findOppositeStop(route, prevDirKey, selectedSeq) {
 
 $("swapBtn").addEventListener("click", () => {
   if (!currentRoute || !currentRoute.z) return;
+  triggerHaptic(12);
   $("swapBtn").classList.remove("flip");
   void $("swapBtn").offsetWidth;
   $("swapBtn").classList.add("flip");
@@ -339,6 +342,7 @@ $("navDestClear").addEventListener("click", () => {
   $("navDestInput").focus();
 });
 $("navSwapBtn").addEventListener("click", () => {
+  triggerHaptic(12);
   const curOrigin = $("navOriginInput").value.trim() || mockLocation;
   const curDest = $("navDestInput").value.trim();
   $("navOriginInput").value = curDest;
@@ -349,6 +353,7 @@ $("navSwapBtn").addEventListener("click", () => {
 const sortIdxMap = { smart: 0, fastest: 1, cheapest: 2 };
 document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (navSort !== btn.dataset.sort) triggerHaptic(8);
     navSort = btn.dataset.sort;
     const ind = $("navSortIndicator");
     if (ind) ind.style.setProperty("--sort-idx", String(sortIdxMap[navSort] ?? 0));
