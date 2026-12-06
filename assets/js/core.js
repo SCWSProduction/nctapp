@@ -82,6 +82,7 @@ if (mockTimeMode === "custom" && mockTimeInputVal) {
 }
 
 let mockLocation = localStorage.getItem("nct_mock_loc") || "中木市中心總站";
+let devMode = localStorage.getItem("nct_dev_mode") === "1";
 let activeTab = "home"; // "home" | "fav" | "nav" | "notices" | "search"
 let onlyInService = false; // Binary filter: false (off) | true (in-service only)
 let currentRoute = null;
@@ -195,6 +196,22 @@ function updateMockTimeBanner() {
   banner.classList.remove("hidden");
 }
 
+function updateDevModeBanner() {
+  const banner = $("devModeBanner");
+  if (!banner) return;
+  if (!devMode) {
+    banner.classList.add("hidden");
+    return;
+  }
+  const rg = typeof getActiveRgStatus === "function" ? getActiveRgStatus() : null;
+  const rgSuffix = rg
+    ? ` · RG: ${rg.route}`
+    : (lang === "zh" ? " · RG: 休息中" : " · RG: off");
+  $("devModeBannerText").textContent = (lang === "zh" ? "開發人員模式" : "Dev Mode") + rgSuffix;
+  $("exitDevModeBtn").textContent = lang === "zh" ? "關閉" : "Exit";
+  banner.classList.remove("hidden");
+}
+
 function applyTimePrefs(refreshUI = true) {
   localStorage.setItem("nct_tz", timeZoneMode);
   localStorage.setItem("nct_mock_time_mode", mockTimeMode);
@@ -217,6 +234,7 @@ function applyTimePrefs(refreshUI = true) {
     }
   }
   updateMockTimeBanner();
+  updateDevModeBanner();
   if (refreshUI && typeof refreshLiveUI === "function") {
     refreshLiveUI(true);
   }
@@ -293,6 +311,7 @@ function applyLang() {
     $("pwaInstallBtn").textContent = lang === "zh" ? "安裝" : "Install";
   }
   updateMockTimeBanner();
+  updateDevModeBanner();
 
   applyFilterBtns();
   renderActiveTab();

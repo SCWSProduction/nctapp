@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="light" data-app-version="20261206t">
+<html lang="zh-HK" data-theme="light" data-app-version="20261206x">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -27,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base.css?v=20261206o" />
+  <link rel="stylesheet" href="assets/css/base.css?v=20261206x" />
   <link rel="stylesheet" href="assets/css/views.css?v=20261206p" />
-  <link rel="stylesheet" href="assets/css/detail.css?v=20261206q" />
+  <link rel="stylesheet" href="assets/css/detail.css?v=20261206w" />
   <link rel="stylesheet" href="assets/css/nav.css?v=20261206i" />
 </head>
 <body>
@@ -61,6 +61,14 @@
       <div class="mock-time-banner-inner">
         <span id="mockTimeBannerText" class="mock-time-text"></span>
         <button id="resetMockTimeBtn" class="mock-time-reset-btn" type="button">恢復即時</button>
+      </div>
+    </div>
+
+    <!-- Active Developer Mode Banner -->
+    <div id="devModeBanner" class="dev-mode-banner hidden">
+      <div class="dev-mode-banner-inner">
+        <span id="devModeBannerText" class="dev-mode-text">DEV MODE</span>
+        <button id="exitDevModeBtn" class="dev-mode-exit-btn" type="button">關閉</button>
       </div>
     </div>
 
@@ -281,6 +289,7 @@
 
       <!-- Inline Notice Banner -->
       <div id="inlineNote" class="inline-note hidden"></div>
+      <div id="devRouteBar" class="dev-route-bar hidden"></div>
 
       <!-- Stops Timeline -->
       <div id="stopsList" class="stops-list"></div>
@@ -563,14 +572,14 @@
   <script src="data/X22.js"></script>
   <script src="data/X30.js"></script>
   <script src="data/X32.js"></script>
-  <script charset="UTF-8" src="assets/js/rules.js?v=20261206i"></script>
-  <script charset="UTF-8" src="assets/js/core.js?v=20261206p"></script>
+  <script charset="UTF-8" src="assets/js/rules.js?v=20261206v"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261206x"></script>
   <script charset="UTF-8" src="assets/js/nearby.js?v=20261206d"></script>
-  <script charset="UTF-8" src="assets/js/eta.js?v=20261206r"></script>
+  <script charset="UTF-8" src="assets/js/eta.js?v=20261206x"></script>
   <script charset="UTF-8" src="assets/js/views.js?v=20261206p"></script>
-  <script charset="UTF-8" src="assets/js/nav.js?v=20261206t"></script>
-  <script charset="UTF-8" src="assets/js/detail.js?v=20261206i"></script>
+  <script charset="UTF-8" src="assets/js/nav.js?v=20261206w"></script>
+  <script charset="UTF-8" src="assets/js/detail.js?v=20261206w"></script>
   <script charset="UTF-8" src="assets/js/modals.js?v=20261206q"></script>
-  <script charset="UTF-8" src="assets/js/main.js?v=20261206p"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261206x"></script>
 </body>
 </html>

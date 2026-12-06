@@ -473,8 +473,9 @@ function computeNavPlans(originQuery, destQuery) {
           }
 
           if (transferSources.length > 0 && i < stops.length - 1) {
-            const etaRes = state.getStopETAs(i);
-            const firstEta = etaRes.etas.find((e) => e.status !== "interrupted") || null;
+            const etaRes = state.getStopETAs(i, { maxDiff: 120, includeAll: true });
+            const allValid = (etaRes.allEtas || etaRes.etas || []).filter((e) => e.status !== "interrupted");
+            const firstEta = allValid[0] || null;
             const hasService = !!firstEta;
             if (!liveOnly || hasService) {
               for (const src of transferSources) {
@@ -483,9 +484,13 @@ function computeNavPlans(originQuery, destQuery) {
                   if (pLabel.usedBases.includes(rd.base)) continue;
                   const arrTransfer = pLabel.arrDiff + src.xWalk;
                   let waitMins = 0;
+                  let boardEta = null;
                   if (hasService) {
-                    const catchable = etaRes.etas.find((e) => e.status !== "interrupted" && e.diff >= arrTransfer);
-                    waitMins = catchable ? (catchable.diff - arrTransfer) : Math.max(3, Math.min(12, firstEta.diff));
+                    boardEta =
+                      allValid.find((e) => e.diff >= arrTransfer && !(e.status === "scheduled" && e.diff <= 1)) ||
+                      allValid.find((e) => e.diff >= arrTransfer) ||
+                      null;
+                    waitMins = boardEta ? (boardEta.diff - arrTransfer) : Math.max(3, Math.min(12, firstEta.diff));
                   }
                   const boardCost = arrTransfer + waitMins;
                   const candBoard = {
@@ -495,6 +500,7 @@ function computeNavPlans(originQuery, destQuery) {
                     xWalk: src.xWalk,
                     transferFromName: src.fromName,
                     firstEta,
+                    boardEta,
                     hasService,
                     fare: parseFareNum(stops[i].fare || rd.route.full_fare),
                     boardCost
@@ -535,6 +541,7 @@ function computeNavPlans(originQuery, destQuery) {
               transferWalk: ab.xWalk,
               transferFromName: ab.transferFromName,
               firstEta: ab.firstEta,
+              boardEta: ab.boardEta,
               hasService: ab.hasService,
               fare: ab.fare
             };
@@ -858,6 +865,7 @@ function renderNavView() {
         </div>
         <div class="nav-plan-routes">${badgesHtml}</div>
         ${trackHtml}
+        ${(typeof devMode !== "undefined" && devMode) ? `<div class="nav-dev-meta">DEV · walkO:${p.walkO} xWalk:${Math.max(0, p.walkMins - p.walkO - p.walkD)} walkD:${p.walkD} · tier:${p.nctTier} · ${p.totalMins}m</div>` : ""}
       </div>`;
   }
 
@@ -949,6 +957,12 @@ function openNavDetailModal(plan) {
     const bName = lang === "zh" ? leg.boardStop.name_zh : (leg.boardStop.name_en || leg.boardStop.name_zh);
     const aName = lang === "zh" ? leg.alightStop.name_zh : (leg.alightStop.name_en || leg.alightStop.name_zh);
 
+    if (li > 0) cumMinsFromStart += (leg.transferWalk || plan.transferWalk || 2);
+    const legArriveTransferCum = cumMinsFromStart;
+    cumMinsFromStart += (leg.hasService ? leg.waitMins : 0);
+    const legStartCum = cumMinsFromStart;
+    cumMinsFromStart += leg.rideMins;
+
     let boardSub = lang === "zh" ? "暫無班次" : "No service";
     if (leg.hasService && leg.firstEta) {
       if (li === 0) {
@@ -956,14 +970,12 @@ function openNavDetailModal(plan) {
           ? `${formatEtaNowLabel(leg.boardStop && leg.boardStop.seq === 1)} (${leg.firstEta.arrTime})`
           : (lang === "zh" ? `預計 ${leg.firstEta.diff} 分鐘 (${leg.firstEta.arrTime})` : `Est. ${leg.firstEta.diff} min (${leg.firstEta.arrTime})`);
       } else {
-        boardSub = lang === "zh" ? `轉乘候車約 ${leg.waitMins} 分鐘` : `Transfer wait ~${leg.waitMins} min`;
+        const boardTimeStr = (leg.boardEta && leg.boardEta.arrTime) || minsToHHMM(Math.round(leg.state.nowMins + legStartCum));
+        boardSub = lang === "zh"
+          ? `轉乘候車約 ${leg.waitMins} 分鐘 (${boardTimeStr})`
+          : `Transfer wait ~${leg.waitMins} min (${boardTimeStr})`;
       }
     }
-
-    if (li === 0) cumMinsFromStart += (leg.hasService ? leg.waitMins : 0);
-    else cumMinsFromStart += (leg.transferWalk || plan.transferWalk || 2) + (leg.hasService ? leg.waitMins : 0);
-    const legStartCum = cumMinsFromStart;
-    cumMinsFromStart += leg.rideMins;
 
     // Intermediate stops (rendered directly inside .stops-list so rail lines stay continuous)
     const interRows = [];
@@ -1023,9 +1035,16 @@ function openNavDetailModal(plan) {
           const oDestShort = (lang === "zh" ? oDestObj.short_zh : oDestObj.short_en) || "";
           let oEtaTxt = lang === "zh" ? "暫無班次" : "No service";
           if (o.hasService && o.firstEta) {
-            oEtaTxt = o.firstEta.diff <= 1
-              ? `${formatEtaNowLabel(o.boardStop && o.boardStop.seq === 1)} (${o.firstEta.arrTime})`
-              : (lang === "zh" ? `約 ${o.firstEta.diff} 分鐘 (${o.firstEta.arrTime})` : `~${o.firstEta.diff} min (${o.firstEta.arrTime})`);
+            if (li === 0) {
+              oEtaTxt = o.firstEta.diff <= 1
+                ? `${formatEtaNowLabel(o.boardStop && o.boardStop.seq === 1)} (${o.firstEta.arrTime})`
+                : (lang === "zh" ? `約 ${o.firstEta.diff} 分鐘 (${o.firstEta.arrTime})` : `~${o.firstEta.diff} min (${o.firstEta.arrTime})`);
+            } else {
+              const oBoardTime = (o.boardEta && o.boardEta.arrTime) || minsToHHMM(Math.round(o.state.nowMins + legArriveTransferCum + o.waitMins));
+              oEtaTxt = lang === "zh"
+                ? `候車約 ${o.waitMins} 分鐘 (${oBoardTime})`
+                : `Wait ~${o.waitMins} min (${oBoardTime})`;
+            }
           }
           return `
             <div class="nav-leg-alt-row">
@@ -1046,7 +1065,7 @@ function openNavDetailModal(plan) {
           ${hasAlts ? "" : `<button class="nav-leg-open-btn" type="button" data-open-route="${routeId(r)}" data-open-dir="${leg.dirKey}" data-open-seq="${leg.boardStop.seq}">${lang === "zh" ? "查看路線" : "View"}</button>`}
         </div>
         ${altListHtml}
-        <div class="stops-list journey-timeline">
+        <div class="stops-list journey-timeline ${getRouteBadgeClass(r)}">
           <div class="stop-row journey-board">
             <div class="stop-rail"><div class="rail-line-top"></div><div class="rail-dot"></div><div class="rail-line-bottom"></div></div>
             <div class="stop-card">

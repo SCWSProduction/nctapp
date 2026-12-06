@@ -150,16 +150,99 @@ function tripRand(seedStr) {
   return ((h >>> 0) % 10000) / 10000;
 }
 
-function getTripCondition(routeNum, dirKey, dateStamp, depTimeStr, depMins, op, totalStops) {
+const _rgScheduleCache = new Map();
+function getRgSchedule(dateStamp, dayObjDate) {
+  if (_rgScheduleCache.has(dateStamp)) return _rgScheduleCache.get(dateStamp);
+  const picked = new Set();
+  if (typeof RG_CONFIG === "undefined" || !RG_CONFIG || !Array.isArray(RG_CONFIG.routes)) {
+    _rgScheduleCache.set(dateStamp, picked);
+    return picked;
+  }
+  const rWork = tripRand(`rg_day|${dateStamp}`);
+  if (rWork < 0.10) {
+    _rgScheduleCache.set(dateStamp, picked);
+    return picked;
+  }
+
+  const hasNight = tripRand(`rg_night|${dateStamp}`) < 0.50;
+  const candidates = [];
+  if (typeof routes !== "undefined" && Array.isArray(routes)) {
+    routes.forEach((r) => {
+      if (!RG_CONFIG.routes.includes(r.route)) return;
+      const isN = r.route.startsWith("N");
+      if (isN && !hasNight) return;
+      ["y", "z"].forEach((dk) => {
+        const dObj = r[dk];
+        if (!dObj || !dObj.departures || !Array.isArray(dObj.stops)) return;
+        const dKey = pickDayKey(dObj.departures, dayObjDate);
+        const times = dKey && dObj.departures[dKey] ? dObj.departures[dKey][RG_CONFIG.op] : null;
+        if (!Array.isArray(times)) return;
+        const estDur = Math.max(10, Math.round(dObj.stops.length * (isN ? 1.0 : 1.3)));
+        times.forEach((tStr) => {
+          const clean = String(tStr).replace(/†/g, "");
+          const dm = parseHHMMToMins(clean, isN);
+          if (dm === null) return;
+          if (!isN && (dm < 360 || dm > 1320)) return;
+          if (isN && dm > 360) return;
+          candidates.push({ key: `${r.route}|${dk}|${clean}`, depMins: dm, endMins: dm + estDur });
+        });
+      });
+    });
+  }
+
+  candidates.sort((a, b) => a.depMins - b.depMins);
+  let busyUntil = -Infinity;
+  for (const c of candidates) {
+    if (c.depMins >= busyUntil + 5) {
+      picked.add(c.key);
+      busyUntil = c.endMins;
+    }
+  }
+  _rgScheduleCache.set(dateStamp, picked);
+  return picked;
+}
+
+function getTripCondition(routeNum, dirKey, dateStamp, depTimeStr, depMins, op, totalStops, traits, isRg) {
   const r = tripRand(`${dateStamp}|${routeNum}|${dirKey}|${op}|${depTimeStr}`);
   const hour = Math.floor(depMins / 60) % 24;
   const isPeak = (hour >= 7 && hour < 10) || (hour >= 17 && hour < 20);
 
-  const pBreakdown = isPeak ? 0.015 : 0.01;
-  const pGhost = isPeak ? 0.06 : 0.05;
+  if (isRg) {
+    if (isPeak && r < 0.08) {
+      return { kind: "rg", speedMult: 1.15, speedMult2: 0.68, switchAt: 10 };
+    }
+    const sm = isPeak ? 0.76 : 0.64;
+    return { kind: "rg", speedMult: sm, speedMult2: sm, switchAt: 999 };
+  }
+
+  let pBreakdown = isPeak ? 0.015 : 0.01;
+  let pGhost = isPeak ? 0.06 : 0.05;
   const pJam = isPeak ? 0.13 : 0.04;
-  const pTurtle = isPeak ? 0.05 : 0.04;
-  const pFast = isPeak ? 0.06 : 0.12;
+  let pTurtle = isPeak ? 0.05 : 0.04;
+  let pFast = isPeak ? 0.06 : 0.12;
+
+  if (traits && traits.size > 0) {
+    if (traits.has("vintage")) {
+      pBreakdown = isPeak ? 0.075 : 0.06;
+      pTurtle += 0.04;
+    }
+    if (traits.has("flaky")) {
+      pGhost *= 2.5;
+      pBreakdown += 0.01;
+    }
+    if (traits.has("reliable")) {
+      pGhost *= 0.15;
+      pBreakdown *= 0.3;
+    }
+    if (traits.has("speedster")) {
+      pFast *= 2.6;
+      pTurtle *= 0.25;
+    }
+    if (traits.has("turtle")) {
+      pTurtle *= 2.8;
+      pFast *= 0.25;
+    }
+  }
 
   if (r < pBreakdown) {
     const r2 = tripRand(`bd|${dateStamp}|${routeNum}|${depTimeStr}`);
@@ -247,11 +330,16 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
   const busAtStop = {};
   const busDetailsAtStop = {};
   const ownTrips = [];
+  const cutDeps = [];
 
-  function pushOwnTripsForDay(depGroup, routeSeed, variantMode, tripDateStamp, dayOffsetMins = 0, maxRawFilterMins = Infinity) {
+  function pushOwnTripsForDay(depGroup, routeSeed, variantMode, tripDateStamp, dayOffsetMins = 0, maxRawFilterMins = Infinity, dayObjDate = primaryDate) {
     if (!depGroup) return;
-    const dayBatch = [];
+    let dayBatch = [];
+    const rgSet = getRgSchedule(tripDateStamp, dayObjDate);
+    const opTraitsMap = new Map();
     Object.keys(depGroup).forEach((op) => {
+      const traits = typeof getTripTraits === "function" ? getTripTraits(route, op) : new Set();
+      opTraitsMap.set(op, traits);
       (depGroup[op] || []).forEach((tStr) => {
         const hasDagger = tStr.includes("†");
         if (variantMode === "11K" && hasDagger && includePartners) return;
@@ -259,7 +347,8 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         const rawDepMins = parseHHMMToMins(cleanStr, isNight);
         if (rawDepMins === null || rawDepMins > maxRawFilterMins) return;
         const depMins = rawDepMins + dayOffsetMins;
-        const cond = getTripCondition(routeSeed, dirKey, tripDateStamp, cleanStr, rawDepMins, op, totalStops);
+        const isRg = (typeof RG_CONFIG !== "undefined" && RG_CONFIG && op === RG_CONFIG.op && rgSet.has(`${route.route}|${dirKey}|${cleanStr}`));
+        const cond = getTripCondition(routeSeed, dirKey, tripDateStamp, cleanStr, rawDepMins, op, totalStops, traits, isRg);
         const hasDeparted = nowMins >= depMins;
 
         let variant = "";
@@ -293,12 +382,66 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         if (t.isOwn && t.depMins === ownMaxDep) t.isOwnLastBus = true;
       });
     }
+
+    // "cut" trait (消失法術): drop ~15% non-last trips completely (no scheduled ETA shown)
+    dayBatch = dayBatch.filter((t) => {
+      if (t.isOwnLastBus) return true;
+      const tr = opTraitsMap.get(t.op);
+      if (tr && tr.has("cut") && tripRand(`cut|${tripDateStamp}|${routeSeed}|${dirKey}|${t.op}|${t.rawDepMins}`) < 0.15) {
+        cutDeps.push(`${minsToHHMM(t.rawDepMins)}(${t.op})`);
+        return false;
+      }
+      return true;
+    });
+
+    // "spam" trait: insert live-only extra trips between timetable departures
+    const spamExtras = [];
+    opTraitsMap.forEach((tr, op) => {
+      if (!tr || !tr.has("spam")) return;
+      const opTrips = dayBatch.filter((t) => t.op === op && !t.isPartner).sort((a, b) => a.depMins - b.depMins);
+      for (let i = 0; i < opTrips.length - 1; i++) {
+        const a = opTrips[i];
+        const b = opTrips[i + 1];
+        const gap = b.depMins - a.depMins;
+        if (gap < 8) continue;
+        const hr = Math.floor(a.rawDepMins / 60) % 24;
+        if (hr < 7 || hr >= 22) continue;
+        const isPeak = (hr >= 7 && hr < 10) || (hr >= 17 && hr < 20);
+        const pSpam = isPeak ? 0.35 : 0.18;
+        if (tripRand(`spam|${tripDateStamp}|${routeSeed}|${dirKey}|${op}|${a.rawDepMins}`) < pSpam) {
+          const midDep = a.depMins + Math.round(gap / 2);
+          if (nowMins >= midDep) {
+            spamExtras.push({
+              depMins: midDep,
+              rawDepMins: a.rawDepMins + Math.round(gap / 2),
+              effectiveDepMins: midDep,
+              depDelay: 0,
+              hasDeparted: true,
+              op,
+              cond: { kind: "normal", speedMult: 1.0, speedMult2: 1.0, switchAt: 999 },
+              variant: "",
+              isOwn: true,
+              isPartner: false,
+              isOwnLastBus: false,
+              isSpam: true,
+              tripDateStamp,
+              stopCumMap: null,
+              partnerCumBase: null,
+              partnerToMainIdx: null,
+              partnerRoute: null
+            });
+          }
+        }
+      }
+    });
+    if (spamExtras.length > 0) dayBatch.push(...spamExtras);
+
     ownTrips.push(...dayBatch);
   }
 
   const selfMode = route.route === "11K" ? "11K" : "self";
   if (dayKey && dirObj.departures[dayKey]) {
-    pushOwnTripsForDay(dirObj.departures[dayKey], routeId(route), selfMode, primaryStamp, 0);
+    pushOwnTripsForDay(dirObj.departures[dayKey], routeId(route), selfMode, primaryStamp, 0, Infinity, primaryDate);
   }
 
   // Cross-midnight lookahead:
@@ -309,7 +452,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     const tomorrow = addDaysGMT8(now, 1);
     nextDayKey = pickDayKey(dirObj.departures, tomorrow);
     if (nextDayKey && dirObj.departures[nextDayKey]) {
-      pushOwnTripsForDay(dirObj.departures[nextDayKey], routeId(route), selfMode, getDateStampGMT8(tomorrow), 1440);
+      pushOwnTripsForDay(dirObj.departures[nextDayKey], routeId(route), selfMode, getDateStampGMT8(tomorrow), 1440, Infinity, tomorrow);
     }
   } else if (!isNight && now.getHours() >= 2 && now.getHours() < 4) {
     nextDayKey = pickDayKey(dirObj.departures, now);
@@ -356,7 +499,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
       const maxRawDep = ownTrips.reduce((mx, t) => Math.max(mx, t.depMins), -Infinity);
       for (let i = 0; i < ownTrips.length; i++) {
         const cur = ownTrips[i];
-        if (cur.cond.kind === "ghost" || cur.cond.kind === "breakdown") continue;
+        if (cur.cond.kind === "ghost" || cur.cond.kind === "breakdown" || cur.cond.kind === "rg") continue;
         const isLast = cur.depMins === maxRawDep || cur.isOwnLastBus;
         const hw = (i + 1 < ownTrips.length)
           ? Math.max(4, ownTrips[i + 1].depMins - cur.depMins)
@@ -409,6 +552,9 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
       }
     }
     cur.gapAhead = prevReal ? Math.max(1, cur.effectiveDepMins - prevReal.effectiveDepMins) : 15;
+    if (prevReal && prevReal.cond.kind === "rg") {
+      cur.gapAhead += Math.round((cumBase[totalStops - 1] || 20) * 0.35);
+    }
 
     if (cur.cond.kind === "turtle" || cur.cond.kind === "jam") {
       const rExtra = tripRand(`ss|${cur.tripDateStamp}|${route.route}|${cur.rawDepMins}`);
@@ -570,6 +716,14 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     else if (dtype === "holiday") base = isWeekendOrPH ? 1.15 : 0.42;
     else if (dtype === "dispersal") base = 1.35;
     else if (dtype === "hub") base = 0.9;
+    else if (dtype === "commuter") {
+      const outDir = demandProfile.outDir || "y";
+      const isAm = hr >= 7 && hr < 10;
+      const isPm = hr >= 17 && hr < 21;
+      if ((isAm && dirKey === outDir) || (isPm && dirKey !== outDir)) base = 1.22;
+      else if ((isAm && dirKey !== outDir) || (isPm && dirKey === outDir)) base = 0.32;
+      else base = 0.68;
+    }
 
     // Time-of-day multiplier (20:00-23:00 evening is noticeably lighter than daytime/peak)
     const timeMult = dtype === "holiday"
@@ -589,7 +743,13 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
           if (k > 0 && k < totalStops - 1) passedHub = true;
         }
       }
-      posMult = passedHub ? (frac > 0.85 ? 0.6 : 1.25) : (frac < 0.2 ? 0.5 : 0.8);
+      if (demandProfile.fillDir) {
+        posMult = (dirKey === demandProfile.fillDir)
+          ? (passedHub ? 1.35 : 0.55)
+          : (passedHub ? 0.45 : 1.25);
+      } else {
+        posMult = passedHub ? (frac > 0.85 ? 0.6 : 1.25) : (frac < 0.2 ? 0.5 : 0.8);
+      }
     } else {
       // Bell curve: low at first/last stops, moderate-high across middle
       posMult = 0.45 + 0.8 * Math.sin(Math.min(1, Math.max(0, frac)) * Math.PI);
@@ -619,14 +779,16 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     busAtStop[mappedIdx] = (busAtStop[mappedIdx] || 0) + 1;
     if (!busDetailsAtStop[mappedIdx]) busDetailsAtStop[mappedIdx] = [];
     const isNct = trip.op === "NCT" || (trip.op === "ALL" && hasOperator(route, "NCT"));
+    const showAll = isNct || (typeof devMode !== "undefined" && devMode);
     const delayMins = (nowMins - trip.depMins) - progressBase;
     let colorState = "normal";
-    if (isBroken && isNct) colorState = "interrupted";
-    else if (!isNct) colorState = "non-nct";
+    if (isBroken && showAll) colorState = "interrupted";
+    else if (!isNct && !(typeof devMode !== "undefined" && devMode)) colorState = "non-nct";
     else if (delayMins >= 5) colorState = "slow";
 
     busDetailsAtStop[mappedIdx].push({
       colorState,
+      isRg: trip.cond.kind === "rg",
       isLastBus: Boolean(trip.isOwnLastBus),
       isNct,
       op: trip.op,
@@ -670,7 +832,8 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     }
   }
 
-  function getStopETAs(stopIdx) {
+  function getStopETAs(stopIdx, opts) {
+    const maxSchedDiff = (opts && opts.maxDiff) ? opts.maxDiff : 60;
     const stopObj = dirObj.stops[stopIdx];
     const isCphStop = stopObj && stopObj.name_zh === "青山醫院";
     const results = [];
@@ -684,6 +847,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
       }
       const tripCum = trip.partnerCumBase || cumBase;
       const isNctTrip = trip.op === "NCT" || (trip.op === "ALL" && hasOperator(route, "NCT"));
+      const showAll = isNctTrip || (typeof devMode !== "undefined" && devMode);
       const scheduledArrMins = trip.depMins + stopCum;
       let arrMins;
       if (!trip.hasDeparted) {
@@ -711,8 +875,8 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         if (nowMins > breakTime + 20) continue;
         if (!trip.hasDeparted) {
           if (diff < 0 || diff > 60) continue;
-          status = (isNctTrip && trip.depDelay > 0) ? "delayed" : "scheduled";
-        } else if (!isNctTrip) {
+          status = (showAll && trip.depDelay > 0) ? "delayed" : "scheduled";
+        } else if (!showAll) {
           // Non-NCT breakdown (including non-NCT operator on joint routes): stalls at break stop for 20 mins then disappears
           if (stopCum === (tripCum[trip.cond.breakIdx] || 0)) {
             diff = Math.max(0, diff);
@@ -734,19 +898,19 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         }
       } else {
         if (diff < 0 || diff > 180) continue;
-        if (diff > 60 && (!trip.hasDeparted || trip.cond.kind === "ghost")) continue;
+        if (diff > maxSchedDiff && (!trip.hasDeparted || trip.cond.kind === "ghost")) continue;
 
         if (!trip.hasDeparted) {
-          status = (isNctTrip && trip.depDelay > 0) ? "delayed" : "scheduled";
+          status = (showAll && trip.depDelay > 0) ? "delayed" : "scheduled";
         } else if (trip.cond.kind === "ghost") {
           status = "scheduled";
-        } else if (isNctTrip && delayMins >= 5) {
+        } else if (showAll && delayMins >= 5) {
           status = "slow";
         }
       }
 
       const livePosIdx = (typeof trip.curStopIdx === "number" && trip.curStopIdx >= 0) ? trip.curStopIdx : 0;
-      const load = (isNctTrip && trip.hasDeparted && status !== "scheduled" && status !== "delayed" && status !== "interrupted")
+      const load = (showAll && trip.hasDeparted && status !== "scheduled" && status !== "delayed" && status !== "interrupted")
         ? computeTripLoad(trip, livePosIdx)
         : 0;
 
@@ -761,7 +925,9 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         status,
         breakStopZh,
         breakStopEn,
-        load
+        load,
+        debugKind: trip.cond.kind,
+        isSpam: Boolean(trip.isSpam)
       });
     }
     results.sort((a, b) => a.diff - b.diff);
@@ -769,7 +935,13 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     const lastBusPassed = ownMaxArrMins > -Infinity && sinceLast > 0 && sinceLast <= 60;
     const hasOwnEta = results.some((e) => e.isOwn);
     const ownFirstEta = results.find((e) => e.isOwn && e.status !== "interrupted") || null;
-    return { etas: results.slice(0, 3), lastBusPassed, hasOwnEta, ownFirstEta };
+    return {
+      etas: results.slice(0, 3),
+      allEtas: opts && opts.includeAll ? results : undefined,
+      lastBusPassed,
+      hasOwnEta,
+      ownFirstEta
+    };
   }
 
   const serviceDaysKeys = Object.keys(dirObj.departures || {});
@@ -787,6 +959,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     busDetailsAtStop,
     cumBase,
     nowMins,
+    cutDeps,
     getStopETAs,
     _ownTrips: ownTrips,
     hasOwnServiceNow,
@@ -798,6 +971,29 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
 
 function isRouteInService(r) {
   return ["y", "z"].some((dk) => r[dk] && computeRouteState(r, dk, r[dk]).hasOwnServiceNow);
+}
+
+function getActiveRgStatus() {
+  if (typeof RG_CONFIG === "undefined" || !RG_CONFIG || !Array.isArray(RG_CONFIG.routes) || typeof routes === "undefined") {
+    return null;
+  }
+  for (const r of routes) {
+    if (!RG_CONFIG.routes.includes(r.route)) continue;
+    for (const dk of ["y", "z"]) {
+      if (!r[dk]) continue;
+      const st = computeRouteState(r, dk, r[dk], false);
+      const hasRg = Object.values(st.busDetailsAtStop || {}).some((arr) => arr.some((b) => b.isRg));
+      if (hasRg) {
+        const destObj = r[dk].dest || (dk === "y" ? r.termini?.z : r.termini?.y) || {};
+        return {
+          route: r.route,
+          dirKey: dk,
+          destShort: (typeof lang !== "undefined" && lang === "zh" ? destObj.short_zh : destObj.short_en) || ""
+        };
+      }
+    }
+  }
+  return null;
 }
 
 function renderOpTags(ops) {

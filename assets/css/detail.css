@@ -206,6 +206,15 @@ html[data-theme="dark"] .stops-list.type-special { --line-color: #2dd4bf; }
   animation: busFloat 1.8s ease-in-out infinite;
 }
 
+.bus-icon-rg {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+  animation: busFloat 1.4s ease-in-out infinite;
+}
+
 .bus-icon-svg.state-normal {
   color: var(--blue);
 }

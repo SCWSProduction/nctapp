@@ -150,6 +150,42 @@ $("closeLocModalBtn").addEventListener("click", () => closeModal($("locModal")))
 $("applyLocBtn").addEventListener("click", applyMockLocation);
 if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", () => { triggerHaptic(22); applyRandomMockLocation(); });
 if ($("optShareBtn")) $("optShareBtn").addEventListener("click", shareApp);
+if ($("exitDevModeBtn")) {
+  $("exitDevModeBtn").addEventListener("click", () => {
+    devMode = false;
+    localStorage.setItem("nct_dev_mode", "0");
+    updateDevModeBanner();
+    renderActiveTab();
+    if (currentRoute) renderDetail();
+  });
+}
+if ($("optVersionMeta")) {
+  let _verTapCount = 0;
+  let _verTapTimer = null;
+  $("optVersionMeta").addEventListener("click", () => {
+    _verTapCount++;
+    clearTimeout(_verTapTimer);
+    if (_verTapCount >= 5) {
+      _verTapCount = 0;
+      devMode = !devMode;
+      localStorage.setItem("nct_dev_mode", devMode ? "1" : "0");
+      triggerHaptic([25, 30, 25]);
+      updateDevModeBanner();
+      if (typeof showGlassToast === "function") {
+        showGlassToast(
+          lang === "zh"
+            ? (devMode ? "已開啟開發人員模式" : "已關閉開發人員模式")
+            : (devMode ? "Developer Mode Enabled" : "Developer Mode Disabled"),
+          null, null, 2400
+        );
+      }
+      renderActiveTab();
+      if (currentRoute) renderDetail();
+    } else {
+      _verTapTimer = setTimeout(() => { _verTapCount = 0; }, 2200);
+    }
+  });
+}
 if ($("navRefreshBtn")) {
   $("navRefreshBtn").addEventListener("click", () => {
     triggerHaptic(18);
@@ -809,6 +845,7 @@ function refreshLiveUI(force = false) {
   if (force || minChanged || intervalDue) {
     lastLiveRefreshAt = nowMs;
     updateMockTimeBanner();
+    updateDevModeBanner();
   }
 
   if (currentRoute) {

@@ -368,6 +368,33 @@ function renderDetail() {
     $("inlineNote").classList.add("hidden");
   }
 
+  const devBar = $("devRouteBar");
+  if (devBar) {
+    if (typeof devMode !== "undefined" && devMode && typeof getRouteDemandProfile === "function") {
+      const prof = getRouteDemandProfile(currentRoute);
+      const typePart = prof.type === "hub"
+        ? `hub(fill:${prof.fillDir || "-"})`
+        : prof.type === "commuter"
+          ? `commuter(out:${prof.outDir || "y"})`
+          : prof.type;
+      const opsList = normalizeOps(currentRoute.operators);
+      const traitParts = [];
+      opsList.forEach((op) => {
+        if (typeof getTripTraits === "function") {
+          const tr = [...getTripTraits(currentRoute, op)];
+          if (tr.length > 0) traitParts.push(`${op}:${tr.join("+")}`);
+        }
+      });
+      const cutPart = state.cutDeps && state.cutDeps.length > 0
+        ? ` · cut:[${state.cutDeps.slice(0, 8).join(", ")}${state.cutDeps.length > 8 ? "..." : ""}]`
+        : "";
+      devBar.textContent = `DEV · type:${typePart}${traitParts.length ? ` · ${traitParts.join(" | ")}` : ""}${cutPart}`;
+      devBar.classList.remove("hidden");
+    } else {
+      devBar.classList.add("hidden");
+    }
+  }
+
   function buildLeftActionsHtml(idx) {
     const isLastStop = idx >= dirObj.stops.length - 1;
     const journeyBtnHtml = isLastStop ? "" : `
@@ -386,6 +413,7 @@ function renderDetail() {
   function buildBusIconHtml(busList) {
     if (!Array.isArray(busList) || busList.length === 0) return "";
     const rank = (b) => {
+      if (b.isRg) return 6;
       if (b.isLastBus) return 5;
       if (b.colorState === "slow") return 4;
       if (b.colorState === "normal") return 3;
@@ -424,8 +452,10 @@ function renderDetail() {
       }
     }
 
-    // Double-decker bus inline SVG (front view with upper & lower deck windshields, mirrors, headlights & wheels)
-    const busSvg = `<svg class="bus-icon-svg state-${primary.colorState}" viewBox="0 0 24 24" width="22" height="24" fill="currentColor" aria-hidden="true"><rect x="2.1" y="10.8" width="1.3" height="2.8" rx="0.6"/><rect x="20.6" y="10.8" width="1.3" height="2.8" rx="0.6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.5 1.5h11A2.5 2.5 0 0 1 20 4v14a1.5 1.5 0 0 1-1.5 1.5H18V21a1.25 1.25 0 0 1-2.5 0v-1.5h-7V21A1.25 1.25 0 0 1 6 21v-1.5h-.5A1.5 1.5 0 0 1 4 18V4a2.5 2.5 0 0 1 2.5-2.5zm.3 2.7a.8.8 0 0 0-.8.8v3.2a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 .8-.8V5a.8.8 0 0 0-.8-.8H6.8zm0 6.4a.8.8 0 0 0-.8.8v3.1a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 .8-.8v-3.1a.8.8 0 0 0-.8-.8H6.8zm.4 5.7a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9.6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>`;
+    // Double-decker bus inline SVG (or RG Easter Egg icon)
+    const busSvg = primary.isRg
+      ? `<img class="bus-icon-rg" src="assets/rg.png" alt="RG" />`
+      : `<svg class="bus-icon-svg state-${primary.colorState}" viewBox="0 0 24 24" width="22" height="24" fill="currentColor" aria-hidden="true"><rect x="2.1" y="10.8" width="1.3" height="2.8" rx="0.6"/><rect x="20.6" y="10.8" width="1.3" height="2.8" rx="0.6"/><path fill-rule="evenodd" clip-rule="evenodd" d="M6.5 1.5h11A2.5 2.5 0 0 1 20 4v14a1.5 1.5 0 0 1-1.5 1.5H18V21a1.25 1.25 0 0 1-2.5 0v-1.5h-7V21A1.25 1.25 0 0 1 6 21v-1.5h-.5A1.5 1.5 0 0 1 4 18V4a2.5 2.5 0 0 1 2.5-2.5zm.3 2.7a.8.8 0 0 0-.8.8v3.2a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 .8-.8V5a.8.8 0 0 0-.8-.8H6.8zm0 6.4a.8.8 0 0 0-.8.8v3.1a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 .8-.8v-3.1a.8.8 0 0 0-.8-.8H6.8zm.4 5.7a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9.6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>`;
 
     return `<div class="bus-wrap"><div class="bus-icon-box">${busSvg}${busCount > 1 ? `<span class="bus-count state-${primary.colorState}">${busCount}</span>` : ""}</div>${tagText ? `<span class="bus-tag ${tagCls}">${tagText}</span>` : ""}</div>`;
   }
@@ -460,6 +490,11 @@ function renderDetail() {
                 }
               </div>
               <div class="eta-right">
+                ${(typeof devMode !== "undefined" && devMode) ? (() => {
+                  const kMap = { rg: "RG", ghost: "GHOST", breakdown: "BD", turtle: "TURTLE", superSlow: "TURTLE", jam: "JAM", jamHeavy: "JAM", fast: "FAST", superFast: "FAST" };
+                  const dTag = e.isSpam ? "SPAM" : (kMap[e.debugKind] || "");
+                  return dTag ? `<span class="dev-pill">${dTag}</span>` : "";
+                })() : ""}
                 ${e.isLastBus ? `<span class="status-pill lastbus">${lang === "zh" ? "尾班車" : "Last Bus"}</span>` : ""}
                 ${statusBadgeHtml(e.status, e.variant)}
                 ${loadBadgeHtml(e.load)}
@@ -500,7 +535,7 @@ function renderDetail() {
       ? `${baseName}，${roadName}`
       : (roadName && lang === "en" ? `${baseName}, ${roadName}` : baseName);
 
-    const tagList = !isNctRoute
+    const tagList = (!isNctRoute && !(typeof devMode !== "undefined" && devMode))
       ? []
       : (lang === "zh"
         ? (Array.isArray(s.tags) ? s.tags.slice(0, 3) : [])

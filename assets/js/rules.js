@@ -264,33 +264,120 @@ function applyAllRouteRules(routeList) {
 }
 
 // -------------------------------------------------------------------------
-// 4. 路線載客量性格表（English Keys）
-//    未列明嘅路線預設為 "normal"（X* 散場線自動預設為 "dispersal"）
+// 4. 路線性格、營辦商特性及飛車狂設定（English Keys）
+//    載客性格 (type)：
 //    - "normal"    ：正常路線（常，預設）
 //    - "starved"   ：陰乾線（陰，爆人但疏車）
-//    - "vanity"    ：面子工程（面，少人但密車）
 //    - "dead"      ：頹線（頹，無人又疏車）
+//    - "vanity"    ：面子工程（少人；建議配 "reliable" 保班次）
 //    - "holiday"   ：假日線（假，星期六、日及紅日先多人，平日偏少）
 //    - "dispersal" ：散場線（散，頭站即爆 Lv3，沿途只落唔上）
-//    - "hub"       ：樞紐線（聚，可寫成 { type: "hub", hubs: ["轉車站關鍵字", ...] }）
+//    - "hub"       ：樞紐線（聚，{ type: "hub", hubs: [...], fillDir: "y"|"z" }；fillDir 灌水、反方向倒水）
+//    - "commuter"  ：睡城線（睡，{ type: "commuter", outDir: "y"|"z" }；朝繁 outDir 爆、晚繁反轉）
+//    運行性格 (traits，可疊加陣列或 { trait, ops: [...] } 指定營辦商)：
+//    - "speedster" ：飛車王（快車機率 UP）
+//    - "turtle"    ：龜速王（碌車機率 UP）
+//    - "flaky"     ：甩底王（鬼車機率 UP）
+//    - "cut"       ：消失法術（直接斬班，連預定班次都唔出）
+//    - "reliable"  ：保班次（鬼車/壞車機率大減）
+//    - "spam"      ：Spam 王（繁時/日間隨機插隊加開實時車）
+//    - "vintage"   ：老爺車（壞車機率大增 + 微增碌車）
 // -------------------------------------------------------------------------
-const ROUTE_DEMAND = {
-  "11D": "holiday",
-  "11K": "holiday",
-  "11K*": "holiday",
-  "15K": "holiday",
-  "15K*": "holiday",
-  "26U": "dead",
-  "13A": "starved"
+const OP_TRAITS = {
+  KST: [{ trait: "vintage", excludePrefixes: ["13", "42"] }]
 };
 
+const RG_CONFIG = {
+  op: "PIB",
+  routes: ["22M", "23B", "N23"]
+};
+
+const ROUTE_DEMAND = {
+  "11C":  { type: "commuter", outDir: "z" },
+  "11M":  { type: "commuter", outDir: "y" },
+  "11P":  { type: "commuter", outDir: "z" },
+  "11S":  { type: "commuter", outDir: "z" },
+  "11D":  "holiday",
+  "11K":  "holiday",
+  "11K*": "holiday",
+  "15K":  "holiday",
+  "15K*": "holiday",
+  "12":   { traits: [{ trait: "spam", ops: ["MB"] }] },
+  "15X":  { traits: [{ trait: "spam", ops: ["MB"] }] },
+  "13":   { type: "hub", hubs: ["八水站"], fillDir: "z" },
+  "13A":  "starved",
+  "13B":  "dead",
+  "13C":  { traits: [{ trait: "turtle", ops: ["NCT"] }] },
+  "21":   { traits: ["flaky"] },
+  "21X":  { traits: ["flaky"] },
+  "24":   { traits: [{ trait: "cut", ops: ["EMB"] }] },
+  "25":   { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
+  "25P":  { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
+  "25S":  { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
+  "26U":  ["dead", "cut"],
+  "N11":  { traits: ["speedster"] }
+};
+
+const DEMAND_TYPES = new Set(["normal", "starved", "dead", "vanity", "holiday", "dispersal", "hub", "commuter"]);
+
 function getRouteDemandProfile(route) {
-  if (!route) return { type: "normal", hubs: [] };
+  const empty = { type: "normal", hubs: [], fillDir: "", outDir: "", traits: [] };
+  if (!route) return empty;
   const raw = ROUTE_DEMAND[route.route] || ROUTE_DEMAND[route.id];
   if (!raw) {
-    if (String(route.route || "").startsWith("X")) return { type: "dispersal", hubs: [] };
-    return { type: "normal", hubs: [] };
+    if (String(route.route || "").startsWith("X")) return { ...empty, type: "dispersal" };
+    return empty;
   }
-  if (typeof raw === "string") return { type: raw, hubs: [] };
-  return { type: raw.type || "normal", hubs: Array.isArray(raw.hubs) ? raw.hubs : [] };
+  if (typeof raw === "string") {
+    return DEMAND_TYPES.has(raw) ? { ...empty, type: raw } : { ...empty, traits: [raw] };
+  }
+  if (Array.isArray(raw)) {
+    const out = { ...empty, traits: [] };
+    raw.forEach((item) => {
+      if (typeof item === "string" && DEMAND_TYPES.has(item)) out.type = item;
+      else if (item) out.traits.push(item);
+    });
+    return out;
+  }
+  return {
+    type: raw.type || (String(route.route || "").startsWith("X") ? "dispersal" : "normal"),
+    hubs: Array.isArray(raw.hubs) ? raw.hubs : [],
+    fillDir: raw.fillDir || "",
+    outDir: raw.outDir || "",
+    traits: Array.isArray(raw.traits) ? raw.traits : []
+  };
+}
+
+function getTripTraits(route, op) {
+  const set = new Set();
+  if (!route) return set;
+  const routeCode = String(route.route || "");
+  const routeOps = Array.isArray(route.operators)
+    ? route.operators
+    : (route.operators ? [route.operators] : []);
+  const checkOps = op === "ALL" ? routeOps : [op];
+
+  const profile = getRouteDemandProfile(route);
+  profile.traits.forEach((entry) => {
+    if (typeof entry === "string") {
+      set.add(entry);
+    } else if (entry && entry.trait) {
+      if (!Array.isArray(entry.ops) || entry.ops.length === 0 || checkOps.some((o) => entry.ops.includes(o))) {
+        set.add(entry.trait);
+      }
+    }
+  });
+
+  if (typeof OP_TRAITS !== "undefined") {
+    checkOps.forEach((o) => {
+      const rules = OP_TRAITS[o];
+      if (!Array.isArray(rules)) return;
+      rules.forEach((rule) => {
+        if (!rule || !rule.trait) return;
+        const excluded = Array.isArray(rule.excludePrefixes) && rule.excludePrefixes.some((p) => routeCode.startsWith(p));
+        if (!excluded) set.add(rule.trait);
+      });
+    });
+  }
+  return set;
 }
