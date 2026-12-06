@@ -112,7 +112,7 @@ const DT_GROUPS = {
   deerLakeInterchange: (n) => n === "鹿湖交匯處" || n === "雅逸軒" || n === "綠暉園" || n === "鹿湖邨興湖樓" || n === "鹿湖中央廣場",
   meiLaiHouse: (n) => n === "富麗苑美麗閣",
   chungMuk: (n) => n.includes("中木") || n.includes("豐堤海灣") || n.includes("港灣匯") || n.includes("國貿中心") || n === "松木中心" || n === "眺日居" || n === "創富商業廣場" || n === "綠寶巴士車廠", 
-  pakShuiWest: (n) => { if (n.includes("香蕉角校園")) return false; return n === "八水灣簡約公屋" || n === "八水海灣酒店" || n === "八水新城臨海" || n === "八水體育館" || n === "八水運動場" || n === "八水警署" || n.includes("上門大學") || n.includes("上大（"); },
+  pakShuiWest: (n) => { if (n.includes("香蕉角校園")) return false; return n === "八水灣簡約公屋" || n === "八水海灣酒店" || n === "八水新城臨海" || n === "八水體育館" || n === "八水運動場" || n === "八水警署" || n === "八水消防局" || n.includes("上門大學") || n.includes("上大（"); },
   pakShuiBay: (n) => n === "八水貿易廣場" || n === "八水灣畔" || n === "八水博覽館" || n === "八水 (博覽館) 總站" || n.includes("東灣庭") || n.includes("八水灣花園"),
   sanLuenBay: (n) => n.includes("新聯灣") || n === "聯城路遊樂場",
   namWaiCentral: (n) => n === "南圍站" || n === "南圍站總站" || n === "南威花園" || n === "南圍灣消防局" || n === "南圍游泳池" || n === "柯文田邨中田樓" || n === "南圍公園" || n === "南圍休憩公園",
