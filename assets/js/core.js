@@ -256,7 +256,7 @@ function applyLang() {
   $("noticesPlaceholderDesc").textContent = lang === "zh" ? "功能開發中，即將推出。" : "Coming soon.";
 
   $("searchInput").placeholder = lang === "zh" ? "搜尋路線編號" : "Search route number";
-  if ($("kpClearBtn")) $("kpClearBtn").textContent = lang === "zh" ? "清除" : "CLR";
+  if ($("kpClearLabel")) $("kpClearLabel").textContent = lang === "zh" ? "清除" : "CLR";
   $("optLangLabel").textContent = lang === "zh" ? "語言" : "Language";
   $("optThemeLabel").textContent = lang === "zh" ? "外觀" : "Appearance";
   $("optFontSizeLabel").textContent = lang === "zh" ? "字體大小" : "Font Size";
@@ -303,10 +303,10 @@ function applyLang() {
   }
 }
 
-function triggerHaptic(ms = 12) {
+function triggerHaptic(pattern = 20) {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(Math.max(ms, 20));
+      navigator.vibrate(pattern);
     }
   } catch (e) {}
 }

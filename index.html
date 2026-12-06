@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK" data-theme="light" data-app-version="20261206o">
+<html lang="zh-HK" data-theme="light" data-app-version="20261206p">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Roboto+Condensed:wght@700;800&family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/base.css?v=20261206o" />
-  <link rel="stylesheet" href="assets/css/views.css?v=20261206d" />
+  <link rel="stylesheet" href="assets/css/views.css?v=20261206p" />
   <link rel="stylesheet" href="assets/css/detail.css?v=20261206i" />
   <link rel="stylesheet" href="assets/css/nav.css?v=20261206i" />
 </head>
@@ -180,20 +180,21 @@
         </div>
         <div id="routeKeypad" class="route-keypad" aria-label="Route Number Keypad">
           <div class="kp-num-grid">
-            <button class="kp-key kp-num" type="button" data-key="1">1</button>
-            <button class="kp-key kp-num" type="button" data-key="2">2</button>
-            <button class="kp-key kp-num" type="button" data-key="3">3</button>
-            <button class="kp-key kp-num" type="button" data-key="4">4</button>
-            <button class="kp-key kp-num" type="button" data-key="5">5</button>
-            <button class="kp-key kp-num" type="button" data-key="6">6</button>
-            <button class="kp-key kp-num" type="button" data-key="7">7</button>
-            <button class="kp-key kp-num" type="button" data-key="8">8</button>
-            <button class="kp-key kp-num" type="button" data-key="9">9</button>
-            <button id="kpClearBtn" class="kp-key kp-fn" type="button" data-action="clear" aria-label="Clear">清除</button>
-            <button class="kp-key kp-num" type="button" data-key="0">0</button>
-            <button class="kp-key kp-fn" type="button" data-action="backspace" aria-label="Backspace">
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="1"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />1</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="2"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />2</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="3"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />3</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="4"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />4</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="5"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />5</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="6"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />6</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="7"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />7</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="8"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />8</div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="9"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />9</div>
+            <div id="kpClearBtn" class="kp-key kp-fn" role="button" tabindex="0" data-action="clear" aria-label="Clear"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" /><span id="kpClearLabel">清除</span></div>
+            <div class="kp-key kp-num" role="button" tabindex="0" data-key="0"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />0</div>
+            <div class="kp-key kp-fn" role="button" tabindex="0" data-action="backspace" aria-label="Backspace">
+              <input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-            </button>
+            </div>
           </div>
           <div id="kpAlphaGrid" class="kp-alpha-grid"></div>
         </div>
@@ -563,13 +564,13 @@
   <script src="data/X30.js"></script>
   <script src="data/X32.js"></script>
   <script charset="UTF-8" src="assets/js/rules.js?v=20261206i"></script>
-  <script charset="UTF-8" src="assets/js/core.js?v=20261206o"></script>
+  <script charset="UTF-8" src="assets/js/core.js?v=20261206p"></script>
   <script charset="UTF-8" src="assets/js/nearby.js?v=20261206d"></script>
   <script charset="UTF-8" src="assets/js/eta.js?v=20261206c"></script>
-  <script charset="UTF-8" src="assets/js/views.js?v=20261206c"></script>
+  <script charset="UTF-8" src="assets/js/views.js?v=20261206p"></script>
   <script charset="UTF-8" src="assets/js/nav.js?v=20261206i"></script>
   <script charset="UTF-8" src="assets/js/detail.js?v=20261206i"></script>
   <script charset="UTF-8" src="assets/js/modals.js?v=20261206d"></script>
-  <script charset="UTF-8" src="assets/js/main.js?v=20261206m"></script>
+  <script charset="UTF-8" src="assets/js/main.js?v=20261206p"></script>
 </body>
 </html>

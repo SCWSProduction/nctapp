@@ -527,6 +527,7 @@ html[data-theme="dark"] .nearby-eta-main.arriving {
 }
 
 .kp-key {
+  position: relative;
   height: 54px;
   border-radius: 15px;
   border: 1px solid var(--glass-border);
@@ -548,16 +549,20 @@ html[data-theme="dark"] .kp-key {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.kp-key:active:not(:disabled) {
+.kp-key:active:not(.is-disabled) {
   transform: scale(0.92);
   background: var(--blue-soft);
   color: var(--blue);
 }
 
-.kp-key:disabled {
+.kp-key.is-disabled {
   opacity: 0.28;
   cursor: default;
   box-shadow: none;
+}
+
+.kp-key.is-disabled .haptic-switch-overlay {
+  pointer-events: none;
 }
 
 .kp-key.kp-fn {

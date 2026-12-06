@@ -17,17 +17,19 @@ $("exitSearchBtn").addEventListener("click", () => {
 
 $("routeKeypad").addEventListener("click", (e) => {
   const btn = e.target.closest(".kp-key");
-  if (!btn || btn.disabled) return;
-  triggerHaptic(8);
+  if (!btn || btn.classList.contains("is-disabled")) return;
   const action = btn.dataset.action;
   if (action === "clear") {
+    triggerHaptic([28, 30, 28]);
     $("searchInput").value = "";
     animateListFLIP($("searchList"), () => renderSearchList(true));
   } else if (action === "backspace") {
+    triggerHaptic(36);
     const inp = $("searchInput");
     inp.value = inp.value.slice(0, -1);
     animateListFLIP($("searchList"), () => renderSearchList(true));
   } else if (btn.dataset.key) {
+    triggerHaptic(15);
     appendSearchChar(btn.dataset.key);
   }
 });
@@ -146,11 +148,11 @@ $("homeLocBtn").addEventListener("click", openLocModal);
 $("favLocBtn").addEventListener("click", openLocModal);
 $("closeLocModalBtn").addEventListener("click", () => closeModal($("locModal")));
 $("applyLocBtn").addEventListener("click", applyMockLocation);
-if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", () => { triggerHaptic(12); applyRandomMockLocation(); });
+if ($("randomLocBtn")) $("randomLocBtn").addEventListener("click", () => { triggerHaptic(22); applyRandomMockLocation(); });
 if ($("optShareBtn")) $("optShareBtn").addEventListener("click", shareApp);
 if ($("navRefreshBtn")) {
   $("navRefreshBtn").addEventListener("click", () => {
-    triggerHaptic(10);
+    triggerHaptic(18);
     const btn = $("navRefreshBtn");
     btn.classList.remove("is-spinning");
     void btn.offsetWidth;
@@ -171,7 +173,7 @@ $("mockLocInput").addEventListener("keydown", (e) => {
 
 $("favBtn").addEventListener("click", () => {
   if (!currentRoute) return;
-  triggerHaptic(12);
+  triggerHaptic(22);
   const rid = routeId(currentRoute);
   if (favRoutes.has(rid)) favRoutes.delete(rid);
   else favRoutes.add(rid);
@@ -266,7 +268,7 @@ function findOppositeStop(route, prevDirKey, selectedSeq) {
 
 $("swapBtn").addEventListener("click", () => {
   if (!currentRoute || !currentRoute.z) return;
-  triggerHaptic(12);
+  triggerHaptic(22);
   $("swapBtn").classList.remove("flip");
   void $("swapBtn").offsetWidth;
   $("swapBtn").classList.add("flip");
@@ -342,7 +344,7 @@ $("navDestClear").addEventListener("click", () => {
   $("navDestInput").focus();
 });
 $("navSwapBtn").addEventListener("click", () => {
-  triggerHaptic(12);
+  triggerHaptic(22);
   const curOrigin = $("navOriginInput").value.trim() || mockLocation;
   const curDest = $("navDestInput").value.trim();
   $("navOriginInput").value = curDest;
@@ -353,7 +355,7 @@ $("navSwapBtn").addEventListener("click", () => {
 const sortIdxMap = { smart: 0, fastest: 1, cheapest: 2 };
 document.querySelectorAll(".nav-sort-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    if (navSort !== btn.dataset.sort) triggerHaptic(8);
+    if (navSort !== btn.dataset.sort) triggerHaptic(15);
     navSort = btn.dataset.sort;
     const ind = $("navSortIndicator");
     if (ind) ind.style.setProperty("--sort-idx", String(sortIdxMap[navSort] ?? 0));

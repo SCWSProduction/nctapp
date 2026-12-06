@@ -689,18 +689,25 @@ function updateRouteKeypad(prefixUpper) {
     }
   });
 
+  const setKeyDisabled = (el, dis) => {
+    el.classList.toggle("is-disabled", dis);
+    el.setAttribute("aria-disabled", dis ? "true" : "false");
+    const sw = el.querySelector(".haptic-switch-overlay");
+    if (sw) sw.disabled = dis;
+  };
+
   keypad.querySelectorAll(".kp-num").forEach((btn) => {
     const k = btn.dataset.key;
-    btn.disabled = !validDigits.has(k);
+    setKeyDisabled(btn, !validDigits.has(k));
   });
 
   keypad.querySelectorAll(".kp-fn").forEach((btn) => {
-    btn.disabled = len === 0;
+    setKeyDisabled(btn, len === 0);
   });
 
   const letters = [...validLetters].sort();
   alphaGrid.innerHTML = letters
-    .map((ch) => `<button class="kp-key kp-alpha" type="button" data-key="${ch}">${ch}</button>`)
+    .map((ch) => `<div class="kp-key kp-alpha" role="button" tabindex="0" data-key="${ch}"><input class="haptic-switch-overlay" type="checkbox" switch aria-hidden="true" tabindex="-1" />${ch}</div>`)
     .join("");
 }
 
