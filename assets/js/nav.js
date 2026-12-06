@@ -310,7 +310,11 @@ function computeNavPlans(originQuery, destQuery) {
         legs
       };
       const prev = bestPlansBySeq.get(seqKey);
-      if (!prev || totalMins < prev.totalMins) {
+      if (
+        !prev ||
+        totalMins < prev.totalMins ||
+        (totalMins === prev.totalMins && plan.walkMins < prev.walkMins)
+      ) {
         bestPlansBySeq.set(seqKey, plan);
       }
     }
@@ -356,7 +360,8 @@ function computeNavPlans(originQuery, destQuery) {
         if (!sName) continue;
 
         if (oMatch.has(sName) && i < stops.length - 1) {
-          const walkO = scoreToWalkMins(oMatch.get(sName));
+          const oScore = oMatch.get(sName);
+          const walkO = scoreToWalkMins(oScore);
           const etaRes = state.getStopETAs(i);
           const picked = pickBoardableEta(etaRes.etas, walkO);
           const firstEta = picked ? picked.eta : null;
@@ -364,9 +369,17 @@ function computeNavPlans(originQuery, destQuery) {
           if (!liveOnly || hasService) {
             const waitMins = picked ? picked.waitMins : 0;
             const boardCost = walkO + waitMins;
-            if (!activeBoard || boardCost < activeBoard.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeBoard.boardIdx])) {
+            const rideFromPrev = activeBoard ? Math.round(state.cumBase[i] - state.cumBase[activeBoard.boardIdx]) : 0;
+            const prevArrAtI = activeBoard ? (activeBoard.boardCost + rideFromPrev) : Infinity;
+            const shouldReplace =
+              !activeBoard ||
+              walkO < activeBoard.walkO ||
+              boardCost < prevArrAtI ||
+              (boardCost === prevArrAtI && walkO === activeBoard.walkO && oScore > activeBoard.oScore);
+            if (shouldReplace) {
               activeBoard = {
                 boardIdx: i,
+                oScore,
                 walkO,
                 waitMins,
                 firstEta,
@@ -486,13 +499,16 @@ function computeNavPlans(originQuery, destQuery) {
                     fare: parseFareNum(stops[i].fare || rd.route.full_fare),
                     boardCost
                   };
-                  if (!activeAny || boardCost < activeAny.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeAny.boardIdx])) {
+                  const shouldReplaceTransfer = (prev, cand) => {
+                    if (!prev) return true;
+                    const prevArr = prev.boardCost + Math.round(state.cumBase[i] - state.cumBase[prev.boardIdx]);
+                    return cand.boardCost < prevArr || (cand.boardCost <= prevArr && cand.xWalk < prev.xWalk);
+                  };
+                  if (shouldReplaceTransfer(activeAny, candBoard)) {
                     activeAny = candBoard;
                   }
-                  if (pLabel.allNct && rd.isNct) {
-                    if (!activeNct || boardCost < activeNct.boardCost + Math.round(state.cumBase[i] - state.cumBase[activeNct.boardIdx])) {
-                      activeNct = candBoard;
-                    }
+                  if (pLabel.allNct && rd.isNct && shouldReplaceTransfer(activeNct, candBoard)) {
+                    activeNct = candBoard;
                   }
                 }
               }
