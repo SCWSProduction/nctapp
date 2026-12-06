@@ -614,13 +614,12 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
     return 1;
   }
 
-  function recordBusAtStop(mappedIdx, trip, curIdx, tripCum, isBroken) {
+  function recordBusAtStop(mappedIdx, trip, progressBase, isBroken) {
     if (mappedIdx === undefined || mappedIdx < 0) return;
     busAtStop[mappedIdx] = (busAtStop[mappedIdx] || 0) + 1;
     if (!busDetailsAtStop[mappedIdx]) busDetailsAtStop[mappedIdx] = [];
     const isNct = trip.op === "NCT" || (trip.op === "ALL" && hasOperator(route, "NCT"));
-    const schedAtCur = trip.depMins + (tripCum[curIdx] || 0);
-    const delayMins = nowMins - schedAtCur;
+    const delayMins = (nowMins - trip.depMins) - progressBase;
     let colorState = "normal";
     if (isBroken && isNct) colorState = "interrupted";
     else if (!isNct) colorState = "non-nct";
@@ -651,7 +650,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
             else break;
           }
           const mappedIdx = trip.partnerToMainIdx ? trip.partnerToMainIdx.get(curIdx) : curIdx;
-          recordBusAtStop(mappedIdx, trip, curIdx, tripCum, curIdx >= trip.cond.breakIdx);
+          recordBusAtStop(mappedIdx, trip, progressBase, curIdx >= trip.cond.breakIdx);
         }
         continue;
       }
@@ -665,7 +664,7 @@ function computeRouteState(route, dirKey, dirObj, includePartners = true) {
         const mappedIdx = trip.partnerToMainIdx ? trip.partnerToMainIdx.get(curIdx) : curIdx;
         if (mappedIdx !== undefined && mappedIdx >= 0) {
           trip.curStopIdx = mappedIdx;
-          recordBusAtStop(mappedIdx, trip, curIdx, tripCum, false);
+          recordBusAtStop(mappedIdx, trip, progressBase, false);
         }
       }
     }

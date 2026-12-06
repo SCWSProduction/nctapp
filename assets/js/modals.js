@@ -428,7 +428,7 @@ function openJourneyModal(stopIdx, resetScroll = true) {
     ? `<div class="empty-state">${lang === "zh" ? "此站為終點站，沒有後續車站。" : "This is the terminus; no subsequent stops."}</div>`
     : "";
 
-  $("journeyBody").innerHTML = `${bannerHtml}<div class="stops-list journey-timeline">${rowsHtml.join("")}</div>${emptyNotice}`;
+  $("journeyBody").innerHTML = `${bannerHtml}<div class="stops-list journey-timeline ${getRouteBadgeClass(currentRoute)}">${rowsHtml.join("")}</div>${emptyNotice}`;
   $("journeyModal").classList.remove("hidden");
   syncBodyScrollLock();
   if (resetScroll) $("journeyBody").scrollTop = 0;

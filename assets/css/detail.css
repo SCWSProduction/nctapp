@@ -118,25 +118,25 @@
   flex-direction: column;
 }
 
-#stopsList.type-non-nct { --line-color: #9ca3af; }
-#stopsList.type-urban { --line-color: #eab308; }
-#stopsList.type-express { --line-color: #0052a5; }
-#stopsList.type-night { --line-color: #334155; }
-#stopsList.type-night-airport { --line-color: #4338ca; }
-#stopsList.type-shuwan { --line-color: #dc2626; }
-#stopsList.type-namkok { --line-color: #16a34a; }
-#stopsList.type-airport { --line-color: #7c3aed; }
-#stopsList.type-special { --line-color: #0d9488; }
+.stops-list.type-non-nct { --line-color: #9ca3af; }
+.stops-list.type-urban { --line-color: #eab308; }
+.stops-list.type-express { --line-color: #0052a5; }
+.stops-list.type-night { --line-color: #334155; }
+.stops-list.type-night-airport { --line-color: #4338ca; }
+.stops-list.type-shuwan { --line-color: #dc2626; }
+.stops-list.type-namkok { --line-color: #16a34a; }
+.stops-list.type-airport { --line-color: #7c3aed; }
+.stops-list.type-special { --line-color: #0d9488; }
 
-html[data-theme="dark"] #stopsList.type-non-nct { --line-color: #6b7280; }
-html[data-theme="dark"] #stopsList.type-urban { --line-color: #facc15; }
-html[data-theme="dark"] #stopsList.type-express { --line-color: #3b82f6; }
-html[data-theme="dark"] #stopsList.type-night { --line-color: #64748b; }
-html[data-theme="dark"] #stopsList.type-night-airport { --line-color: #818cf8; }
-html[data-theme="dark"] #stopsList.type-shuwan { --line-color: #f87171; }
-html[data-theme="dark"] #stopsList.type-namkok { --line-color: #4ade80; }
-html[data-theme="dark"] #stopsList.type-airport { --line-color: #a78bfa; }
-html[data-theme="dark"] #stopsList.type-special { --line-color: #2dd4bf; }
+html[data-theme="dark"] .stops-list.type-non-nct { --line-color: #6b7280; }
+html[data-theme="dark"] .stops-list.type-urban { --line-color: #facc15; }
+html[data-theme="dark"] .stops-list.type-express { --line-color: #3b82f6; }
+html[data-theme="dark"] .stops-list.type-night { --line-color: #64748b; }
+html[data-theme="dark"] .stops-list.type-night-airport { --line-color: #818cf8; }
+html[data-theme="dark"] .stops-list.type-shuwan { --line-color: #f87171; }
+html[data-theme="dark"] .stops-list.type-namkok { --line-color: #4ade80; }
+html[data-theme="dark"] .stops-list.type-airport { --line-color: #a78bfa; }
+html[data-theme="dark"] .stops-list.type-special { --line-color: #2dd4bf; }
 
 .stop-row {
   display: flex;
@@ -883,13 +883,14 @@ html[data-theme="dark"] .load-badge.lv3 { color: #f87171; }
 }
 
 .journey-timeline .stop-row.journey-board .rail-dot {
-  background: var(--blue);
-  border-color: var(--blue);
-  transform: scale(1.18);
+  background: var(--line-color);
+  border-color: var(--surface-solid);
+  box-shadow: 0 0 0 2.5px var(--line-color);
+  transform: scale(1.22);
 }
 
 .journey-timeline .stop-row.journey-board .stop-card {
-  border-color: var(--blue);
+  border-color: var(--line-color);
 }
 
 .journey-board-tag {
