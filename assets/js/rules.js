@@ -105,7 +105,9 @@ const DT_ADJACENT_GROUPS = [
   { test: (s) => (s.road || "").includes("北青山路") || (s.name_zh || "").includes("北青山路"), dt: -1 },
   { test: (s) => (s.name_zh || "").includes("新聯灣"), dt: -0.5 },
   { test: (s) => (s.name_zh || "").includes("富華邨") || (s.name_zh || "").includes("錦華居"), dt: -0.5 },
-  { test: (s) => (s.road || "").includes("忠勇街") || (s.name_zh || "").includes("忠勇街"), dt: -0.5 }
+  { test: (s) => (s.road || "").includes("忠勇街") || (s.name_zh || "").includes("忠勇街"), dt: -0.5 },
+  { test: (s) => (s.road || "").includes("柏田路") || (s.name_zh || "").includes("柏田路") || (s.road || "").includes("柏林路") || (s.name_zh || "").includes("柏林路"), dt: -1 },
+  { test: (s) => ((s.road || "").includes("南風街") || (s.name_zh || "").includes("南風街")) && !(s.name_zh || "").includes("柯文田邨中田樓"), dt: -1 }
 ];
 
 const DT_GROUPS = {
@@ -309,6 +311,8 @@ const ROUTE_DEMAND = {
   "25P":  { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
   "25S":  { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
   "26U":  ["dead", "cut"],
+  "27P":  { type: "hub", hubs: ["中木市中心"], fillDir: "y" },
+  "27X":  ["dead", "speedster"],
   "N11":  { traits: ["speedster"] }
 };
 

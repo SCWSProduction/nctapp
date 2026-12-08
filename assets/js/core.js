@@ -98,7 +98,7 @@ try {
 }
 
 const APP_VERSION = "v0.3";
-const DATA_UPDATED = "2026-12-06";
+const DATA_UPDATED = "2026-12-08";
 
 const $ = (id) => document.getElementById(id);
 
