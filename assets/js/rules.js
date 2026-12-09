@@ -16,7 +16,8 @@ const NEARBY_BLACKLIST = [
   [{ include: ["柯文田邨中田樓"] }, { include: ["南威花園", "南圍站總站", "柯文田邨蒲田樓"] }],
   [{ include: ["上門社會大學"] }, { include: ["禾峯巴士總站"] }],
   [{ include: ["富景邨富康樓", "富麗苑美麗閣"] }, { include: ["富景", "中木商貿大廈"], exclude: ["富明樓", "富康樓"] }],
-  [{ include: ["永昌工業中心"] }, { include: ["八水站", "翠田邨翠逸樓"] }]
+  [{ include: ["永昌工業中心"] }, { include: ["八水站", "翠田邨翠逸樓"] }],
+  [{ include: ["鹿湖中央廣場"] }, { include: ["富景"] }]
 ];
 
 function matchesStopMatcher(name, matcher) {
